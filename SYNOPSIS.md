@@ -482,7 +482,8 @@ primitive.
   $F_0(t^*)\ne0$ and every $F_j(t^*,x_1,\ldots,x_s)$ is irreducible over $\mathbb Q$. In
   particular, if $F\in\mathbb Q[t,x]$ is irreducible and has positive degree in $x$, then
   $F(t_0,x)$ is irreducible in $\mathbb Q[x]$ for infinitely many integers $t_0$. The same
-  holds with $\mathbb Q$ replaced by any number field.
+  holds with $\mathbb Q$ replaced by any number field, still with integer points
+  $t^*\in\mathbb Z^r$.
 
 ## 6. Symmetric polynomials and the relations between roots and coefficients
 
@@ -569,7 +570,7 @@ which are also symmetric functions of roots, are treated in section 4.
   $\sigma\in S_n$. If $D$ is an integral domain of characteristic $\ne2$, every alternating
   $f\in D[x_1,\ldots,x_n]$ is $\Delta g$ for a unique symmetric $g$. If moreover $2$ is
   invertible in $D$, every polynomial invariant under the alternating group $A_n$ is
-  uniquely $g+h\Delta$ with $g,h$ symmetric. The square $\Delta^2$ is symmetric, hence a
+  $g+h\Delta$ with $g,h$ symmetric, uniquely if $n\ge2$. The square $\Delta^2$ is symmetric, hence a
   polynomial in $e_1,\ldots,e_n$ with integer coefficients; for instance
   $\Delta^2=e_1^2-4e_2$ for $n=2$ and
   $\Delta^2=e_1^2e_2^2-4e_2^3-4e_1^3e_3+18e_1e_2e_3-27e_3^2$ for $n=3$.
@@ -1552,10 +1553,10 @@ property.
   archimedean then $K_S$ is compact, but compactness of $K_S$ alone does not make $M_S$
   archimedean.
 
-* **15.10. Pólya's theorem.** Let $f\in\mathbb R[x_1,\ldots,x_n]$ be a form of degree $d$ with
-  $f>0$ on the simplex $\{a\in\mathbb R^n:a_i\ge0,\ a_1+\cdots+a_n=1\}$, equivalently on
-  $\mathbb R_{\ge0}^n\setminus\{0\}$. Then for some integer $N\ge0$ every monomial of degree
-  $d+N$ has a positive coefficient in $(x_1+\cdots+x_n)^Nf$.
+* **15.10. Pólya's theorem.** Let $n\ge1$ and let $f\in\mathbb R[x_1,\ldots,x_n]$ be a form of
+  degree $d$ with $f>0$ on the simplex $\{a\in\mathbb R^n:a_i\ge0,\ a_1+\cdots+a_n=1\}$,
+  equivalently on $\mathbb R_{\ge0}^n\setminus\{0\}$. Then for some integer $N\ge0$ every monomial
+  of degree $d+N$ has a positive coefficient in $(x_1+\cdots+x_n)^Nf$.
 
 ## 16. Arithmetic of integer polynomials
 
@@ -1709,8 +1710,10 @@ $D_1(x,a)=x$, $D_n(x,a)=xD_{n-1}(x,a)-aD_{n-2}(x,a)$.
   (ii) $G_0=D_m(x,a^n)$, $A_0=D_n(x,a)$, $H_0=D_n(x,a^m)$, $B_0=D_m(x,a)$ for some $a\in F$.
   The two families are solutions because $x^n\circ x^rP(x^n)=x^rP(x)^n\circ x^n$ and
   $D_m(x,a^n)\circ D_n(x,a)=D_{mn}(x,a)=D_n(x,a^m)\circ D_m(x,a)$ (item 17.6). The hypothesis
-  $G'H'\ne0$ cannot be dropped: in characteristic $p$, $x^p\circ(x^r+a)=(x^r+a^p)\circ x^p$ for
-  $r$ prime to $p$.
+  $G'H'\ne0$ cannot be dropped: in characteristic $p\ge5$,
+  $x^p\circ(x^{p-1}+x)=(x^{p-1}+x)\circ x^p$, and neither normal form applies, since
+  $x^{p-1}+x$ has $p-2\ge3$ distinct critical values while a linear transform of $x^{p-1}$ has
+  one critical point and a Dickson polynomial has at most two critical values.
 
 * **17.5. Chebyshev polynomials.** For $n\ge1$, $T_n$ has degree $n$ and leading coefficient
   $2^{n-1}$, and $T_n(-x)=(-1)^nT_n(x)$ for all $n\ge0$.
@@ -2800,7 +2803,7 @@ leading-coefficient formula was not located in the local references; it is eleme
 
 Item 17.2: (a) is Roman, Theorem 2.4.5, p. 53, and, for polynomials, Schinzel, Lemma 2, p. 18.
 (b) is Schinzel, Theorem 2 (Lüroth), p. 13, and Theorem 4, p. 16, and Roman, Theorem 4.4.1,
-p. 105. (c) is Schinzel, Lemma 1, p. 18, and Corollaries 1–3, p. 20 (Corollary 3: F is
+p. 105. (c) is Schinzel, Lemma 1, p. 18, Theorem 4, p. 16, and Corollary 3, p. 20 (F is
 indecomposable if and only if k(x)/k(F) has no intermediate field).
 
 Item 17.3: (a) is Schinzel, Theorem 7, p. 21 (Ritt's first theorem; equivalence of
@@ -2811,8 +2814,10 @@ coefficients requires α³ + α + 1 = 0, so α lies in 𝔽₈; the statement he
 identity is Schinzel, Example 4, p. 23, checked for p = 2, 3, 5.
 Historical notes are Schinzel, p. 23, and Lidl–Niederreiter, notes to Chapter 7, pp. 384–385.
 
-Item 17.4 is Schinzel, Theorem 8, p. 24, with Lemma 1, pp. 24–25 (sufficiency), Example 1,
-p. 50 (necessity of G′H′ ≠ 0), and Theorem 9, p. 50; Schinzel writes the conclusion as an
+Item 17.4 is Schinzel, Theorem 8, p. 24, with Lemma 1, pp. 24–25 (sufficiency), and Theorem 9,
+p. 50. Schinzel's Example 1, p. 50, offered for the necessity of G′H′ ≠ 0, is itself of the
+normal form (i), with μ = x − a and ℓ₁ = x + a^p; the example given here is not from the local
+references; Schinzel writes the conclusion as an
 equivalence ⟨L₁ ∘ G, A ∘ L₂⟩ ∼ ⟨x^rP(x)^n, x^n⟩ of decompositions (Definition 2, p. 21), which
 is unfolded here with the intermediate linear factors μ, ν. The notes on p. 51 attribute the
 present form to Zannier (1993). The two identities were checked symbolically.

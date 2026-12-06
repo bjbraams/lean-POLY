@@ -346,7 +346,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#5-irreducibility-criteria); [covera
   $t^*\in\mathbb Z^r$ with $t^*\equiv b\pmod a$, $F_0(t^*)\ne0$ and every
   $F_j(t^*,x_1,\ldots,x_s)$ is irreducible over $\mathbb Q$. In particular, an irreducible
   $F\in\mathbb Q[t,x]$ of positive degree in $x$ has $F(t_0,x)$ irreducible for infinitely
-  many integers $t_0$. The same holds over every number field. Neither library contains the
+  many integers $t_0$. The same holds over every number field, with integer points
+  $t^*\in\mathbb Z^r$. Neither library contains the
   theorem or the notion of a Hilbertian field; the selected gap is the theorem over
   $\mathbb Q$ and over number fields.
 
@@ -398,7 +399,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#6-symmetric-polynomials-and-the-rel
   f=\mathop{\mathrm{sgn}}(\sigma)f$ for all $\sigma\in S_n$. If $D$ is an integral domain of
   characteristic $\ne2$, every alternating $f\in D[x_1,\ldots,x_n]$ is $\Delta g$ for a unique
   symmetric $g$. If moreover $2$ is invertible in $D$, every polynomial invariant under $A_n$ is
-  uniquely $g+h\Delta$ with $g,h$ symmetric. The square $\Delta^2$ is a polynomial in
+  $g+h\Delta$ with $g,h$ symmetric, uniquely if $n\ge2$. The square $\Delta^2$ is a polynomial in
   $e_1,\ldots,e_n$ with integer coefficients, equal to $e_1^2-4e_2$ for $n=2$ and to
   $e_1^2e_2^2-4e_2^3-4e_1^3e_3+18e_1e_2e_3-27e_3^2$ for $n=3$. Mathlib and TauCeti prove the
   Vandermonde determinant, TauCeti the identification of $\Delta^2$ with the discriminant of
@@ -1196,12 +1197,12 @@ Sources: [mathematical synopsis](SYNOPSIS.md#15-positive-polynomials-and-sums-of
   archimedean then $K_S$ is compact, but compactness of $K_S$ alone does not make $M_S$
   archimedean. Quadratic modules are not defined in either library.
 
-* **15.10. Pólya's theorem.** Let $f\in\mathbb R[x_1,\ldots,x_n]$ be a form of degree $d$ with
-  $f>0$ on the simplex $\{a:a_i\ge0,\ \sum a_i=1\}$, equivalently on
-  $\mathbb R_{\ge0}^n\setminus\{0\}$. Then for some $N\ge0$ every monomial of degree $d+N$ has a
-  positive coefficient in $(x_1+\cdots+x_n)^Nf$. Nothing specific is present; the theorem is
-  a precise statement with an elementary but substantial proof (the Bernstein-type expansion
-  converging to $f$ on the simplex), and is selected for that reason.
+* **15.10. Pólya's theorem.** Let $n\ge1$ and let $f\in\mathbb R[x_1,\ldots,x_n]$ be a form of
+  degree $d$ with $f>0$ on the simplex $\{a:a_i\ge0,\ \sum a_i=1\}$, equivalently on $\mathbb
+  R_{\ge0}^n\setminus\{0\}$. Then for some $N\ge0$ every monomial of degree $d+N$ has a positive
+  coefficient in $(x_1+\cdots+x_n)^Nf$. Nothing specific is present; the theorem is a precise
+  statement with an elementary but substantial proof (the Bernstein-type expansion converging to $f$
+  on the simplex), and is selected for that reason.
 
 ## 16. Arithmetic of integer polynomials
 
@@ -1341,17 +1342,17 @@ Sources: [mathematical synopsis](SYNOPSIS.md#17-composition-and-decomposition-of
   Engstrom's theorem gives the lattice of intermediate fields of $F(x)/F(f)$ the
   Jordan–Hölder-type property from which (a) follows.
 
-* **17.4. Ritt's second theorem.** Let $m>n>1$ be coprime integers and $G,A,H,B\in F[x]$ with
-  $\deg G=\deg B=m$, $\deg A=\deg H=n$ and $G'\ne0\ne H'$. Then $G\circ A=H\circ B$ if and only
-  if there are linear $\ell_1,\ell_2,\mu,\nu$ with $G=\ell_1\circ G_0\circ\mu$,
-  $A=\mu^{-1}\circ A_0\circ\ell_2$, $H=\ell_1\circ H_0\circ\nu$, $B=\nu^{-1}\circ B_0\circ\ell_2$,
-  where either $G_0=x^rP(x)^n$, $A_0=x^n$, $H_0=x^n$, $B_0=x^rP(x^n)$ for some $P\in F[x]$ with
-  $r=m-n\deg P\ge0$, or $G_0=D_m(x,a^n)$, $A_0=D_n(x,a)$, $H_0=D_n(x,a^m)$, $B_0=D_m(x,a)$ for
-  some $a\in F$; the hypothesis $G'H'\ne0$ cannot be dropped, since
-  $x^p\circ(x^r+a)=(x^r+a^p)\circ x^p$ in characteristic $p$. Mathlib has the Dickson and
-  Chebyshev composition laws for parameter $1$; nothing else is present. The selected gap is
-  the whole statement. The "if" direction is the identity $x^n\circ x^rP(x^n)=x^rP(x)^n\circ x^n$
-  and the Dickson composition law of item 17.6(c); the converse is the substance.
+* **17.4. Ritt's second theorem.** Let $m>n>1$ be coprime integers and $G,A,H,B\in F[x]$ with $\deg
+  G=\deg B=m$, $\deg A=\deg H=n$ and $G'\ne0\ne H'$. Then $G\circ A=H\circ B$ if and only if there
+  are linear $\ell_1,\ell_2,\mu,\nu$ with $G=\ell_1\circ G_0\circ\mu$, $A=\mu^{-1}\circ
+  A_0\circ\ell_2$, $H=\ell_1\circ H_0\circ\nu$, $B=\nu^{-1}\circ B_0\circ\ell_2$, where either
+  $G_0=x^rP(x)^n$, $A_0=x^n$, $H_0=x^n$, $B_0=x^rP(x^n)$ for some $P\in F[x]$ with $r=m-n\deg
+  P\ge0$, or $G_0=D_m(x,a^n)$, $A_0=D_n(x,a)$, $H_0=D_n(x,a^m)$, $B_0=D_m(x,a)$ for some $a\in F$;
+  the hypothesis $G'H'\ne0$ cannot be dropped, since in characteristic $p\ge5$ the identity
+  $x^p\circ(x^{p-1}+x)=(x^{p-1}+x)\circ x^p$ fits neither normal form. Mathlib has the Dickson and
+  Chebyshev composition laws for parameter $1$; nothing else is present. The selected gap is the
+  whole statement. The "if" direction is the identity $x^n\circ x^rP(x^n)=x^rP(x)^n\circ x^n$ and
+  the Dickson composition law of item 17.6(c); the converse is the substance.
 
 * **17.6. Dickson polynomials.** Let $a\in R$ and $n\ge1$. (a)
   $D_n(x,a)=\sum_{i=0}^{\lfloor n/2\rfloor}\frac{n}{n-i}\binom{n-i}{i}(-a)^ix^{n-2i}$, where the
