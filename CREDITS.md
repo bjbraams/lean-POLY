@@ -49,6 +49,13 @@ listed below by topic; the module docstrings credit them where they are used.
   `exists_isQF_realize_iff`. The root counts over ordered fields use the sign variations
   `signVariationsAt_map`, `signVariationsAtTop_map` and `signVariationsAtBot_map` along
   embeddings into a real closure.
+  Uniform quantifier elimination adapts TauCeti's parametric Tarski queries to integer
+  coefficients (`tarskiQuery_eq_permanencesMinusVariations_signedPsc`, `signedPsc_map_map`),
+  and uses TauCeti's sign-condition normal form of quantifier-free formulas
+  `BoundedFormula.exists_isQF_realize_iff_sign`, the ordered structures `orderedStructure_sum`,
+  and `RingHom.strictMono_of_isRealClosed`; the transfer uses Mathlib's
+  `StrongHomClass.realize_boundedFormula`. Cohen and Mahboubi (2012) is the prior formal proof
+  of quantifier elimination for real closed fields.
   [Semialgebraic](POLY/Semialgebraic.lean)
 - Cyclotomic polynomials and finite fields use TauCeti's computable cyclotomic coefficients
   `TauCeti.cyclotomicCoeffs` with `TauCeti.ofCoeffList_reverse_cyclotomicCoeffs`, the existence

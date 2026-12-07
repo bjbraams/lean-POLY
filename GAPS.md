@@ -1184,8 +1184,12 @@ Sources: [mathematical synopsis](SYNOPSIS.md#15-positive-polynomials-and-sums-of
   ideal containing $I$; in particular $I=\mathcal I(Z(I))$ iff $I$ is real. TauCeti supplies
   quantifier elimination over $\mathbb R$ and the transfer of univariate roots along
   homomorphisms of real closed fields; the multivariate transfer and the real Nullstellensatz
-  are absent. The formalization extends the projection theorem and quantifier elimination with
-  parameters to every ordered real closed field
+  are absent. The formalization proves quantifier elimination for the theory of real closed
+  fields uniformly in the field (Bochnak–Coste–Roy, Theorem 1.4.2; Basu–Pollack–Roy, Theorem
+  2.77; Marker, Theorem 3.3.15), with the projection theorem over every ordered real closed
+  field, the transfer principle along embeddings of real closed fields and the multivariate
+  transfer of polynomial sign conditions (Basu–Pollack–Roy, Theorem 2.80), and the completeness
+  of the theory (Basu–Pollack–Roy, Theorem 2.81; Marker, Corollary 3.3.16)
   ([Semialgebraic](POLY/Semialgebraic.lean)).
 
 * **15.8. Schmüdgen's theorem.** Let $S\subset\mathbb R[x_1,\ldots,x_n]$ be finite with $K_S$

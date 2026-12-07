@@ -58,6 +58,7 @@
 * **Bochnak, J., Coste, M., & Roy, M.-F.** (1998). *Real Algebraic Geometry*. Springer (Ergebnisse der Mathematik und ihrer Grenzgebiete, 3. Folge, Vol. 36). `ISBN: 978-3-642-08429-4` *(softcover reprint)* | `DOI:` [10.1007/978-3-662-03718-8](https://doi.org/10.1007/978-3-662-03718-8) *(Real closed fields, Sturm's theorem, the Tarski–Seidenberg principle, and Artin's solution of Hilbert's 17th problem.)*
 * **Fulton, W.** (1969). *Algebraic Curves: An Introduction to Algebraic Geometry*. W. A. Benjamin; local copy is the author's free 2008 edition (third preface, January 28, 2008). *(Intersection multiplicity and Bézout's theorem for plane curves.)*
 * **Lasserre, J. B.** (2015). *An Introduction to Polynomial and Semi-Algebraic Optimization*. Cambridge University Press (Cambridge Texts in Applied Mathematics, Vol. 52). `ISBN: 978-1-107-06057-9` *(hardback)*, `978-1-107-63069-7` *(paperback)* | `DOI:` [10.1017/CBO9781107447226](https://doi.org/10.1017/CBO9781107447226) *(Putinar's and Schmüdgen's Positivstellensätze and sums-of-squares relaxations.)*
+* **Marker, D.** (2002). *Model Theory: An Introduction*. Springer (Graduate Texts in Mathematics, Vol. 217). `ISBN: 978-0-387-98760-6` *(hardcover)* | `DOI:` [10.1007/b98860](https://doi.org/10.1007/b98860) *(Quantifier elimination, completeness and decidability of the theory of real closed fields (§3.3), and o-minimality.)*
 
 ## 6. Galois Theory
 * **Stewart, I.** (2015). *Galois Theory* (4th ed.). CRC Press. `ISBN: 978-1-4822-4583-7` *(eBook)* *(Solvability by radicals, the Galois group of a polynomial, and the insolubility of the general quintic.)*
@@ -91,3 +92,4 @@
 * **Fried, M.** (1970). On a conjecture of Schur. *Michigan Math. J.* 17, 41–55. *(Permutation polynomials modulo infinitely many primes.)*
 * **Kozen, D., & Landau, S.** (1989). Polynomial decomposition algorithms. *J. Symbolic Comput.* 7, 445–456. *(Polynomial-time functional decomposition.)*
 * **Zannier, U.** (1993). Ritt's second theorem in arbitrary characteristic. *J. Reine Angew. Math.* 445, 175–203. *(Ritt's second theorem in positive characteristic.)*
+* **Cohen, C., & Mahboubi, A.** (2012). Formal proofs in real algebraic geometry: from ordered fields to quantifier elimination. *Log. Methods Comput. Sci.* 8(1:2), 1–40. `DOI:` [10.2168/LMCS-8(1:2)2012](https://doi.org/10.2168/LMCS-8(1:2)2012) | `arXiv:` [1201.3731](https://arxiv.org/abs/1201.3731) *(Open access. Coq formalization of real closed fields and of quantifier elimination for their theory.)*

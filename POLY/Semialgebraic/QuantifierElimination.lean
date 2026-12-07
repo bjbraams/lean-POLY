@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import POLY.Semialgebraic.Projection
+public import POLY.Semialgebraic.UniformQE
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.RingLanguage
 
 /-!
@@ -18,6 +18,8 @@ with parameters in the language of ordered rings is semialgebraic
 quantifier elimination with parameters from it. With the instance
 `POLY.hasSemialgebraicProjections_of_isRealClosed` these hold over every ordered real closed field
 (BPR Theorem 2.77; Tarski's theorem). This file records the resulting statements explicitly.
+Quantifier elimination with parameters is the special case of the uniform quantifier elimination
+`POLY.exists_isQF_formula_realize_iff` in which the parameters are free variables indexed by `R`.
 
 The first-order structures are those of TauCeti: `FirstOrder.Ring.CompatibleRing R` interprets the
 ring symbols by the field operations, and an ordered structure for
@@ -31,13 +33,12 @@ ring symbols by the field operations, and an ordered structure for
   `POLY.isSemialgebraic_iff_definable_ring_of_isRealClosed`: the semialgebraic sets are exactly
   the definable sets, in the language of ordered rings and in the language of rings.
 * `POLY.exists_isQF_realize_iff_of_isRealClosed`: **quantifier elimination** with parameters for
-  the theory of the ordered field `R`.
+  the theory of the ordered field `R`, a corollary of `POLY.exists_isQF_formula_realize_iff`.
 
 ## TauCeti declarations used
 
 `TauCeti.hasSemialgebraicProjections_iff_forall_definable_isSemialgebraic`,
-`TauCeti.isSemialgebraic_iff_definable`, `TauCeti.isSemialgebraic_iff_definable_ring`,
-`TauCeti.exists_isQF_realize_iff`.
+`TauCeti.isSemialgebraic_iff_definable`, `TauCeti.isSemialgebraic_iff_definable_ring`.
 
 ## References
 
@@ -78,12 +79,14 @@ theorem isSemialgebraic_iff_definable_of_isRealClosed {σ : Type*} {s : Set (σ 
 /-- **Quantifier elimination** over every ordered real closed field (BPR Theorem 2.77). Every
 formula of ordered rings whose free variables `Sum.inl r` are assigned the parameters `r ∈ R` is
 equivalent, under every assignment `v` of the remaining free variables, to a quantifier-free
-formula with parameters. -/
+formula with parameters. This is the uniform quantifier elimination
+`POLY.exists_isQF_formula_realize_iff` read in `R`. -/
 theorem exists_isQF_realize_iff_of_isRealClosed {σ : Type*}
     (φ : (Language.ring.sum Language.order).Formula (R ⊕ σ)) :
     ∃ ψ : (Language.ring.sum Language.order).Formula (R ⊕ σ), ψ.IsQF ∧
-      ∀ v : σ → R, φ.Realize (Sum.elim id v) ↔ ψ.Realize (Sum.elim id v) :=
-  exists_isQF_realize_iff φ
+      ∀ v : σ → R, φ.Realize (Sum.elim id v) ↔ ψ.Realize (Sum.elim id v) := by
+  obtain ⟨ψ, hψ, h⟩ := POLY.exists_isQF_formula_realize_iff φ
+  exact ⟨ψ, hψ, fun v => h R _⟩
 
 end OrderedRings
 
