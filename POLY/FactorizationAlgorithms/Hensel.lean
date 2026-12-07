@@ -10,7 +10,6 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.Coprime.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.Data.Nat.Prime.Int
 import Mathlib.RingTheory.Ideal.Quotient.Basic
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.Tactic.LinearCombination
@@ -26,7 +25,7 @@ A congruence `u ≡ v (mod m)` of polynomials, coefficientwise, is written `C m 
 
 TauCeti's `Ideal.existsUnique_monic_mul_eq` lifts factorizations of a monic polynomial into
 coprime monic factors uniquely along every Henselian pair; the statements here cover a
-non-monic `f` whose leading coefficient is invertible modulo `p`, and the quadratic step with
+non-monic `f`, whose leading coefficient may be divisible by `p`, and the quadratic step with
 cofactors over an arbitrary commutative ring.
 
 ## Main results
@@ -178,57 +177,71 @@ theorem map_eq_zero_of_C_dvd {p : ℕ} {u : ℤ[X]} (hu : C (p : ℤ) ∣ u) :
   rw [Polynomial.map_mul, map_C, eq_intCast, Int.cast_natCast, ZMod.natCast_self, C_0, zero_mul]
 
 
-/-- **Hensel's lemma over `ℤ`**: let `f, g, h ∈ ℤ[x]` and `p` a prime with `p ∤ lc(f)`,
-`f ≡ g h (mod p)`, `h` monic, `deg f = deg g + deg h`, and `g, h` coprime in `𝔽_p[x]`. Then for
-every `k ≥ 1` there are `g_k, h_k ∈ ℤ[x]` with `f ≡ g_k h_k (mod pᵏ)`, `g_k ≡ g` and
-`h_k ≡ h (mod p)`, `h_k` monic and `deg h_k = deg h`. (For `k = 0` the statement is trivial.)
-See von zur Gathen–Gerhard,
+/-- **Hensel's lemma over `ℤ`**: let `f, g, h ∈ ℤ[x]` and `p` a natural number with
+`f ≡ g h (mod p)`, `h` monic, and `g, h` coprime in `(ℤ/p)[x]`. Then for every `k` there are
+`g_k, h_k ∈ ℤ[x]` with `f ≡ g_k h_k (mod pᵏ)`, `g_k ≡ g` and `h_k ≡ h (mod p)`, `h_k` monic and
+`deg h_k = deg h`. Neither `f` nor `g` need be monic, and `p` may divide `lc(f)`. (For `k = 0`
+the statement is trivial. The sources take `p` prime, `p ∤ lc(f)` and `deg f = deg g + deg h`.)
+The lift is constructed by linear steps from `pᵏ` to `pᵏ⁺¹`: with `f - g_k h_k = pᵏ e` and
+`s g + t h ≡ 1 (mod p)`, divide `s e = q h_k + b` by the monic `h_k` and put
+`h_{k+1} = h_k + pᵏ b`, `g_{k+1} = g_k + pᵏ (e t + q g)`. See von zur Gathen–Gerhard,
 *Modern Computer Algebra*, Theorem 15.12, p. 447, and Mignotte–Ştefănescu, *Polynomials: An
 Algorithmic Approach*, Theorem 4.2.3, p. 252. -/
-theorem exists_hensel_lift_int {p : ℕ} (hp : p.Prime) {f g h : ℤ[X]}
-    (hlc : ¬ (p : ℤ) ∣ f.leadingCoeff) (hfgh : C (p : ℤ) ∣ f - g * h) (hh : h.Monic)
-    (hdeg : f.natDegree = g.natDegree + h.natDegree)
+theorem exists_hensel_lift_int {p : ℕ} {f g h : ℤ[X]}
+    (hfgh : C (p : ℤ) ∣ f - g * h) (hh : h.Monic)
     (hcop : IsCoprime (g.map (Int.castRingHom (ZMod p))) (h.map (Int.castRingHom (ZMod p))))
     (k : ℕ) :
     ∃ gₖ hₖ : ℤ[X], C ((p : ℤ) ^ k) ∣ f - gₖ * hₖ ∧ C (p : ℤ) ∣ gₖ - g ∧
       C (p : ℤ) ∣ hₖ - h ∧ hₖ.Monic ∧ hₖ.natDegree = h.natDegree := by
-  have hp' : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hlc' : ∀ n : ℕ, ∀ r : ℤ, (p : ℤ) ^ n ∣ f.leadingCoeff * r → (p : ℤ) ^ n ∣ r :=
-    fun n r hr ↦ ((hp'.coprime_iff_not_dvd.mpr hlc).pow_left (m := n)).dvd_of_dvd_mul_left
-      (mul_comm f.leadingCoeff r ▸ hr)
-  have hpp : ∀ n : ℕ, C (p : ℤ) ∣ C ((p : ℤ) ^ 2 ^ n) := fun n ↦
-    _root_.map_dvd C (dvd_pow_self _ (pow_ne_zero _ two_ne_zero))
-  obtain ⟨a, b, hab⟩ := hcop
-  have hsurj := Polynomial.map_surjective (Int.castRingHom (ZMod p)) (ZMod.ringHom_surjective _)
-  obtain ⟨s, rfl⟩ := hsurj a
-  obtain ⟨t, rfl⟩ := hsurj b
-  have hst : C (p : ℤ) ∣ s * g + t * h - 1 := C_dvd_of_map_eq_zero (by
-    rw [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_mul, hab,
-      Polynomial.map_one, sub_self])
-  have key : ∀ j : ℕ, ∃ g' h' s' t' : ℤ[X], C ((p : ℤ) ^ 2 ^ j) ∣ f - g' * h' ∧
-      C ((p : ℤ) ^ 2 ^ j) ∣ s' * g' + t' * h' - 1 ∧ C (p : ℤ) ∣ g' - g ∧ C (p : ℤ) ∣ h' - h ∧
-      h'.Monic ∧ g'.natDegree = g.natDegree ∧ h'.natDegree = h.natDegree := by
-    intro j
-    induction j with
-    | zero =>
-      refine ⟨g, h, s, t, ?_, ?_, by rw [sub_self]; exact dvd_zero _,
-        by rw [sub_self]; exact dvd_zero _, hh, rfl, rfl⟩
-      · rwa [pow_zero, pow_one]
-      · rwa [pow_zero, pow_one]
-    | succ j ih =>
-      obtain ⟨g', h', s', t', h1, h2, h3, h4, h5, h6, h7⟩ := ih
-      obtain ⟨g'', h'', s'', t'', k1, k2, k3, k4, -, -, k5, k6, k7⟩ :=
-        exists_hensel_step _ h1 h2 h5 (by rw [h6, h7, hdeg]) (hlc' _)
-      refine ⟨g'', h'', s'', t'', ?_, ?_, ?_, ?_, k5, k6.trans h6, k7.trans h7⟩
-      · rwa [pow_succ, pow_mul]
-      · rwa [pow_succ, pow_mul]
-      · rw [← sub_add_sub_cancel g'' g' g]
-        exact dvd_add ((hpp j).trans k3) h3
-      · rw [← sub_add_sub_cancel h'' h' h]
-        exact dvd_add ((hpp j).trans k4) h4
-  obtain ⟨g', h', -, -, h1, -, h3, h4, h5, -, h7⟩ := key k
-  exact ⟨g', h', (_root_.map_dvd C (pow_dvd_pow _ Nat.lt_two_pow_self.le)).trans h1, h3, h4, h5,
-    h7⟩
+  obtain ⟨s', t', hst⟩ := hcop
+  obtain ⟨s, rfl⟩ := map_surjective (Int.castRingHom (ZMod p))
+    (ZMod.ringHom_surjective (Int.castRingHom (ZMod p))) s'
+  obtain ⟨t, rfl⟩ := map_surjective (Int.castRingHom (ZMod p))
+    (ZMod.ringHom_surjective (Int.castRingHom (ZMod p))) t'
+  have hst' : C (p : ℤ) ∣ s * g + t * h - 1 := by
+    apply C_dvd_of_map_eq_zero
+    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_one,
+      hst, sub_self]
+  rcases k with _ | k
+  · exact ⟨g, h, by simp, by simp, by simp, hh, rfl⟩
+  induction k with
+  | zero => exact ⟨g, h, by simpa using hfgh, by simp, by simp, hh, rfl⟩
+  | succ k ih =>
+    obtain ⟨gk, hk, ⟨e, he⟩, hg, hh', hm, hd⟩ := ih
+    obtain ⟨w1, h1⟩ := hst'
+    obtain ⟨w2, h2⟩ := hg
+    obtain ⟨w3, h3⟩ := hh'
+    have hdiv : (s * e) %ₘ hk + hk * ((s * e) /ₘ hk) = s * e := modByMonic_add_div (s * e) hk
+    have hlt : (C ((p : ℤ) ^ (k + 1)) * ((s * e) %ₘ hk)).degree < hk.degree := by
+      refine lt_of_le_of_lt ?_ (degree_modByMonic_lt (s * e) hm)
+      refine (degree_mul_le _ _).trans ?_
+      calc (C ((p : ℤ) ^ (k + 1))).degree + ((s * e) %ₘ hk).degree
+          ≤ 0 + ((s * e) %ₘ hk).degree := by gcongr; exact degree_C_le
+        _ = ((s * e) %ₘ hk).degree := zero_add _
+    generalize (s * e) %ₘ hk = b at hdiv hlt
+    generalize (s * e) /ₘ hk = q at hdiv
+    have hP1 : C ((p : ℤ) ^ (k + 1)) = C ((p : ℤ) ^ k) * C (p : ℤ) := by
+      rw [← C_mul, pow_succ]
+    have hP2 : C ((p : ℤ) ^ (k + 1 + 1)) = C ((p : ℤ) ^ k) * C (p : ℤ) * C (p : ℤ) := by
+      rw [← C_mul, ← C_mul, pow_succ, pow_succ]
+    have hc : C (p : ℤ) ∣ C ((p : ℤ) ^ (k + 1)) := ⟨C ((p : ℤ) ^ k), by rw [hP1, mul_comm]⟩
+    refine ⟨gk + C ((p : ℤ) ^ (k + 1)) * (e * t + q * g), hk + C ((p : ℤ) ^ (k + 1)) * b,
+      ?_, ?_, ?_, hm.add_of_left hlt, (natDegree_add_eq_left_of_degree_lt hlt).trans hd⟩
+    · refine ⟨-e * (w1 + t * w3 + s * w2) + q * hk * w2 -
+        C ((p : ℤ) ^ k) * (e * t + q * g) * b, ?_⟩
+      rw [hP2]
+      rw [hP1] at he ⊢
+      linear_combination he - C ((p : ℤ) ^ k) * C (p : ℤ) * gk * hdiv +
+        C ((p : ℤ) ^ k) * C (p : ℤ) * q * hk * h2 -
+        C ((p : ℤ) ^ k) * C (p : ℤ) * e * (h1 + t * h3 + s * h2)
+    · have e1 : gk + C ((p : ℤ) ^ (k + 1)) * (e * t + q * g) - g =
+          (gk - g) + C ((p : ℤ) ^ (k + 1)) * (e * t + q * g) := by ring
+      rw [e1]
+      exact dvd_add ⟨w2, h2⟩ (hc.mul_right _)
+    · have e1 : hk + C ((p : ℤ) ^ (k + 1)) * b - h = (hk - h) + C ((p : ℤ) ^ (k + 1)) * b := by
+        ring
+      rw [e1]
+      exact dvd_add ⟨w3, h3⟩ (hc.mul_right _)
 
 /-- **Uniqueness of Hensel lifting over `ℤ`**: let `p` be a prime and `g, h ∈ ℤ[x]` coprime in
 `𝔽_p[x]`. Two lifts `(g_k, h_k)` and `(g'_k, h'_k)` with `f ≡ g_k h_k ≡ g'_k h'_k (mod pᵏ)`,

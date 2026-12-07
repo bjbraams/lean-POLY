@@ -955,9 +955,9 @@ $O^\sim$ means $O$ up to factors that are powers of logarithms of the arguments.
   $$f\equiv g^*h^*\pmod{m^2},\qquad s^*g^*+t^*h^*\equiv1\pmod{m^2},$$
   $g^*\equiv g$, $h^*\equiv h$, $s^*\equiv s$, $t^*\equiv t\pmod m$, $h^*$ monic,
   $\deg g^*=\deg g$ and $\deg h^*=\deg h$; they are given by explicit formulas (quadratic
-  lifting). In particular, let $f,g,h\in\mathbb Z[x]$ and let $p$ be a prime with
-  $p\nmid\mathop{\mathrm{lc}}(f)$, $f\equiv gh\pmod p$, $h$ monic,
-  $\deg f=\deg g+\deg h$, and $g,h$ coprime in $\mathbb F_p[x]$. Then for every $k\ge1$ there
+  lifting). Over $\mathbb Z$, let $f,g,h\in\mathbb Z[x]$ and let $p$ be a prime with
+  $f\equiv gh\pmod p$, $h$ monic, and $g,h$ coprime in $\mathbb F_p[x]$; neither $f$ nor $g$
+  need be monic, and $p$ may divide $\mathop{\mathrm{lc}}(f)$. Then for every $k\ge1$ there
   are $g_k,h_k\in\mathbb Z[x]$ with $f\equiv g_kh_k\pmod{p^k}$, $g_k\equiv g$ and
   $h_k\equiv h\pmod p$, $h_k$ monic and $\deg h_k=\deg h$, and $g_k,h_k$ are unique modulo
   $p^k$ (Hensel's lemma).

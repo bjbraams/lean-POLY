@@ -691,15 +691,16 @@ Sources: [mathematical synopsis](SYNOPSIS.md#10-factorization-algorithms); [cove
   $\deg t<\deg g$. Then there are $g^*,h^*,s^*,t^*\in R[x]$ with $f\equiv g^*h^*$,
   $s^*g^*+t^*h^*\equiv1\pmod{m^2}$, $g^*\equiv g$, $h^*\equiv h$, $s^*\equiv s$,
   $t^*\equiv t\pmod m$, $h^*$ monic, $\deg g^*=\deg g$ and $\deg h^*=\deg h$, given by
-  explicit formulas. In particular, if $f,g,h\in\mathbb Z[x]$ and $p$ is a prime with
-  $p\nmid\mathop{\mathrm{lc}}(f)$, $f\equiv gh\pmod p$, $h$ monic, $\deg f=\deg g+\deg h$ and
-  $g,h$ coprime in $\mathbb F_p[x]$, then for every $k\ge1$ there are $g_k,h_k\in\mathbb Z[x]$
-  with $f\equiv g_kh_k\pmod{p^k}$, $g_k\equiv g$, $h_k\equiv h\pmod p$, $h_k$ monic and
+  explicit formulas. Over $\mathbb Z$, if $f,g,h\in\mathbb Z[x]$ and $p$ is a prime with
+  $f\equiv gh\pmod p$, $h$ monic and $g,h$ coprime in $\mathbb F_p[x]$, where neither $f$ nor
+  $g$ need be monic and $p$ may divide $\mathop{\mathrm{lc}}(f)$, then for every $k\ge1$ there
+  are $g_k,h_k\in\mathbb Z[x]$ with $f\equiv g_kh_k\pmod{p^k}$, $g_k\equiv g$,
+  $h_k\equiv h\pmod p$, $h_k$ monic and
   $\deg h_k=\deg h$, unique modulo $p^k$. TauCeti lifts factorizations of a monic polynomial
   into coprime monic factors uniquely along every Henselian pair, which after a translation to
   $(\mathbb Z/p^k)[x]$ gives the monic case of the second statement. The quadratic lifting
-  step with Bézout cofactors over an arbitrary ring, and Hensel's lemma for non-monic $f$ with
-  $p\nmid\mathop{\mathrm{lc}}(f)$, are absent.
+  step with Bézout cofactors over an arbitrary ring, and Hensel's lemma for non-monic $f$, are
+  absent.
 
 * **10.6. Landau–Mignotte factor bound.** Let $f\in\mathbb Z[x]$ be nonzero, and let
   $g=\sum_{j=0}^mb_jx^j\in\mathbb Z[x]$ of degree $m$ divide $f$ in $\mathbb Z[x]$. Then for

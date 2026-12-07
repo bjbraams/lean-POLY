@@ -335,14 +335,18 @@ theorem adjoinRootNorm_multiset_prod (hP : P.Monic) (s : Multiset (AdjoinRoot P)
   | cons a s ih =>
     rw [Multiset.prod_cons, adjoinRootNorm_mul, ih, Multiset.map_cons, Multiset.prod_cons]
 
-/-- **`f` divides its norm**: `f ∣ N(f)` in `K(α)[x]`. See Winkler, *Polynomial Algorithms in
-Computer Algebra*, §5.4, p. 141. -/
-theorem dvd_map_adjoinRootNorm (hP : P.Monic) [Fact (Irreducible P)] (f : (AdjoinRoot P)[X]) :
+/-- **`f` divides its norm**: for every monic `P`, `f ∣ N(f)` in `(K[y]/(P))[x]`; for
+irreducible `P` this is `f ∣ N(f)` in `K(α)[x]`. (For `P = 1` the quotient is the zero ring.)
+See Winkler, *Polynomial Algorithms in Computer Algebra*, §5.4, p. 141. -/
+theorem dvd_map_adjoinRootNorm (hP : P.Monic) (f : (AdjoinRoot P)[X]) :
     f ∣ (adjoinRootNorm hP f).map (algebraMap K (AdjoinRoot P)) := by
-  have hn : (P.map C).natDegree ≠ 0 := by
-    rw [natDegree_map]
-    exact (natDegree_pos_iff_degree_pos.mpr
-      (degree_pos_of_irreducible (Fact.out : Irreducible P))).ne'
+  by_cases hn0 : P.natDegree = 0
+  · have : Subsingleton (AdjoinRoot P) := by
+      rw [eq_one_of_monic_natDegree_zero hP hn0]
+      refine subsingleton_of_zero_eq_one ?_
+      rw [← map_one (AdjoinRoot.mk (1 : K[X])), AdjoinRoot.mk_self]
+    exact ⟨1, Subsingleton.elim _ _⟩
+  have hn : (P.map C).natDegree ≠ 0 := by rwa [natDegree_map]
   have hex := exists_mul_add_mul_eq_C_resultant (R := K[X]) (m := (P.map C).natDegree)
     (n := (normLift hP f).natDegree) (P.map C) (normLift hP f) le_rfl le_rfl (Or.inl hn)
   obtain ⟨a, b, -, -, hab⟩ := hex
@@ -500,15 +504,20 @@ theorem associated_prod_gcd_of_squarefree_adjoinRootNorm (hP : P.Monic)
       (gcd_dvd_right _ _)
 
 open scoped Classical in
-/-- **Factorization from the norm, irreducibility**: if `f ≠ 0` and `N(f)` is squarefree, then
-for each irreducible factor `G` of `N(f)` in `K[x]` the gcd `gcd(f, G)` in `K(α)[x]` is
-irreducible. See Winkler, *Polynomial Algorithms in Computer Algebra*, Theorem 5.4.5,
-p. 142. -/
+/-- **Factorization from the norm, irreducibility**: if `N(f)` is squarefree, then for each
+irreducible factor `G` of `N(f)` in `K[x]` the gcd `gcd(f, G)` in `K(α)[x]` is irreducible.
+(The hypothesis excludes `f = 0`, since `N(0) = 0` is not squarefree.) See Winkler, *Polynomial
+Algorithms in Computer Algebra*, Theorem 5.4.5, p. 142. -/
 theorem irreducible_gcd_of_squarefree_adjoinRootNorm (hP : P.Monic)
-    [Fact (Irreducible P)] {f : (AdjoinRoot P)[X]} (hf : f ≠ 0)
+    [Fact (Irreducible P)] {f : (AdjoinRoot P)[X]}
     (hN : Squarefree (adjoinRootNorm hP f)) {G : K[X]}
     (hG : G ∈ normalizedFactors (adjoinRootNorm hP f)) :
     Irreducible (gcd f (G.map (algebraMap K (AdjoinRoot P)))) := by
+  have hf : f ≠ 0 := by
+    rintro rfl
+    have h0 := adjoinRootNorm_map hP (0 : K[X])
+    rw [Polynomial.map_zero, zero_pow (Fact.out : Irreducible P).natDegree_pos.ne'] at h0
+    exact not_squarefree_zero (h0 ▸ hN)
   have hGirr := irreducible_of_normalized_factor G hG
   set H := gcd f (G.map (algebraMap K (AdjoinRoot P)))
   have hH0 : H ≠ 0 := fun h ↦ hf ((gcd_eq_zero_iff _ _).mp h).1

@@ -29,11 +29,13 @@ This is the algebraic part of the correctness of Zassenhaus recombination.
   times a product of the `uᵢ`.
 * `POLY.Polynomial.exists_finset_C_pow_dvd`: the congruence `lc(f) ∏_{i ∈ S} uᵢ ≡ lc(q) g`
   modulo `p^l`.
+* `POLY.Polynomial.exists_C_pow_dvd_sub_mul_of_dvd`: for `f` squarefree modulo `p` and `g ∣ f`,
+  a polynomial that divides `f` modulo `p^l` and `g` modulo `p` divides `g` modulo `p^l`.
 
 ## References
 
-* J. von zur Gathen and J. Gerhard, *Modern Computer Algebra*, Theorem 15.3, p. 437, and
-  Algorithm 15.19, p. 453.
+* J. von zur Gathen and J. Gerhard, *Modern Computer Algebra*, Theorem 15.3, p. 437,
+  Corollary 15.15, p. 449, and Algorithm 15.19, p. 453.
 -/
 
 public section
@@ -228,6 +230,67 @@ theorem exists_finset_C_pow_dvd {p : ℕ} (hp : p.Prime) {f g q : ℤ[X]} (hfgq 
   rw [hgs] at hw
   rw [hlcf, C_mul]
   linear_combination (C c * C q.leadingCoeff) * hw + (C q.leadingCoeff * g) * habC
+
+/-- **Transfer of divisibility from `p` to `p^l`**: let `p` be a prime, `f ∈ ℤ[x]` squarefree
+modulo `p` and `g ∣ f` in `ℤ[x]`. If `u ∈ ℤ[x]` divides `f` modulo `p^l` and divides `g` modulo
+`p`, then `u` divides `g` modulo `p^l`. Here `u` divides `v` modulo `m` if `v ≡ u w (mod m)` for
+some `w ∈ ℤ[x]`. (With `f = g q`, `u` and `q` are coprime modulo `p`, so `q` is invertible
+modulo the ideal `(u, p^l)`. The source takes in addition `p ∤ lc(f)`, `l ≥ 1` and `u` monic and
+nonconstant.) See von zur Gathen–Gerhard, *Modern Computer Algebra*, Corollary 15.15, p. 449. -/
+theorem exists_C_pow_dvd_sub_mul_of_dvd {p : ℕ} (hp : p.Prime) {f g u : ℤ[X]}
+    (hsq : Squarefree (f.map (Int.castRingHom (ZMod p)))) (hgf : g ∣ f) {l : ℕ}
+    (huf : ∃ w : ℤ[X], C ((p : ℤ) ^ l) ∣ f - u * w)
+    (hug : ∃ w : ℤ[X], C (p : ℤ) ∣ g - u * w) :
+    ∃ w : ℤ[X], C ((p : ℤ) ^ l) ∣ g - u * w := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨q, rfl⟩ := hgf
+  obtain ⟨w₁, hw₁⟩ := huf
+  obtain ⟨w₂, hw₂⟩ := hug
+  have hgm : g.map (Int.castRingHom (ZMod p)) =
+      u.map (Int.castRingHom (ZMod p)) * w₂.map (Int.castRingHom (ZMod p)) := by
+    have := map_eq_zero_of_C_dvd hw₂
+    rw [Polynomial.map_sub, Polynomial.map_mul, sub_eq_zero] at this
+    exact this
+  rw [Polynomial.map_mul] at hsq
+  have hrel : IsRelPrime (u.map (Int.castRingHom (ZMod p))) (q.map (Int.castRingHom (ZMod p))) :=
+    ((squarefree_mul_iff.mp hsq).1).of_dvd_left ⟨_, hgm⟩
+  obtain ⟨s', t', hst⟩ := hrel.isCoprime
+  obtain ⟨s, rfl⟩ := map_surjective (Int.castRingHom (ZMod p))
+    (ZMod.ringHom_surjective (Int.castRingHom (ZMod p))) s'
+  obtain ⟨t, rfl⟩ := map_surjective (Int.castRingHom (ZMod p))
+    (ZMod.ringHom_surjective (Int.castRingHom (ZMod p))) t'
+  obtain ⟨r, hr⟩ : C (p : ℤ) ∣ s * u + t * q - 1 := by
+    apply C_dvd_of_map_eq_zero
+    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_one,
+      hst, sub_self]
+  have key : g ∈ Ideal.span {u, C ((p : ℤ) ^ l)} := by
+    have hu : u ∈ Ideal.span {u, C ((p : ℤ) ^ l)} := Ideal.subset_span (by simp)
+    have hc : C ((p : ℤ) ^ l) ∈ Ideal.span {u, C ((p : ℤ) ^ l)} := Ideal.subset_span (by simp)
+    generalize Ideal.span {u, C ((p : ℤ) ^ l)} = I at hu hc ⊢
+    have hf : g * q ∈ I := by
+      obtain ⟨v, hv⟩ := hw₁
+      have : g * q = w₁ * u + v * C ((p : ℤ) ^ l) := by linear_combination hv
+      rw [this]
+      exact I.add_mem (I.mul_mem_left _ hu) (I.mul_mem_left _ hc)
+    have h1 : g * (1 - (-(C (p : ℤ) * r))) ∈ I := by
+      have : g * (1 - (-(C (p : ℤ) * r))) = t * (g * q) + (g * s) * u := by
+        linear_combination -(g * hr)
+      rw [this]
+      exact I.add_mem (I.mul_mem_left _ hf) (I.mul_mem_left _ hu)
+    have h2 : g * (1 - (-(C (p : ℤ) * r)) ^ l) ∈ I := by
+      rw [← mul_neg_geom_sum, ← mul_assoc]
+      exact I.mul_mem_right _ h1
+    have h3 : g * (-(C (p : ℤ) * r)) ^ l ∈ I := by
+      have : g * (-(C (p : ℤ) * r)) ^ l = (g * (-r) ^ l) * C ((p : ℤ) ^ l) := by
+        rw [C_pow]
+        ring
+      rw [this]
+      exact I.mul_mem_left _ hc
+    have : g = g * (1 - (-(C (p : ℤ) * r)) ^ l) + g * (-(C (p : ℤ) * r)) ^ l := by ring
+    rw [this]
+    exact I.add_mem h2 h3
+  obtain ⟨a, b, hab⟩ := Ideal.mem_span_pair.mp key
+  exact ⟨a, b, by linear_combination -hab⟩
 
 end Polynomial
 

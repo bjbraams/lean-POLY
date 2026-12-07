@@ -336,8 +336,10 @@ Statements: [GAPS.md](GAPS.md#10-factorization-algorithms).
 * **10.1. Distinct-degree factorization.** In
   [DistinctDegree.lean](POLY/FactorizationAlgorithms/DistinctDegree.lean):
   `POLY.Polynomial.distinctDegreeFactor_eq_prod`, `POLY.Polynomial.distinctDegreeRemainder_eq_one`
-  and the root count `POLY.Polynomial.card_roots_toFinset_eq_natDegree_gcd`. Hypotheses: the
-  root count holds for every nonzero $f$.
+  and the root count `POLY.Polynomial.card_roots_toFinset_eq_natDegree_gcd`; further the gcd
+  identity `POLY.Polynomial.gcd_X_pow_card_pow_sub_X_eq_prod` for the factors of degree dividing
+  $i$ and the product $g_1\cdots g_n=f$, `POLY.Polynomial.prod_distinctDegreeFactor`.
+  Hypotheses: the root count holds for every nonzero $f$.
 
 * **10.3. Berlekamp's algorithm.** In [Berlekamp.lean](POLY/FactorizationAlgorithms/Berlekamp.lean):
   part (a) `POLY.Polynomial.prod_gcd_sub_C_eq` and `POLY.Polynomial.exists_gcd_sub_C_nontrivial`;
@@ -346,22 +348,30 @@ Statements: [GAPS.md](GAPS.md#10-factorization-algorithms).
   `POLY.Polynomial.card_normalizedFactors_eq_sub_rank`, the irreducibility criterion
   `POLY.Polynomial.irreducible_iff_rank_berlekampMatrix_sub_one`, and the separation property
   `POLY.Polynomial.exists_basis_separates`. The Chinese remainder map is in
-  [ChineseRemainder.lean](POLY/FactorizationAlgorithms/ChineseRemainder.lean).
+  [ChineseRemainder.lean](POLY/FactorizationAlgorithms/ChineseRemainder.lean). Form: the
+  structure of $B$ is the criterion that $h$ is congruent to a constant modulo every power of an
+  irreducible polynomial that divides $f$. Hypotheses: this criterion holds for every $f$,
+  squarefree or not, including $f=0$.
 
 * **10.4. Equal-degree splitting (Cantor–Zassenhaus).** In
   [CantorZassenhaus.lean](POLY/FactorizationAlgorithms/CantorZassenhaus.lean):
-  `POLY.Polynomial.dvd_pow_sub_one_or_dvd_pow_add_one`, the gcd identity
+  `POLY.Polynomial.xor_dvd_pow_sub_one_dvd_pow_add_one`, the gcd identity
   `POLY.Polynomial.gcd_pow_sub_one_eq_prod`, the equidistribution of the sign vector
   `POLY.Polynomial.card_residues_filter_signs_mul_two_pow`, and the proportion of proper
-  splittings `POLY.Polynomial.card_residues_filter_proper_mul_two_pow`. Form: the counts are
-  stated multiplied by $2^r$.
+  splittings `POLY.Polynomial.card_residues_filter_proper_mul_two_pow`; the number of residue
+  classes coprime to $f$ is `POLY.Polynomial.card_residues_filter_isCoprime`. Form: the counts
+  are stated multiplied by $2^r$. Hypotheses: the sign statement holds for every irreducible $g$
+  and every $a$ not divisible by $g$, with $d=\deg g$, and says that exactly one of the two
+  signs occurs; the proportion of proper splittings holds for every $r$, both sides being $0$
+  for $r\le1$.
 
 * **10.5. Hensel lifting.** In [Hensel.lean](POLY/FactorizationAlgorithms/Hensel.lean): the
   quadratic step `POLY.Polynomial.exists_hensel_step`, the lifting over $\mathbb Z$
   `POLY.Polynomial.exists_hensel_lift_int` and its uniqueness
   `POLY.Polynomial.hensel_lift_int_unique`. Form: the step is an existence statement; the
   explicit formulas are those of its proof. Hypotheses: the step needs no degree bounds on $s$
-  and $t$.
+  and $t$; the existence of the lifting over $\mathbb Z$ holds for every natural number $p$,
+  prime or not, and for $k=0$.
 
 * **10.6. Landau–Mignotte factor bound.** In
   [FactorBound.lean](POLY/FactorizationAlgorithms/FactorBound.lean):
@@ -375,14 +385,18 @@ Statements: [GAPS.md](GAPS.md#10-factorization-algorithms).
   [Zassenhaus.lean](POLY/FactorizationAlgorithms/Zassenhaus.lean), from
   `POLY.Polynomial.squarefree_map_of_not_dvd_leadingCoeff_mul_discr` and
   `POLY.Polynomial.exists_finset_C_pow_dvd` in
-  [Recombination.lean](POLY/FactorizationAlgorithms/Recombination.lean). The Swinnerton-Dyer
+  [Recombination.lean](POLY/FactorizationAlgorithms/Recombination.lean), which also has the
+  transfer of divisibility from $p$ to $p^l$, `POLY.Polynomial.exists_C_pow_dvd_sub_mul_of_dvd`.
+  The Swinnerton-Dyer
   polynomials: `POLY.Polynomial.map_swinnertonDyer_real`, `POLY.Polynomial.swinnertonDyer_monic`,
   `POLY.Polynomial.natDegree_swinnertonDyer`,
   `POLY.Polynomial.irreducible_map_swinnertonDyer_rat`,
   `POLY.Polynomial.natDegree_le_two_of_mem_normalizedFactors_swinnertonDyer` and
   `POLY.Polynomial.two_pow_le_card_normalizedFactors_swinnertonDyer`. Form: $S_k$ is defined in
   $\mathbb Z[x]$ and identified with the product over sign vectors in $\mathbb R[x]$; the
-  irreducible factors of $f$ are recovered up to sign.
+  irreducible factors of $f$ are recovered up to sign. Hypotheses: the recombination step does
+  not assume $f$ squarefree, which follows from $p\nmid\mathrm{Disc}(f)$, and recovers every
+  divisor of $f$, irreducible or not.
 
 * **10.8. Lattice reduction and the LLL algorithm.** In
   [LLL.lean](POLY/FactorizationAlgorithms/LLL.lean): `POLY.IsLLLReduced.norm_sq_le_two_pow_mul`,
@@ -400,6 +414,9 @@ Statements: [GAPS.md](GAPS.md#10-factorization-algorithms).
   `POLY.Polynomial.associated_prod_gcd_of_squarefree_adjoinRootNorm` and
   `POLY.Polynomial.irreducible_gcd_of_squarefree_adjoinRootNorm`. Form: $K(\alpha)$ is the field
   obtained by adjoining a root of $P$, and the irreducible-power property holds up to a constant.
+  Hypotheses: the irreducibility of the gcds needs no assumption $f\ne0$, which follows from the
+  squarefreeness of $N(f)$; the divisibility $f\mid N(f)$,
+  `POLY.Polynomial.dvd_map_adjoinRootNorm`, holds over $K[y]/(P)$ for every monic $P$.
 
 ## 11. Galois theory of polynomial equations
 

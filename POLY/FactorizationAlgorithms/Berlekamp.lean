@@ -35,9 +35,9 @@ model that is not formalized here.
 * `POLY.Polynomial.prod_gcd_sub_C_eq` and `POLY.Polynomial.exists_gcd_sub_C_nontrivial`:
   if `h^q ≡ h (mod f)`, then `f = ∏_{c ∈ 𝔽_q} gcd(f, h - c)`, nontrivially when
   `1 ≤ deg h < n`.
-* `POLY.Polynomial.mk_mem_berlekampSubalgebra_iff`: for squarefree `f = f₁ ⋯ f_r`, `h` lies in
-  `B` if and only if `h` is congruent to a constant modulo every `fᵢ`; that is, `B` corresponds
-  to `𝔽_q^r` under the Chinese remainder isomorphism.
+* `POLY.Polynomial.mk_mem_berlekampSubalgebra_iff`: `h` lies in `B` if and only if `h` is
+  congruent to a constant modulo every prime power dividing `f`; for squarefree `f = f₁ ⋯ f_r`
+  these are the `fᵢ`, and `B` corresponds to `𝔽_q^r` under the Chinese remainder isomorphism.
 * `POLY.Polynomial.finrank_berlekampSubalgebra` and
   `POLY.Polynomial.card_normalizedFactors_eq_sub_rank`: `dim B = r = n - rank(Q - I)`.
 * `POLY.Polynomial.irreducible_iff_rank_berlekampMatrix_sub_one`: `f` is irreducible if and
@@ -220,30 +220,71 @@ theorem ker_frobenius_sub_id (f : K[X]) :
   rw [LinearMap.mem_ker, Subalgebra.mem_toSubmodule, mem_berlekampSubalgebra, LinearMap.sub_apply,
     AlgHom.toLinearMap_apply, FiniteField.frobeniusAlgHom_apply, LinearMap.id_apply, sub_eq_zero]
 
-/-- **Structure of the Berlekamp subalgebra**: let `f` be squarefree. The class of
-`h ∈ K[X]` lies in `B` if and only if `h` is congruent to a constant modulo every irreducible
-factor of `f`. Under the Chinese remainder isomorphism `K[X]/(f) ≅ ∏ᵢ K[X]/(fᵢ)` this says that
-`B` corresponds to `𝔽_q × ⋯ × 𝔽_q`. See von zur Gathen–Gerhard, *Modern Computer Algebra*,
-§14.8, p. 401. -/
-theorem mk_mem_berlekampSubalgebra_iff {f : K[X]} (hsq : Squarefree f) (h : K[X]) :
+omit [DecidableEq K] in
+/-- **Structure of the Berlekamp subalgebra**: for every `f ∈ K[X]`, the class of `h ∈ K[X]`
+lies in `B` if and only if `h` is congruent to a constant modulo every power `g^e` of an
+irreducible polynomial that divides `f`. For squarefree `f` these are the irreducible factors
+of `f`, and under the Chinese remainder isomorphism `K[X]/(f) ≅ ∏ᵢ K[X]/(fᵢ)` this says that `B`
+corresponds to `𝔽_q × ⋯ × 𝔽_q`. For `f = 0` the condition says that `h` is constant. See von zur
+Gathen–Gerhard, *Modern Computer Algebra*, §14.8, p. 401, for squarefree `f`. -/
+theorem mk_mem_berlekampSubalgebra_iff (f h : K[X]) :
     AdjoinRoot.mk f h ∈ berlekampSubalgebra f ↔
-      ∀ g ∈ normalizedFactors f, ∃ c : K, g ∣ h - C c := by
-  rw [mem_berlekampSubalgebra, ← map_pow, AdjoinRoot.mk_eq_mk]
+      ∀ g : K[X], Irreducible g → ∀ e : ℕ, g ^ e ∣ f → ∃ c : K, g ^ e ∣ h - C c := by
+  classical
+  rw [mem_berlekampSubalgebra, ← map_pow, ← sub_eq_zero, ← map_sub, AdjoinRoot.mk_eq_zero,
+    ← prod_sub_C_eq_pow_card_sub]
   constructor
-  · intro hd g hg
-    have hgd : g ∣ ∏ c : K, (h - C c) := by
-      rw [prod_sub_C_eq_pow_card_sub]
-      exact (dvd_of_mem_normalizedFactors hg).trans hd
-    obtain ⟨c, -, hc⟩ := (Prime.dvd_finsetProd_iff (prime_of_normalized_factor g hg) _).mp hgd
-    exact ⟨c, hc⟩
-  · intro hall
-    classical
-    have key := prod_filter_normalizedFactors_dvd hsq (h ^ Fintype.card K - h)
-    rw [Multiset.filter_eq_self.mpr fun g hg ↦ ?_] at key
-    · exact (prod_normalizedFactors hsq.ne_zero).symm.dvd.trans key
-    · obtain ⟨c, hc⟩ := hall g hg
-      rw [← prod_sub_C_eq_pow_card_sub]
-      exact hc.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ c))
+  · intro hf g hg e hge
+    rcases Nat.eq_zero_or_pos e with rfl | he
+    · exact ⟨0, by simp⟩
+    have hdvd : g ^ e ∣ ∏ c : K, (h - C c) := hge.trans hf
+    obtain ⟨c0, -, hc0⟩ :=
+      Prime.exists_mem_finset_dvd hg.prime ((dvd_pow_self g he.ne').trans hdvd)
+    refine ⟨c0, ?_⟩
+    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ c0)] at hdvd
+    refine IsCoprime.dvd_of_dvd_mul_right ?_ hdvd
+    refine IsCoprime.pow_left (IsCoprime.prod_right fun c hc ↦ ?_)
+    refine (EuclideanDomain.dvd_or_coprime g _ hg).resolve_left fun hgc ↦ ?_
+    have hne : c ≠ c0 := (Finset.mem_erase.mp hc).1
+    have h5 : g ∣ C (c0 - c) := by
+      have := dvd_sub hgc hc0
+      have e : h - C c - (h - C c0) = C (c0 - c) := by
+        rw [C_sub]
+        ring
+      rwa [e] at this
+    exact hg.not_isUnit (isUnit_of_dvd_unit h5
+      (isUnit_C.mpr (IsUnit.mk0 _ (sub_ne_zero.mpr hne.symm))))
+  · intro H
+    by_cases hf0 : f = 0
+    · subst hf0
+      obtain ⟨c, hc⟩ := H X irreducible_X (h.natDegree + 1) (dvd_zero _)
+      have hz : h - C c = 0 := by
+        by_contra hne
+        have h1 := natDegree_le_of_dvd hc hne
+        rw [natDegree_X_pow, natDegree_sub_C] at h1
+        omega
+      rw [zero_dvd_iff, Finset.prod_eq_zero_iff]
+      exact ⟨c, Finset.mem_univ _, hz⟩
+    · have hassoc := UniqueFactorizationMonoid.prod_normalizedFactors hf0
+      refine hassoc.dvd_iff_dvd_left.mp ?_
+      rw [Finset.prod_multiset_count]
+      refine Finset.prod_dvd_of_coprime ?_ ?_
+      · intro g1 hg1 g2 hg2 hne
+        have hi1 := irreducible_of_normalized_factor g1 (Multiset.mem_toFinset.mp hg1)
+        refine IsCoprime.pow ((EuclideanDomain.dvd_or_coprime g1 g2 hi1).resolve_left
+          fun hd ↦ hne ?_)
+        exact eq_of_mem_normalizedFactors_of_dvd (Multiset.mem_toFinset.mp hg1)
+          (Multiset.mem_toFinset.mp hg2) hd
+      · intro g hg
+        have hgm := Multiset.mem_toFinset.mp hg
+        have hpow : g ^ (normalizedFactors f).count g ∣ f := by
+          have h1 : Multiset.replicate ((normalizedFactors f).count g) g ≤ normalizedFactors f :=
+            Multiset.le_count_iff_replicate_le.mp le_rfl
+          have h2 := Multiset.prod_dvd_prod_of_le h1
+          rw [Multiset.prod_replicate] at h2
+          exact h2.trans hassoc.dvd
+        obtain ⟨c, hc⟩ := H g (irreducible_of_normalized_factor g hgm) _ hpow
+        exact hc.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ c))
 
 /-- **Dimension of the Berlekamp subalgebra**: for monic squarefree `f`, `dim B` is the number
 `r` of irreducible factors of `f`. See Lidl–Niederreiter, *Finite Fields*, pp. 149–150. -/

@@ -56,9 +56,9 @@ determined by these signs (`TauCeti.Multiquadratic.signPattern_injective`). Only
   from its residues by balanced reduction.
 * `POLY.Polynomial.two_mul_abs_mul_coeff_lt`: the coefficients of `lc(q) g` for a factorization
   `f = g q` lie below half the Zassenhaus modulus.
-* `POLY.Polynomial.exists_finset_associated_primPart_balancedMod`: every irreducible factor of
-  `f` is, up to sign, the primitive part of the balanced reduction of `lc(f)` times the product
-  of a subset of the lifted factors.
+* `POLY.Polynomial.exists_finset_associated_primPart_balancedMod`: every divisor of `f` is, up
+  to sign, the primitive part of the balanced reduction of `lc(f)` times the product of a subset
+  of the lifted factors.
 * `POLY.Polynomial.map_swinnertonDyer_real`: `S_k` is the product over sign vectors.
 * `POLY.Polynomial.swinnertonDyer_monic`, `POLY.Polynomial.natDegree_swinnertonDyer`,
   `POLY.Polynomial.irreducible_map_swinnertonDyer_rat`: `S_k` is monic of degree `2^k` and
@@ -149,22 +149,21 @@ theorem two_mul_abs_mul_coeff_lt {f g q : ℤ[X]} (hf0 : f ≠ 0) (hfgq : f = g 
       _ ≤ 2 ^ f.natDegree * N := by gcongr
   nlinarith [mul_nonneg (pow_nonneg (zero_le_two (α := ℝ)) f.natDegree) hN]
 
-/-- **Correctness of Zassenhaus recombination**: let `f ∈ ℤ[x]` be primitive and squarefree and
-`p` a prime not dividing `lc(f) Disc(f)`. Let `u_i` be monic polynomials, irreducible modulo `p`,
-with `f ≡ lc(f) ∏ u_i (mod p^l)`, where `p^l > 2 |lc(f)| 2^{deg f} ‖f‖₂`. Then every
-irreducible factor `g` of `f` in `ℤ[x]` is, up to sign, the primitive part of the balanced
-reduction modulo `p^l` of `lc(f) ∏_{i ∈ S} u_i` for some set `S` of indices. See von zur
-Gathen–Gerhard, *Modern Computer Algebra*, Theorem 15.3, p. 437, and Algorithm 15.19,
-p. 453. -/
+/-- **Correctness of Zassenhaus recombination**: let `f ∈ ℤ[x]` be primitive and `p` a prime
+not dividing `lc(f) Disc(f)`. Let `u_i` be monic polynomials, irreducible modulo `p`, with
+`f ≡ lc(f) ∏ u_i (mod p^l)`, where `p^l > 2 |lc(f)| 2^{deg f} ‖f‖₂`. Then every divisor `g` of
+`f` in `ℤ[x]`, in particular every irreducible factor, is, up to sign, the primitive part of the
+balanced reduction modulo `p^l` of `lc(f) ∏_{i ∈ S} u_i` for some set `S` of indices. (The
+hypothesis on `p` forces `Disc(f) ≠ 0`, so `f` is squarefree.) See von zur Gathen–Gerhard,
+*Modern Computer Algebra*, Theorem 15.3, p. 437, and Algorithm 15.19, p. 453. -/
 theorem exists_finset_associated_primPart_balancedMod {f : ℤ[X]} (hprim : f.IsPrimitive)
-    (_hsq : Squarefree f) {p : ℕ} (hp : p.Prime) (hpf : ¬ (p : ℤ) ∣ f.leadingCoeff * f.discr)
-    {l : ℕ}
+    {p : ℕ} (hp : p.Prime) (hpf : ¬ (p : ℤ) ∣ f.leadingCoeff * f.discr) {l : ℕ}
     (hl : 2 * |(f.leadingCoeff : ℝ)| * (2 ^ f.natDegree * √(∑ i ∈ f.support, ‖f.coeff i‖ ^ 2)) <
       (p : ℝ) ^ l)
     {ι : Type*} [Fintype ι] {u : ι → ℤ[X]} (hmon : ∀ i, (u i).Monic)
     (hirr : ∀ i, Irreducible ((u i).map (Int.castRingHom (ZMod p))))
     (hfac : C ((p : ℤ) ^ l) ∣ f - C f.leadingCoeff * ∏ i, u i)
-    {g : ℤ[X]} (_hg : Irreducible g) (hgf : g ∣ f) :
+    {g : ℤ[X]} (hgf : g ∣ f) :
     ∃ S : Finset ι,
       Associated (balancedMod (p ^ l) (C f.leadingCoeff * ∏ i ∈ S, u i)).primPart g := by
   have : Fact p.Prime := ⟨hp⟩

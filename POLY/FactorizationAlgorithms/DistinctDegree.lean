@@ -28,8 +28,11 @@ arithmetic) concern a cost model that is not formalized here.
 
 ## Main results
 
+* `POLY.Polynomial.gcd_X_pow_card_pow_sub_X_eq_prod`: for squarefree `f`, `gcd(x^{qⁱ} - x, f)`
+  is the product of the monic irreducible factors of `f` of degree dividing `i`.
 * `POLY.Polynomial.distinctDegreeFactor_eq_prod`: for `i ≥ 1`, `gᵢ` is the product of the
   monic irreducible factors of `f` of degree `i`.
+* `POLY.Polynomial.prod_distinctDegreeFactor`: `g₁ ⋯ g_n = f` for `n = deg f`.
 * `POLY.Polynomial.distinctDegreeRemainder_eq_one`: `fᵢ = 1` once `i` is at least the largest
   degree of an irreducible factor of `f`.
 * `POLY.Polynomial.card_roots_toFinset_eq_natDegree_gcd`: the number of distinct roots of
@@ -82,6 +85,19 @@ theorem distinctDegreeFactor_def (f : K[X]) (i : ℕ) :
     distinctDegreeFactor f i =
       gcd (X ^ Fintype.card K ^ i - X) (distinctDegreeRemainder f (i - 1)) := by
   rw [distinctDegreeFactor]
+
+/-- For squarefree `f ∈ 𝔽_q[x]` and every `i` (including `i = 0`), `gcd(x^{qⁱ} - x, f)` is the
+product of the monic irreducible factors of `f` whose degree divides `i`. See von zur
+Gathen–Gerhard, *Modern Computer Algebra*, Theorem 14.2, p. 380. -/
+theorem gcd_X_pow_card_pow_sub_X_eq_prod {f : K[X]} (hsq : Squarefree f) (i : ℕ) :
+    gcd (X ^ Fintype.card K ^ i - X) f =
+      ((normalizedFactors f).filter (·.natDegree ∣ i)).prod := by
+  classical
+  rw [gcd_eq_prod_filter_normalizedFactors hsq]
+  congr 1
+  refine Multiset.filter_congr fun g hg ↦ ?_
+  rw [(irreducible_of_normalized_factor g hg).natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X,
+    Nat.card_eq_fintype_card]
 
 /-- One step of distinct-degree factorization: if `fⱼ` is the product of the irreducible factors
 of `f` of degree greater than `j`, then `g_{j+1}` is the product of those of degree `j + 1`. -/
@@ -150,6 +166,40 @@ theorem distinctDegreeRemainder_eq_one {f : K[X]} (hm : f.Monic) (hsq : Squarefr
   rw [distinctDegreeRemainder_eq_prod hm hsq, Multiset.filter_eq_nil.mpr fun g hg ↦ by
     have := hi g hg
     omega, Multiset.prod_zero]
+
+/-- **The distinct-degree factors multiply to `f`**: for monic squarefree `f ∈ 𝔽_q[x]` of degree
+`n`, `g₁ g₂ ⋯ g_n = f`. For `f = 1` the product is empty. See von zur Gathen–Gerhard, *Modern
+Computer Algebra*, Theorem 14.4, p. 381. -/
+theorem prod_distinctDegreeFactor {f : K[X]} (hm : f.Monic) (hsq : Squarefree f) :
+    ∏ i ∈ Finset.Icc 1 f.natDegree, distinctDegreeFactor f i = f := by
+  classical
+  have hf0 := hm.ne_zero
+  rw [Finset.prod_congr rfl fun i hi ↦
+    distinctDegreeFactor_eq_prod hm hsq (Finset.mem_Icc.mp hi).1]
+  have key : ∀ s : Multiset K[X], (∀ g ∈ s, g.natDegree ∈ Finset.Icc 1 f.natDegree) →
+      ∏ i ∈ Finset.Icc 1 f.natDegree, (s.filter (·.natDegree = i)).prod = s.prod := by
+    intro s
+    induction s using Multiset.induction_on with
+    | empty => intro _; simp
+    | cons a s ih =>
+      intro h
+      have ha := h a (Multiset.mem_cons_self a s)
+      rw [Multiset.prod_cons, ← ih (fun g hg ↦ h g (Multiset.mem_cons_of_mem hg))]
+      simp only [Multiset.filter_cons, Multiset.prod_add, Finset.prod_mul_distrib]
+      congr 1
+      rw [Finset.prod_eq_single_of_mem a.natDegree ha
+        (fun i _ hi ↦ by simp [Ne.symm hi])]
+      simp
+  rw [key _ (fun g hg ↦ ?_)]
+  · have hassoc := prod_normalizedFactors hf0
+    have hmon : (normalizedFactors f).prod.Monic := by
+      simpa using monic_multiset_prod_of_monic (normalizedFactors f) id
+        (fun g hg ↦ monic_of_mem_normalizedFactors hg)
+    exact eq_of_monic_of_associated hmon hm hassoc
+  · have hirr := irreducible_of_normalized_factor g hg
+    have hd := dvd_of_mem_normalizedFactors hg
+    exact Finset.mem_Icc.mpr ⟨natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible hirr),
+      natDegree_le_of_dvd hd hf0⟩
 
 /-- **Counting roots**: for nonzero `f ∈ 𝔽_q[x]` the number of distinct roots of `f` in `𝔽_q`
 is `deg gcd(x^q - x, f)`. The source states this for squarefree monic `f`; it holds for every
