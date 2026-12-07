@@ -1,0 +1,21 @@
+[OK ] norm form multiplicative
+[OK ] disc(q - s p2) = -4(1-s)(1-2s)
+[OK ] roots 1/2 and 1
+[OK ] q = (t/sqrt2)^2 + p2*(1/sqrt2)^2
+[OK ] 2(h1 l1 + h2 l2) = p3
+[OK ] 4 p2 (h1^2+h2^2) = p3^2+eta^2
+[OK ] l2(p3 l2 + eta l1) + l1(p3 l1 - eta l2) = p3 p2
+[OK ] (eta l2 - p3 l1)(eta l2 + p3 l1) + p3^2 p2 = (eta^2+p3^2) l2^2
+   example h with eta=+2: (t**2 - 1)/(t**2 + 1) 2*t/(t**2 + 1)  (not polynomial: sign of eta must be switched)
+[OK ] example h with eta=-2 is (1,0)
+[OK ] min on simplex 1/4
+   N=0 all 3 coefficients positive: False  bound d(d-1)/2 L < lam (N+d): False
+   N=1 all 4 coefficients positive: False  bound d(d-1)/2 L < lam (N+d): False
+   N=2 all 5 coefficients positive: False  bound d(d-1)/2 L < lam (N+d): False
+   N=3 all 6 coefficients positive: True  bound d(d-1)/2 L < lam (N+d): True
+   N=4 all 7 coefficients positive: True  bound d(d-1)/2 L < lam (N+d): True
+   x**5 + 2*x**4*y + x**3*y**2 + x**2*y**3 + 2*x*y**4 + y**5
+   x**4 + x**3*y + x*y**3 + y**4
+[OK ] min coeff of (x+y)^N (x-y)^2 <= -1 for N<=300
+[OK ] sum of coefficients 0, leading 1
+[OK ] n=0: nonzero constant is homogeneous of degree 0 only

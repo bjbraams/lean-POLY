@@ -1,0 +1,9 @@
+P = y**2 - 2: multiplicativity 6, conjugate product 18, f | N(f) 6, norms of irreducibles are prime powers 6, gcd factorization 6
+P = y**2 + y + 1: multiplicativity 6, conjugate product 18, f | N(f) 6, norms of irreducibles are prime powers 6, gcd factorization 6
+P = y**3 - 2: multiplicativity 6, conjugate product 18, f | N(f) 6, norms of irreducibles are prime powers 6, gcd factorization 6
+P = y**3 - y - 1: multiplicativity 6, conjugate product 18, f | N(f) 6, norms of irreducibles are prime powers 6, gcd factorization 6
+f = x^2 - 2 over Q(sqrt 2): N(f) = (x**2 - 2)**2 ; shifts s in [-6, 6] with N(f(x - s alpha)) not squarefree: [-1, 0, 1]
+   s = 2: N = (x**2 - 18)*(x**2 - 2)
+control f = x^2 (not squarefree): N(f(x - s alpha)) = [x**4, (x**2 - 2)**2] never squarefree
+control N(0) = 0 ; N(1) = 1 ; N(alpha) = -2 (the field norm, as a constant)
+control P = y^2 - 1 reducible: f = x - y, N(f) = (x - 1)*(x + 1) is not a power of an irreducible

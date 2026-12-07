@@ -1,0 +1,13 @@
+TaQ(1, X^2 - a) = 2,1,0 by sign(a): True
+TaQ(1, a X^2 + X) = 2 if a != 0 else 1: True
+TaQ(X, a X^2 + X) = -sign(a): True
+TaQ(1, 0) = 0: True
+exists t, a t^2 + b t + c = 0 matches the sign description on {-2..2}^3: True
+negative control (0,0,1): discriminant test says True but solvable = False
+exists t, t^2 = x  iff  x >= 0: True
+projection of the circle = [-1,1]: True ; projection of xy = 1 is x != 0: True
+P = 2*X - 2 Q = X : TaQ = 1 | normalized with rescaling = 1 | without rescaling = 1
+P = 2*X - 3 Q = X - 2 : TaQ = -1 | normalized with rescaling = -1 | without rescaling = 1
+P = 3*X**2 - 1 Q = X : TaQ = 0 | normalized with rescaling = 0 | without rescaling = 0
+P = -2*X**2 + X + 1 Q = X**2 - X : TaQ = 1 | normalized with rescaling = 1 | without rescaling = 1
+{x^3 - x >= 0} matches points and intervals: True

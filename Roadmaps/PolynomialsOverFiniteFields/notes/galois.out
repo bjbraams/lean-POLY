@@ -1,0 +1,5 @@
+q=2: 255 monic polynomials of degree <= 7 (126 not squarefree): splitting degree = lcm of distinct factor degrees
+q=3: 364 monic polynomials of degree <= 5 (120 not squarefree): splitting degree = lcm of distinct factor degrees
+q=4: 341 monic polynomials of degree <= 4 (84 not squarefree): splitting degree = lcm of distinct factor degrees
+q=5: 156 monic polynomials of degree <= 3 (30 not squarefree): splitting degree = lcm of distinct factor degrees
+f = 0 and constants: normalizedFactors = 0, lcm of the empty multiset = 1 = |Gal|

@@ -1,0 +1,3 @@
+['Alternant.lean', 'Basic.lean', 'Basis.lean', 'Centralizer.lean', 'Elementary.lean', 'Galois.lean', 'Homogeneous.lean', 'Inertia.lean', 'Jacobian.lean', 'LinearlyReductive.lean', 'NewtonIdentities.lean', 'Pseudoreflection.lean', 'S_σ', 'ShephardTodd.lean', 'Suggested.lean', 'TaylorExp.lean', 'Unramified.lean', 'W_', '_', '_H', '_g', '_p', '_λ', 'a_d', 'e_', 'e_H', 'h_', 'hΔ', 'ord_', 'p_', 'p_p', 'p_λ', 'tΩ', 'x_i', 'x_σ', 'z_λ']
+long README lines: [447, 456, 543, 749]
+long Lean lines: [562]

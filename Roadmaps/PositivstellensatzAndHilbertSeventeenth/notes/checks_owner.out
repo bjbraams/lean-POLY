@@ -1,0 +1,7 @@
+eps 1/10 least N 9
+eps 1/40 least N 39
+x^2-xy+y^2 least N 3
+x**4 + x**3*y + x*y**3 + y**4
+x**5 + 2*x**4*y + x**3*y**2 + x**2*y**3 + 2*x*y**4 + y**5
+(x^2-2y^2)^2 up to 60: None
+(x+y)^N (x-y)^2 has a coefficient <= -1 for N < 30

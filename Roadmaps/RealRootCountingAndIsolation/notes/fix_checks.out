@@ -1,0 +1,161 @@
+== Layer 2
+list [-2, 0, 3, -1] Var 2 first -1 last -1
+list [1, 0, -2] Var 1 first 1 last -1
+list [0, 0] Var 0 first 0 last 0
+list [0, 5, 0] Var 0 first 1 last 1
+reflection f = x**3 - x : Var f 1 Var f(-x) 1 ord0 1 deg 3
+reflection f = x**2 + 1 : Var f 0 Var f(-x) 0 ord0 0 deg 2
+reflection f = x**4 - 3*x**2 + x : Var f 2 Var f(-x) 1 ord0 1 deg 4
+reflection f = 0 : Var f 0 Var f(-x) 0 ord0 0 deg 0
+reflection f = 5 : Var f 0 Var f(-x) 0 ord0 0 deg 0
+split? f = x**4 - 3*x**2 + 2*x coeffs [0, 2, -3, 0, 1] Var 2 positive roots 2 real roots 4
+split? f = x**3 - 6*x**2 + 11*x - 6 coeffs [-6, 11, -6, 1] Var 3 positive roots 3 real roots 3
+split? f = x**3 - x**2 + x - 1 coeffs [-1, 1, -1, 1] Var 3 positive roots 1 real roots 1
+descartes f = x**3 - 3*x + 1 Var 2 pos roots (mult) 2 sign lowest 1 sign leading 1
+descartes f = x**3 - x - 1 Var 1 pos roots (mult) 1 sign lowest -1 sign leading 1
+descartes f = x**2 - x + 1 Var 2 pos roots (mult) 0 sign lowest 1 sign leading 1
+descartes f = x**4 - x**3 - x + 1 Var 2 pos roots (mult) 2 sign lowest 1 sign leading 1
+descartes f = -x**3 + 2*x**2 Var 1 pos roots (mult) 1 sign lowest 1 sign leading -1
+== Layer 3
+Der f for f = x**3 - 2*x + 1 : [x**3 - 2*x + 1, 3*x**2 - 2, 6*x, 6] Var at 0 2 Var f 2 at +oo 0 at -oo 3 deg 3
+Der f for f = x**2 - x + 1 : [x**2 - x + 1, 2*x - 1, 2] Var at 0 2 Var f 2 at +oo 0 at -oo 2 deg 2
+Der f for f = 7 : [7] Var at 0 0 Var f 0 at +oo 0 at -oo 0 deg 0
+Der f for f = 0 : [0] Var at 0 0 Var f 0 at +oo 0 at -oo 0 deg 0
+one-sided f = x**3 - x**2 - x + 1 c = 1 : values [0, 0, 4, 6] left 2 at 0 right 0
+one-sided f = x**2 + 1 c = 0 : values [1, 0, 2] left 2 at 0 right 0
+one-sided f = x**3 - 3*x**2 + 3*x - 1 c = 1 : values [0, 0, 0, 6] left 3 at 0 right 0
+one-sided f = x**3 - 3*x c = 1 : values [-2, 0, 6, 6] left 1 at 1 right 1
+one-sided f = 0 c = 0 : values [0] left 0 at 0 right 0
+BF f = x**3 - 3*x + 2 (a,b] = (0, 1) : Var a 2 Var b 0 roots in (a,b] 2
+BF f = x**3 - 3*x + 2 (a,b] = (-3, 1) : Var a 3 Var b 0 roots in (a,b] 3
+BF f = x**2 - x + 1 (a,b] = (0, 1) : Var a 2 Var b 0 roots in (a,b] 0
+BF f = x**3 - 3*x + 1 (a,b] = (0, 2) : Var a 2 Var b 0 roots in (a,b] 2
+BF f = x**3 - 3*x + 1 (a,b] = (1, 1) : Var a 1 Var b 1 roots in (a,b] 0
+BF f = x**2 - 2 (a,b] = (0, 2) : Var a 1 Var b 0 roots in (a,b] 1
+BF f = x**3 - 7*x + 6 (a,b] = (0, 2) : Var a 2 Var b 0 roots in (a,b] 2
+BF f = x**2 + 1 (a,b] = (-1, 1) : Var a 2 Var b 0 roots in (a,b] 0
+BF half-lines f = x**3 - 3*x + 1 a = 1 : Var a 1 roots > a 1 ; Var -oo 3 roots <= a 2
+BF half-lines f = x**3 - 3*x + 1 a = -2 : Var a 3 roots > a 3 ; Var -oo 3 roots <= a 0
+BF half-lines f = x**3 - x**2 + x - 1 a = 0 : Var a 3 roots > a 1 ; Var -oo 3 roots <= a 0
+BF half-lines f = x**3 - 7*x + 6 a = 0 : Var a 2 roots > a 2 ; Var -oo 3 roots <= a 1
+== Layer 4
+Her f = x**2 - 2 g = x : [[0, 4], [4, 0]] power sums [0, 4, 0] rank 2 inertia (1, 1)
+Her f = x**2 + 1 g = 1 : [[2, 0], [0, -2]] power sums [2, 0, -2] rank 2 inertia (1, 1)
+Her f = x**2 - 2*x + 1 g = 1 : [[2, 2], [2, 2]] power sums [2, 2, 2] rank 1 inertia (1, 0)
+Her f = x**3 - x g = 1 : [[3, 0, 2], [0, 2, 0], [2, 0, 2]] power sums [3, 0, 2, 0, 2] rank 3 inertia (3, 0)
+Her f = x**3 - x g = x : [[0, 2, 0], [2, 0, 2], [0, 2, 0]] power sums [0, 2, 0, 2, 0] rank 2 inertia (1, 1)
+Her f = 2*x**2 - 3*x + 1 g = x**2 + 1 : [[13/4, 21/8], [21/8, 37/16]] power sums [13/4, 21/8, 37/16] rank 2 inertia (2, 0)
+horner f = 2*x**3 - x + 5 : [[-1, 0, 2], [0, 2, 0], [2, 0, 0]] det -8 lc^n 8
+horner f = x**2 - 1 : [[0, 1], [1, 0]] det -1 lc^n 1
+horner f = 3*x + 4 : [[3]] det 3 lc^n 3
+horner f = x**3 + x**2 - 5*x + 3 : [[-5, 1, 1], [1, 1, 0], [1, 0, 0]] det -1 lc^n 1
+horner f = x**3 : [[0, 0, 1], [0, 1, 0], [1, 0, 0]] det -1 lc^n 1
+horner f = 5 : [] det 1 lc^n 1
+horner f = 2*x**2 - 3*x + 1 : [[-3, 2], [2, 0]] det -4 lc^n 4
+congruence f = x**3 + x**2 - 5*x + 3 g = 1 : f'g % f = 3*x**2 + 2*x - 5 Bez [[19, -14, -5], [-14, 12, 2], [-5, 2, 3]] H Her H [[19, -14, -5], [-14, 12, 2], [-5, 2, 3]] equal True ; Bez(f, f'g) without reduction [[19, -14, -5], [-14, 12, 2], [-5, 2, 3]]
+congruence f = 2*x**2 - 3*x + 1 g = x**2 + 1 : f'g % f = 13*x/2 - 9/2 Bez [[7, -9], [-9, 13]] H Her H [[7, -9], [-9, 13]] equal True ; Bez(f, f'g) without reduction [[5, -3], [-3, -5]]
+congruence f = x**2 - 1 g = x**2 : f'g % f = 2*x Bez [[2, 0], [0, 2]] H Her H [[2, 0], [0, 2]] equal True ; Bez(f, f'g) without reduction [[0, 0], [0, 2]]
+congruence f = 3*x + 4 g = x : f'g % f = -4 Bez [[-12]] H Her H [[-12]] equal True ; Bez(f, f'g) without reduction [[-12]]
+congruence f = x**2 - 2 g = x : f'g % f = 4 Bez [[0, 4], [4, 0]] H Her H [[0, 4], [4, 0]] equal True ; Bez(f, f'g) without reduction [[0, 4], [4, 0]]
+bezout copy: coefficient matrix of (f(X)g(Y)-f(Y)g(X))/(X-Y): [[2, -15, -14], [-15, -11, 2], [-14, 2, 6]] bezout: [[2, -15, -14], [-15, -11, 2], [-14, 2, 6]]
+== rank in characteristic p
+p = 2 deg f = 1 (deg < p) : cases 8 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 2 deg f = 2 (deg >= p) : cases 32 rank != #roots with g != 0: 8 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 1], [1, 0, 0], 0, 1)
+p = 2 deg f = 3 (deg >= p) : cases 64 rank != #roots with g != 0: 8 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 1, 1], [1, 0, 0], 1, 2)
+p = 2 deg f = 4 (deg >= p) : cases 128 rank != #roots with g != 0: 28 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 0, 0, 1], [1, 0, 0], 0, 1)
+p = 2 deg f = 5 (deg >= p) : cases 256 rank != #roots with g != 0: 52 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 0, 0, 1, 1], [1, 0, 0], 1, 2)
+p = 3 deg f = 1 (deg < p) : cases 27 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 3 deg f = 2 (deg < p) : cases 243 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 3 deg f = 3 (deg >= p) : cases 729 rank != #roots with g != 0: 54 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 0, 1], [1, 0, 0], 0, 1)
+p = 3 deg f = 4 (deg >= p) : cases 2187 rank != #roots with g != 0: 108 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 0, 1, 1], [1, 0, 0], 1, 2)
+p = 3 deg f = 5 (deg >= p) : cases 6561 rank != #roots with g != 0: 324 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): ([0, 0, 0, 1, 0, 1], [1, 0, 0], 2, 3)
+p = 5 deg f = 1 (deg < p) : cases 125 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 5 deg f = 2 (deg < p) : cases 3125 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 5 deg f = 3 (deg < p) : cases 15625 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 5 deg f = 4 (deg < p) : cases 78125 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 7 deg f = 1 (deg < p) : cases 42 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 7 deg f = 2 (deg < p) : cases 294 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+p = 7 deg f = 3 (deg < p) : cases 2058 rank != #roots with g != 0: 0 ; rank != #roots with p not dividing mult: 0 ; first failure (f low->high, g, rank, count): None
+char 3 f [0, 1, 1] g [1] Her [[2, 2], [2, 1]] rank 2 roots (g != 0, sharp) (2, 2) factors [(Poly(x, x, modulus=3), 1), (Poly(x + 1, x, modulus=3), 1)]
+char 3 f [0, 2, 0, 1] g [1] Her [[0, 0, 2], [0, 2, 0], [2, 0, 2]] rank 3 roots (g != 0, sharp) (3, 3) factors [(Poly(x, x, modulus=3), 1), (Poly(x + 1, x, modulus=3), 1), (Poly(x - 1, x, modulus=3), 1)]
+char 2 f [0, 0, 1] g [1] Her [[0, 0], [0, 0]] rank 0 roots (g != 0, sharp) (1, 0) factors [(Poly(x, x, modulus=2), 2)]
+char 3 f [0, 0, 0, 1] g [1] Her [[0, 0, 0], [0, 0, 0], [0, 0, 0]] rank 0 roots (g != 0, sharp) (1, 0) factors [(Poly(x, x, modulus=3), 3)]
+char 5 f [0, 0, 1, 1] g [1] Her [[3, 4, 1], [4, 1, 4], [1, 4, 1]] rank 2 roots (g != 0, sharp) (2, 2) factors [(Poly(x + 1, x, modulus=5), 1), (Poly(x, x, modulus=5), 2)]
+char 5 f [0, 0, 1, 1] g [0, 1] Her [[4, 1, 4], [1, 4, 1], [4, 1, 4]] rank 1 roots (g != 0, sharp) (1, 1) factors [(Poly(x + 1, x, modulus=5), 1), (Poly(x, x, modulus=5), 2)]
+char 5 f [4, 2, 1, 1] g [1, 1] Her [[2, 1, 0], [1, 0, 0], [0, 0, 1]] rank 3 roots (g != 0, sharp) (3, 3) factors [(Poly(x - 2, x, modulus=5), 1), (Poly(x**2 - 2*x - 2, x, modulus=5), 1)]
+char 3 f [1, 1, 0, 1, 1] g [1] Her [[1, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2], [2, 1, 2, 1]] rank 1 roots (g != 0, sharp) (1, 1) factors [(Poly(x + 1, x, modulus=3), 4)]
+char 3 f [0, 0, 0, 1, 1] g [1] Her [[1, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2], [2, 1, 2, 1]] rank 1 roots (g != 0, sharp) (2, 1) factors [(Poly(x + 1, x, modulus=3), 1), (Poly(x, x, modulus=3), 3)]
+char 7 f [0, 0, 0, 1, 6] g [1] Her [[4, 6, 1, 6], [6, 1, 6, 1], [1, 6, 1, 6], [6, 1, 6, 1]] rank 2 roots (g != 0, sharp) (2, 2) factors [(Poly(x - 1, x, modulus=7), 1), (Poly(x, x, modulus=7), 3)]
+== Layer 5
+Bernstein [a,b] = (1, 3) coefficients [2, -1, -3, 4] : f = x**3 - 9*x**2/4 - 3*x + 25/4 natDegree 3 (n = 3 ) transform [2, -3, -9, 4] V 2 Var c 2
+Bernstein [a,b] = (3, 1) coefficients [2, -1, -3, 4] : f = -x**3 + 39*x**2/4 - 27*x + 89/4 natDegree 3 (n = 3 ) transform [2, -3, -9, 4] V 2 Var c 2
+Bernstein [a,b] = (-1/2, 2) coefficients [1, 0, -2, 0, 5] : f = -96*x**4/625 + 608*x**3/625 + 456*x**2/625 - 1048*x/625 + 69/625 natDegree 4 (n = 4 ) transform [1, 0, -12, 0, 5] V 2 Var c 2
+Bernstein [a,b] = (0, 1) coefficients [4, -6, 7, 10] : f = -33*x**3 + 69*x**2 - 30*x + 4 natDegree 3 (n = 3 ) transform [4, -18, 21, 10] V 2 Var c 2
+Bernstein [a,b] = (2, 5) coefficients [0, 0, 3] : f = x**2/3 - 4*x/3 + 4/3 natDegree 2 (n = 2 ) transform [0, 0, 3] V 0 Var c 0
+interval f = x**4 - 10*x**3 + 33*x**2 - 44*x + 20 [a,b] = (0, 3) : transform [20, -52, 21, 8, -4] V 3 positive roots of transform 3 roots in (a,b) 3
+interval f = x**4 - 10*x**3 + 33*x**2 - 44*x + 20 [a,b] = (1, 2) : transform [0, -4, -3] V 0 positive roots of transform 0 roots in (a,b) 0
+interval f = x**2 - 2 [a,b] = (0, 2) : transform [-2, -4, 2] V 1 positive roots of transform 1 roots in (a,b) 1
+interval f = x**2 + 1 [a,b] = (-2, 2) : transform [5, -6, 5] V 2 positive roots of transform 0 roots in (a,b) 0
+interval f = x**2 - x [a,b] = (0, 1) : transform [0, -1] V 0 positive roots of transform 0 roots in (a,b) 0
+interval f = x**2 - 2 [a,b] = (1, 1) : transform [-1, -2, -1] V 0 positive roots of transform 0 roots in (a,b) 0
+interval f = x - 1 [a,b] = (1, 1) : transform [0] V 0 positive roots of transform 0 roots in (a,b) 0
+interval f = 0 [a,b] = (0, 1) : transform [0] V 0 positive roots of transform 0 roots in (a,b) 0
+interval f = x**3 - 3*x + 1 [a,b] = (0, 2) : transform [1, -3, -9, 3] V 2 positive roots of transform 2 roots in (a,b) 2
+interval f = x**3 - 3*x + 1 [a,b] = (2, 0) : transform [3, -9, -3, 1] V 2 positive roots of transform 2 roots in (a,b) 0
+x^2-2 with (2,0,1,1): 2*y**2 - 4*y - 2 value at 3: 4
+== Layer 6
+A = (X+2)(X^2+X+1) = x**3 + 3*x**2 + 3*x + 2 normal True ; (X-1)A = x**4 + 2*x**3 - x - 2 Var 1
+A = X(X+1)^2 = x**3 + 2*x**2 + x normal True ; (X-3)A coefficients [0, -3, -5, -1, 1] Var 1
+(X-1/2)(X^2-X+1) = x**3 - 3*x**2/2 + 3*x/2 - 1/2 Var 3
+X^2-X+1 normal False ; X^2+X+2 normal False ; X^2+1 False ; X-1 False ; X True ; X+2 True ; X^2+X+1 True ; 0 False ; 3 True
+all roots re <= 0: (X+1)(X^2+2X+2) = x**3 + 3*x**2 + 4*x + 2 Var 0 ; -(X^2+1) Var 0
+one root outside B: (X-2)(X+1)(X^2+X+1) = x**4 - 2*x**2 - 3*x - 2 Var 1
+  non-monic: -3(X-2)(X+1) = -3*x**2 + 3*x + 6 Var 1
+z = 1/2 + 4*I/5 : in diameterDisc 0 1 False ; in circumscribedDiscs 0 1 True ; in circumscribedDiscs 1 0 True
+z = 1/2 + I/2 : in diameterDisc 0 1 True ; in circumscribedDiscs 0 1 True ; in circumscribedDiscs 1 0 True
+z = 0 : in diameterDisc 0 1 True ; in circumscribedDiscs 0 1 True ; in circumscribedDiscs 1 0 True
+z = 1 : in diameterDisc 0 1 True ; in circumscribedDiscs 0 1 True ; in circumscribedDiscs 1 0 True
+z = 1/2 + sqrt(3)*I/2 : in diameterDisc 0 1 False ; in circumscribedDiscs 0 1 True ; in circumscribedDiscs 1 0 True
+z = 1/2 - sqrt(3)*I/2 : in diameterDisc 0 1 False ; in circumscribedDiscs 0 1 True ; in circumscribedDiscs 1 0 True
+z = 1/2 + I : in diameterDisc 0 1 False ; in circumscribedDiscs 0 1 False ; in circumscribedDiscs 1 0 False
+z = 2 : in diameterDisc 0 1 False ; in circumscribedDiscs 0 1 False ; in circumscribedDiscs 1 0 False
+z = -1/10 : in diameterDisc 0 1 False ; in circumscribedDiscs 0 1 False ; in circumscribedDiscs 1 0 False
+(4/5 - 1/(2 sqrt 3))^2 = 0.261453  (3/2... apex) (sqrt3/2 - 1/(2 sqrt 3))^2 = 1/3
+three circles f = x**2 - 4 [a,b] = (-1, 1) : roots in diameter disc 0 , in circumscribed discs 0 , V = 0
+three circles f = x**2 - 4 [a,b] = (1, -1) : roots in diameter disc 0 , in circumscribed discs 0 , V = 0
+three circles f = x**3 - x**2/2 + 100*x - 50 [a,b] = (0, 1) : roots in diameter disc 1 , in circumscribed discs 1 , V = 1
+three circles f = x**3 - x**2/2 + 100*x - 50 [a,b] = (1, 0) : roots in diameter disc 1 , in circumscribed discs 1 , V = 1
+three circles f = x**2 + 1 [a,b] = (-2, 2) : roots in diameter disc 2 , in circumscribed discs 2 , V = 2
+three circles f = x - 1 [a,b] = (0, 1) : roots in diameter disc 1 , in circumscribed discs 1 , V = 0
+three circles f = x**2 - x + 1/4 [a,b] = (0, 1) : roots in diameter disc 1 , in circumscribed discs 1 , V = 2
+three circles f = x**2 + 1 [a,b] = (-1, 1) : roots in diameter disc 2 , in circumscribed discs 2 , V = 0
+three circles f = x**3 - 3*x**2/2 + 3*x/2 - 1/2 [a,b] = (0, 1) : roots in diameter disc 1 , in circumscribed discs 3 , V = 1
+three circles f = x**2 - 4 [a,b] = (3, 3) : roots in diameter disc 0 , in circumscribed discs 0 , V = 0
+three circles f = x**2 - 4 [a,b] = (2, 2) : roots in diameter disc 1 , in circumscribed discs 1 , V = 0
+separated f = x**2 - 2 [a,b] = (1, 2) : 4(b-a)^2 = 4 min dist^2 8.00000000000000000000000000000 V 1 roots in (a,b) 1
+separated f = x**2 - 2 [a,b] = (0, 1) : 4(b-a)^2 = 4 min dist^2 8.00000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - 3*x [a,b] = (0, 1) : 4(b-a)^2 = 4 min dist^2 9.00000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - 3*x [a,b] = (-1, 0) : 4(b-a)^2 = 4 min dist^2 9.00000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - 3*x [a,b] = (2, 3) : 4(b-a)^2 = 4 min dist^2 9.00000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - x [a,b] = (-1/2, 3/2) : 4(b-a)^2 = 16 min dist^2 1.00000000000000000000000000000 V 2 roots in (a,b) 2
+separated f = x**2 + 9 [a,b] = (-1, 1) : 4(b-a)^2 = 16 min dist^2 36.0000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - 3*x [a,b] = (0, 0) : 4(b-a)^2 = 0 min dist^2 9.00000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - 3*x [a,b] = (0, 3/2) : 4(b-a)^2 = 9 min dist^2 9.00000000000000000000000000000 V 0 roots in (a,b) 0
+separated f = x**2 - 3*x [a,b] = (1, 0) : 4(b-a)^2 = 4 min dist^2 9.00000000000000000000000000000 V 0 roots in (a,b) 0
+bisection (x-1/3)(x-2/5)(x^2+1) on [0,1]: 3 ; on [1,0]: 3 ; x^3-2x-5 on [-4,4]: 2
+== Layer 7 (Mathlib indexing: nums 0 = h, dens 0 = 1, nums 1 = b0 h + 1, dens 1 = b0)
+[1;1,1,...] nums [1, 2, 3, 5, 8, 13] dens [1, 1, 2, 3, 5, 8]
+[1;2,2,...] nums [1, 3, 7, 17, 41] dens [1, 2, 5, 12, 29]
+determinant nums n dens (n+1) - dens n nums (n+1), [1;2,2,..], n=0..5: [-1, 1, -1, 1, -1, 1]
+x^2-x-1, [1;1,...]: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+x^2-2x-1, [2;2,...]: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+x^3-2, [1;3,1,5,1,1,4,1,1,8,1,14]: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+(x^2-x-1)^2, [1;1,...]: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+(x-3/2)(x-8/5)(x^2-x-1), [1;1,...]: Var [3, 2, 2, 1, 1, 1, 1, 1, 1, 1] roots between convs m, m+1: [3, 2, 2, 1, 1, 1, 1, 1, 1, 1]
+non-integer partial denominators 3/2: x^2-2, head 1, b = 3/2: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] convs [1, 5/3, 19/13, 77/51, 307/205, 1229/819]
+  (x-1)(x-2)(x-3), head -1/2, b = 5/4: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+terminated [1;2] (= 3/2): x^2-2: [1, 0, 0, 0, 0, 0] ; x - 3/2 (root at the value): [0, 0, 0, 0, 0, 0] ; (x-1)(x-3/2)(x-2): [0, 0, 0, 0, 0, 0]
+head only (no partial denominators), head 0: x^2-2: [0, 0, 0, 0]
+negative control: partial denominators 2^-(k+1), head 0: convs [0, 2.00000, 0.222222, 1.60976, 0.269908, 1.53771, 0.281316, 1.52089, 0.284136, 1.51676, 0.284839, 1.51573]
+  f = (x-1)(x-3/2): Var [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] roots between [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+partial denominator 0: [1;1,0,1,1,..] dens [1, 1, 1, 2, 3, 5]

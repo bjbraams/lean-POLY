@@ -1,0 +1,9 @@
+q=2: Warning's second theorem on 807 systems with a common zero (580 attain q^(n-d)); Warning's first theorem; Lemma 6.10 on parallel translates: ok
+q=3: Warning's second theorem on 786 systems with a common zero (526 attain q^(n-d)); Warning's first theorem; Lemma 6.10 on parallel translates: ok
+q=4: Warning's second theorem on 533 systems with a common zero (369 attain q^(n-d)); Warning's first theorem; Lemma 6.10 on parallel translates: ok
+q=5: Warning's second theorem on 519 systems with a common zero (351 attain q^(n-d)); Warning's first theorem; Lemma 6.10 on parallel translates: ok
+negative control (dimension d - 1 = 1 < d = 2): parallel lines meet S in 2 and 1 points, not congruent mod 2
+norm forms of F_(q^n)/F_q, (q, n) in {(2,1),(2,2),(2,3),(3,2),(3,3),(4,2),(5,2)}: only zero is 0, so N = 1 is not divisible by p at d = n
+  F_4/F_2: x^2 + xy + y^2 vanishes only at 0: [(0, 0)]
+  F_9/F_3: x^2 + y^2 vanishes only at 0: [(0, 0)]
+  negative control, x^2 + y^2 over F_5 (F_5(i) is not a field): zeros [(0, 0), (1, 2), (1, 3)]

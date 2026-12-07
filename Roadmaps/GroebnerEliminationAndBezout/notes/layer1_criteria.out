@@ -1,0 +1,17 @@
+CLO IVA §2.9, pp.106-107, grlex x>y>z: G = (yz+y, x^3+y, z^4)
+  S(x^3+y, z^4) = y*z**4
+  division algorithm (order g1,g2,g3): quotients [z**3 - z**2 + z - 1, 0, 0] remainder y
+  standard representation y*z^4 = y * g3, so 0 is also a remainder: True
+  first criterion: lm(g2)=x^3, lm(g3)=z^4 coprime -> (3, 0, 0) (0, 0, 4)
+  y is a remainder too: no leading monomial (yz, x^3, z^4) divides y -> remainders are not unique
+
+CLO p.107: y - x^2, z - x^3 in lex z>y>x is a Groebner basis by the first criterion
+  leading monomials (0, 1, 0) (1, 0, 0)
+  reduced basis [-x**3 + z, -x**2 + y]
+
+Negative control (non-disjoint leading monomials), lex x>y: G = {xy-1, y^2-1}
+  S = x - y ; reduced remainder x - y
+
+First criterion needs no zero divisors: search in (Z/4)[x,y], grlex, for g,h with coprime
+leading monomials such that S(g,h) has no standard representation by {g,h}.
+  counterexample (dicts exponent->coefficient): ({(1, 0): 1, (0, 1): 2}, {(0, 1): 2, (0, 0): 1}, {(1, 0): 3})

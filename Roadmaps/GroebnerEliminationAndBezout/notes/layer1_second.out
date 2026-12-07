@@ -1,0 +1,2 @@
+identity holds in 200 of 200 random cases with lm(p) | lcm(lm g1, lm g2)
+negative control: lcm(g1,g2) = (2, 2, 0)  lcm(g1,p) = (2, 0, 3)  lcm(g1,p) divides lcm(g1,g2): False

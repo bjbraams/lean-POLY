@@ -1,0 +1,22 @@
+Newton for h: k h_k = sum_{i<k} p_{k-i} h_i, 4 variables
+ k = 0 True
+ k = 1 True
+ k = 2 True
+ k = 3 True
+ k = 4 True
+ k = 5 True
+ k = 6 True
+e in terms of h (3 variables): e2 = h1^2 - h2, e3 = h1^3 - 2 h1 h2 + h3
+  True True
+  negative coefficients: over N the h's do not generate e2 (no N-combination works)
+Power sums over Z, 2 variables: e2 = a p1^2 + b p2 forces a = 1/2
+  {a: 1/2, b: -1/2}
+Z/4, 2 variables: 2*(p1^2 - p2) = 4 x0 x1 = 0, so the nonzero 2*(Y1^2 - Y2) is a relation
+  4*x0*x1
+F_2, 2 variables: p2 - p1^2 = -2*x0*x1 = 0 mod 2
+Tuples: power sums p1..pn equal but no permutation when n! = 0
+  F_2, n = 2, (1,..,1) vs (0,..,0): equal power sums True
+  F_3, n = 3, (1,..,1) vs (0,..,0): equal power sums True
+  F_5, n = 5, (1,..,1) vs (0,..,0): equal power sums True
+F_5, n = 3 (3! = 6 != 0): tuples with equal p1..p3 are permutations of each other
+   True

@@ -1,0 +1,25 @@
+X^2-2 brute force = [(-1,), (0,), (1,)] | Lemma 2.75 = [(-1,), (0,), (1,)] | equal: True
+   without +-infinity clauses: [(-1,), (0,)] misses [(1,)]
+   roots of C only (no C'): [(0,), (1,)] misses [(-1,)]
+   Tarski-query counts positive exactly at root sign conditions: True {(0,): 2, (-1,): 1}
+(X, X-1) brute force = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1)] | Lemma 2.75 = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1)] | equal: True
+   without +-infinity clauses: [(0, -1), (1, -1), (1, 0)] misses [(-1, -1), (1, 1)]
+   roots of C only (no C'): [(-1, -1), (0, -1), (1, 0), (1, 1)] misses [(1, -1)]
+   Tarski-query counts positive exactly at root sign conditions: True {(0, -1): 1, (1, 0): 1, (1, -1): 1}
+constant 3 brute force = [(1,)] | Lemma 2.75 = [(1,)] | equal: True
+   without +-infinity clauses: [] misses [(1,)]
+   roots of C only (no C'): [(1,)] misses []
+   C*C' = 0: root clause empty (roots of the zero polynomial)
+(0, X) brute force = [(0, -1), (0, 0), (0, 1)] | Lemma 2.75 = [(0, -1), (0, 0), (0, 1)] | equal: True
+   without +-infinity clauses: [(0, 0)] misses [(0, -1), (0, 1)]
+   roots of C only (no C'): [(0, -1), (0, 0), (0, 1)] misses []
+   Tarski-query counts positive exactly at root sign conditions: True {(0, 0): 1}
+(X^2+1, X^3-X) brute force = [(1, -1), (1, 0), (1, 1)] | Lemma 2.75 = [(1, -1), (1, 0), (1, 1)] | equal: True
+   without +-infinity clauses: [(1, -1), (1, 0), (1, 1)] misses []
+   roots of C only (no C'): [(1, -1), (1, 0), (1, 1)] misses []
+   Tarski-query counts positive exactly at root sign conditions: True {(1, 0): 3, (1, 1): 1, (1, -1): 1}
+((X-1)^2, X-2) brute force = [(0, -1), (1, -1), (1, 0), (1, 1)] | Lemma 2.75 = [(0, -1), (1, -1), (1, 0), (1, 1)] | equal: True
+   without +-infinity clauses: [(0, -1), (1, -1), (1, 0)] misses [(1, 1)]
+   roots of C only (no C'): [(0, -1), (1, -1), (1, 0), (1, 1)] misses []
+   Tarski-query counts positive exactly at root sign conditions: True {(0, -1): 1, (1, 0): 1, (1, -1): 1}
+empty family: unique sign condition () realized; +-infinity clauses hold vacuously: True

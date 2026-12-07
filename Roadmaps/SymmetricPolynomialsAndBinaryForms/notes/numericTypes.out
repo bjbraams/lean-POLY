@@ -1,0 +1,72 @@
+@TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.natCast_mul_hsymm_eq_sum : ∀ {σ : Type u_1} [inst : Fintype σ]
+  [inst_1 : DecidableEq σ] {S : Type u_2} [inst_2 : CommSemiring S] (k : ℕ),
+  ↑k * MvPolynomial.hsymm σ S k = ∑ i ∈ Finset.range k, MvPolynomial.psum σ S (k - i) * MvPolynomial.hsymm σ S i
+@TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.psumAlgHom_injective : ∀ {σ : Type u_1} {R : Type u_2}
+  [inst : Fintype σ] [DecidableEq σ] [inst_2 : CommRing R] {n : ℕ},
+  n ≤ Fintype.card σ →
+    IsRegular ↑n.factorial → Function.Injective ⇑(TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.psumAlgHom σ R n)
+@TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.exists_perm_of_sum_pow_eq : ∀ {D : Type u_1} [inst : CommRing D]
+  [IsDomain D] {n : ℕ},
+  ↑n.factorial ≠ (0 : D) →
+    ∀ {a b : Fin n → D}, (∀ k ∈ Finset.Icc (1 : ℕ) n, ∑ i, a i ^ k = ∑ i, b i ^ k) → ∃ τ, b = a ∘ ⇑τ
+@[expose] def TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringIndex : (k : ℕ) → Finset (Fin k → ℕ) :=
+fun k => {r ∈ Fintype.piFinset fun x => Finset.range (k + (1 : ℕ)) | ∑ j, (↑j + (1 : ℕ)) * r j = k}
+@[expose] def TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringCoeff : (k : ℕ) → (Fin k → ℕ) → ℕ :=
+fun k r => k * (∑ j, r j - (1 : ℕ)).factorial / ∏ j, (r j).factorial
+@TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.prod_factorial_dvd : ∀ {k : ℕ} {r : Fin k → ℕ},
+  r ∈ TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringIndex k →
+    ∏ j, (r j).factorial ∣ k * (∑ j, r j - (1 : ℕ)).factorial
+TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.psum_eq_sum_waringIndex_esymm : ∀ (σ : Type u_1) (R : Type u_2)
+  [inst : Fintype σ] [DecidableEq σ] [inst_2 : CommRing R] {k : ℕ},
+  (1 : ℕ) ≤ k →
+    MvPolynomial.psum σ R k =
+      ∑ r ∈ TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringIndex k,
+        ((-1 : ℤ) ^ (k + ∑ j, r j) * ↑(TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringCoeff k r)) •
+          ∏ j, MvPolynomial.esymm σ R (↑j + (1 : ℕ)) ^ r j
+TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.psum_eq_sum_waringIndex_hsymm : ∀ (σ : Type u_1) (R : Type u_2)
+  [inst : Fintype σ] [inst_1 : DecidableEq σ] [inst_2 : CommRing R] {k : ℕ},
+  (1 : ℕ) ≤ k →
+    MvPolynomial.psum σ R k =
+      ∑ r ∈ TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringIndex k,
+        ((-1 : ℤ) ^ (∑ j, r j + (1 : ℕ)) * ↑(TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.waringCoeff k r)) •
+          ∏ j, MvPolynomial.hsymm σ R (↑j + (1 : ℕ)) ^ r j
+TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.sq_alternant_fin_three : ∀ (R : Type u_1) [inst : CommRing R],
+  (TauCeti.alternant (Fin (3 : ℕ)) R fun j => ↑j) ^ (2 : ℕ) =
+    MvPolynomial.esymm (Fin (3 : ℕ)) R (1 : ℕ) ^ (2 : ℕ) * MvPolynomial.esymm (Fin (3 : ℕ)) R (2 : ℕ) ^ (2 : ℕ) -
+            (4 : MvPolynomial (Fin (3 : ℕ)) R) * MvPolynomial.esymm (Fin (3 : ℕ)) R (2 : ℕ) ^ (3 : ℕ) -
+          (4 : MvPolynomial (Fin (3 : ℕ)) R) * MvPolynomial.esymm (Fin (3 : ℕ)) R (1 : ℕ) ^ (3 : ℕ) *
+            MvPolynomial.esymm (Fin (3 : ℕ)) R (3 : ℕ) +
+        (18 : MvPolynomial (Fin (3 : ℕ)) R) * MvPolynomial.esymm (Fin (3 : ℕ)) R (1 : ℕ) *
+            MvPolynomial.esymm (Fin (3 : ℕ)) R (2 : ℕ) *
+          MvPolynomial.esymm (Fin (3 : ℕ)) R (3 : ℕ) -
+      (27 : MvPolynomial (Fin (3 : ℕ)) R) * MvPolynomial.esymm (Fin (3 : ℕ)) R (3 : ℕ) ^ (2 : ℕ)
+@TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.sum_degrees_eq_add_card_pseudoreflections : ∀ {K : Type u_1}
+  {G : Type u_2} {V : Type u_3} [inst : Field K] [inst_1 : Group G] [inst_2 : AddCommGroup V] [inst_3 : Module K V]
+  [FiniteDimensional K V] [inst_5 : Fintype G] [Invertible ↑(Fintype.card G)] (ρ : Representation K G V) {n : ℕ}
+  (f : Fin n → ↥ρ.dual.symmetricAlgebraInvariants) (d : Fin n → ℕ),
+  TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.IsBasicInvariants ρ f d →
+    ∑ i, d i = n + Nat.card { g // Module.finrank K (V ⧸ (ρ g).fixedSubmodule) = (1 : ℕ) }
+TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.finrank_binaryInvariantsOfDegree : ∀ (K : Type u_1) [inst : Field K]
+  (d : ℕ) [CharZero K] (k : ℕ),
+  ↑(Module.finrank K ↥(TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.binaryInvariantsOfDegree K d k)) =
+    if Even (d * k) then
+      ↑(TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.boxPartitionCount k d ↑(d * k / (2 : ℕ))) -
+        ↑(TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.boxPartitionCount k d (↑(d * k / (2 : ℕ)) - (1 : ℤ)))
+    else (0 : ℤ)
+@[expose] def TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.binaryRaise.{u_1} : (K : Type u_1) →
+  [inst : Field K] →
+    (d : ℕ) →
+      Derivation K (MvPolynomial (TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.FormIndex (2 : ℕ) d) K)
+        (MvPolynomial (TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.FormIndex (2 : ℕ) d) K) :=
+fun K [Field K] d =>
+  MvPolynomial.mkDerivation K fun e =>
+    ↑(↑d - ↑(↑e (1 : Fin (2 : ℕ))) + (1 : ℤ)) •
+      TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.binaryCoeffInt K d (↑(↑e (1 : Fin (2 : ℕ))) - (1 : ℤ))
+@TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.card_filter_degrees_le_le : ∀ {K : Type u_1} {G : Type u_2}
+  {V : Type u_3} [inst : Field K] [inst_1 : Group G] [inst_2 : AddCommGroup V] [inst_3 : Module K V]
+  [FiniteDimensional K V] [Finite G] (ρ : Representation K G V) (H : Subgroup G) {n m : ℕ}
+  (f : Fin n → ↥ρ.dual.symmetricAlgebraInvariants) (d : Fin n → ℕ),
+  TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.IsBasicInvariants ρ f d →
+    ∀ (g : Fin m → ↥(Representation.dual (MonoidHom.comp ρ H.subtype)).symmetricAlgebraInvariants) (e : Fin m → ℕ),
+      TauCetiRoadmap.SymmetricPolynomialsAndBinaryForms.IsBasicInvariants (MonoidHom.comp ρ H.subtype) g e →
+        ∀ (k : ℕ), {i | d i ≤ k}.card ≤ {j | e j ≤ k}.card

@@ -1,0 +1,35 @@
+== balanced residues (Int.bmod)
+  m = 1: residues [0]
+  m = 2: residues [-1, 0]
+  m = 3: residues [-1, 0, 1]
+  m = 4: residues [-2, -1, 0, 1]
+  m = 7: residues [-3, -2, -1, 0, 1, 2, 3]
+  m = 8: residues [-4, -3, -2, -1, 0, 1, 2, 3]
+  m = 0: Int.bmod a 0 = a (identity)
+== recombination of the lifted factors
+  701 divisors recovered as primitive parts of balanced residues of lc(f) * prod_S u_i
+  control x^2 + 2, p = 3, l = 1 (bound requires 3^l > 2 * 4 * sqrt 5): [(-1, 0, 1), (-1, 1), (1,), (1, 1)] does not contain (2, 0, 1)
+  control 2x^2 + 2 (not primitive): the divisor 2 is not associated to a primitive part
+== Swinnerton-Dyer polynomials
+  S_0: degree 1, monic, irreducible over Q; (p, #factors with multiplicity, max degree): [(2, 1, 1), (3, 1, 1), (5, 1, 1), (7, 1, 1), (11, 1, 1), (13, 1, 1)]
+  S_1: degree 2, monic, irreducible over Q; (p, #factors with multiplicity, max degree): [(2, 2, 1), (3, 1, 2), (5, 1, 2), (7, 2, 1), (11, 1, 2), (13, 1, 2)]
+  S_2: degree 4, monic, irreducible over Q; (p, #factors with multiplicity, max degree): [(2, 4, 1), (3, 2, 2), (5, 2, 2), (7, 2, 2), (11, 2, 2), (13, 2, 2)]
+  S_3: degree 8, monic, irreducible over Q; (p, #factors with multiplicity, max degree): [(2, 8, 1), (3, 6, 2), (5, 4, 2), (7, 4, 2), (11, 4, 2), (13, 4, 2)]
+  S_4: degree 16, monic, irreducible over Q; (p, #factors with multiplicity, max degree): [(2, 16, 1), (3, 12, 2), (5, 10, 2), (7, 8, 2), (11, 8, 2), (13, 8, 2)]
+  S_1 = x**2 - 2   S_2 = x**4 - 10*x**2 + 1
+  control: x^4 + 1 has the same property; x^4 + x + 1 is irreducible modulo 2 (degree 4 factor)
+== Hadamard bound for the resultant: Res(f, g)^2 <= |f|^(2 deg g) |g|^(2 deg f)
+  15625 pairs of degree <= 2 with coefficients in [-2, 2], zero polynomial included (Res(0, c) = 1 = bound)
+  equality cases: Res(2, 3x) = 2 = bound; Res(x^2 + 1, x) = 1 = bound
+== common factor modulo m (Lemma 16.20)
+  4556 triples (m, u linear, f, g) with a positive degree: never coprime over Q;
+  control: 40 pairs of constants satisfy all other hypotheses and are coprime (e.g. f = g = m)
+== factor lattice and short vectors
+  Example 16.21: lattice basis [[-34967, 1, 0], [0, -34967, 1], [117649, 0, 0]]; LLL-reduced basis [[1, 1, 1], [-228, 95, 132], [132, -228, 95]] after 6 swaps; first vector +-(x^2 + x + 1): True
+  potential 1827890778655127581919331990 <= prod |b_i|^(2(n-1-i)) = 1827890780150101082262029000: True; swaps 6 <= log_(4/3) D0 = 218.2
+  72 irreducible g: g divides the first LLL vector (33 with j = deg g + 1: first vector = +-g); 360 membership checks
+  control m = 2, u = [0, 1], g = [-2, -3, 1] irreducible, u | g mod m, j = 3: first LLL vector [0, 1] is not +-g; 2^4 |g|^8 = 614656 >= m^2 = 4
+  control: b = ((1/2, 0), (0, 1)): potential = |b*_0|^2 = 1/4 < 1 = 1/4
+  control: size reduction with a non-integer multiple leaves the lattice: (1, 0), (1/2, 1) vs (1, 0), (0, 1)
+== short multiples of u modulo m are multiples of g (7.1, third statement), brute force
+  1538 quadruples (m, u, g irreducible incl. prime constants, b) satisfying the bound: g | b always

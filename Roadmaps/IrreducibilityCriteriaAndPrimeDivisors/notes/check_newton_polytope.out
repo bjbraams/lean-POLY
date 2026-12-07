@@ -1,0 +1,28 @@
+== Ostrowski: vertices of C(fg) equal vertices of C(f)+C(g) over Z (random trials)
+trials passed: 299
+== zero divisors: over Z/4, (2x+1)^2 = 4x^2+4x+1 = 1
+support of f mod 4: [(0,), (1,)]
+support of f^2 mod 4: [(0,)]
+C(f)+C(f) = [0,2], C(f^2) = {0}: equality fails, inclusion C(f^2) in C(f)+C(f) holds
+== cancellation inside: (x+y)(x-y) = x^2 - y^2 drops the interior point (1,1)
+[(0, 2), (2, 0)] vertices [(0, 2), (2, 0)]
+== C(f^n) = n C(f): f = 1 + x + y, n = 3
+[(0, 0), (0, 3), (3, 0)]
+== C(f+g) in conv(C(f) u C(g)); strict: f = x + 1, g = -x + y
+[(0, 0), (0, 1)]
+== segment criterion
+x**2 + y**3 | segment (2,0)-(0,3), gcd 1 | factor_list over Q: (1, [(x**2 + y**3, 1)])
+x**2 - y**2 | segment (2,0)-(0,2) contains (1,1) | factor_list over Q: (1, [(x - y, 1), (x + y, 1)])
+x**2 + y**2 | segment (2,0)-(0,2), irreducible over Q although (1,1) lies on it | factor_list over Q: (1, [(x**2 + y**2, 1)])
+x*y + x | segment (1,1)-(1,0) primitive, but X0 divides f | factor_list over Q: (1, [(x, 1), (y + 1, 1)])
+x**3*y + y**4 | segment (3,1)-(0,4): lattice points (2,2),(1,3) inside | factor_list over Q: (1, [(y, 1), (x + y, 1), (x**2 - x*y + y**2, 1)])
+x**5 + y**3 | segment (5,0)-(0,3), gcd 1 | factor_list over Q: (1, [(x**5 + y**3, 1)])
+2*x + 2*y | over Z: constant factor 2; over Q a unit | factor_list over Q: (2, [(x + y, 1)])
+x**4*y**2 + z**3 | segment (4,2,0)-(0,0,3): gcd(4,2,3)=1 | factor_list over Q: (1, [(x**4*y**2 + z**3, 1)])
+== one variable: C(f) = [natTrailingDegree, natDegree]
+support [(2,), (3,), (6,)] min (2,) max (6,)
+== Laurent: (x^-1 + y)(x - y^-1) = 1 - x^-1 y^-1 + x y - 1 : constant terms cancel
+x*y - 1/(x*y)
+C(F1)+C(F2) vertices: (-1,0)+(1,0)=(0,0)? no; extreme points of sum computed below
+sum vertices [(-1, -1), (1, 1)]
+support of product [(-1, -1), (0, 0), (1, 1)] after cancellation: terms x*y - 1/(x*y)

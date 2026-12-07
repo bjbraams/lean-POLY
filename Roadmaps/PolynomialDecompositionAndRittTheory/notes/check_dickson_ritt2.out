@@ -1,0 +1,54 @@
+integrality, n <= 40: True
+junk: dicksonCoeff 0 0 = 0 ; dicksonCoeff 4 3 (2i > n) = 0
+explicit formula = recurrence, n = 1..15, a in {0,1,2,3,-1}, Q, F2, F3, F7: True
+n = 0: sum gives [] but D_0 = [2] (n != 0 needed)
+D_n(x, 0) = x^n for n = 1..10: True ; D_0(x, 0) = [2]
+D_n(2x,1) = 2 T_n, n <= 12, modulus None: True
+D_n(2x,1) = 2 T_n, n <= 12, modulus 2: True
+D_n(2x,1) = 2 T_n, n <= 12, modulus 4: True
+D_n(2x,1) = 2 T_n, n <= 12, modulus 3: True
+negative control: D_3(x,1) = 2 T_3(x) fails: [0, -3, 0, 1] vs [0, -6, 0, 8]
+Lemma 5, F7, n = 2: 6 solutions, all satisfy the conclusion: True
+Lemma 5, F7, n = 3: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F7, n = 4: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F7, n = 5: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F7, n = 6: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F11, n = 2: 10 solutions, all satisfy the conclusion: True
+Lemma 5, F11, n = 3: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F11, n = 4: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F11, n = 5: 2 solutions, all satisfy the conclusion: True
+Lemma 5, F11, n = 6: 2 solutions, all satisfy the conclusion: True
+negative control F7, n = 7 (n = 0 in F): solutions with b != 0: 36
+Lemma 4, d = 0, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 0, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 0, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+Lemma 4, d = 1, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 1, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 1, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+Lemma 4, d = 2, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 2, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 2, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+Lemma 4, d = 3, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 3, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 3, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+Lemma 4, d = 4, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 4, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 4, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+Lemma 4, d = 5, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 5, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 5, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+Lemma 4, d = 6, (lam,mu,gam,beta,eps) = (1, 0, 1, 0, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 6, (lam,mu,gam,beta,eps) = (3, 5, 2, -1, 1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = 1
+Lemma 4, d = 6, (lam,mu,gam,beta,eps) = (-2, 1, 3, 4, -1): (t-x1)(t-x2) | (Q-q1)(Q-q2): True; formula holds with eps = -1
+char 2: x R_n^2 = D_{2n+1}(x,1), n < 12: True
+char 2: R_n(0) = 1 and R_n | t^3 R_n'^2 + 1 (lambda = 1), n < 12: True
+negative control char 3: D_5 / x = [2, 0, 1, 0, 1] is a square: False
+first normal form: (x^r P^n) o x^n = x^n o (x^r P(x^n)), 50 random: True
+second normal form: D_m(D_n(x,a), a^n) = D_n(D_m(x,a), a^m), m, n <= 6: True
+non-coprime degrees: G = H = x^2: G(y) - H(x) = (y - x)(y + x) is reducible
+p = 3: identity: True ; (x^p)' = 0: True
+p = 5: identity: True ; (x^p)' = 0: True
+p = 7: identity: True ; (x^p)' = 0: True
+p = 3: x^2 + x = (x + 1/2)^2 - 1/4 over F3: True
+p = 5: x^(p-1) + x = lam (a x + b)^(p-1) + c over F5: False
+p = 7: x^(p-1) + x = lam (a x + b)^(p-1) + c over F7: False

@@ -1,0 +1,124 @@
+== Layer 1
+nodes [1, 3, 4] values [2, 0, 5] dd: -1 5 2
+interpolant 2*x**2 - 9*x + 9
+Newton form equal: True
+adding a node: 3 - x = 3 - x
+explicit formula: 2
+Mathlib erase lemma (Neville-Aitken): p = 3 - x  q = 5*x - 15  equal: True
+nodes 0,1,3, values of y^3: 4
+nodes 1,1 values 3,5: 0
+nodes 0,1,0 values 1,2,5: 0
+== Layer 2
+X^3+1 by 2X^2+1: 2 2*x 4 - 2*x
+X^3+1 by 2X+1: 3 4*x**2 - 2*x + 1 7
+  identity 8(X^3+1) = q g + r: True
+C 7 by 0: 1 7 0
+X^2+1 by 0: 3 0 0
+X+1 by X^3: 0 0 x + 1
+X^2 by 1: 3 x**2 0
+== Layer 3
+f=X^3-1, g=X^2-1: l = 2
+  i=0 r=x**3 - 1 s=1 t=0
+  i=1 r=x**2 - 1 s=0 t=1
+  i=2 r=x - 1 s=1 t=-x
+  i=3 r=0 s=-x - 1 t=x**2 + x + 1
+  i=4 r=x - 1 s=1 t=-x
+  i=5 r=0 s=-x - 1 t=x**2 + x + 1
+  Bezout at 4: True  det at 3: -1
+  gcd(r3,r4) = x - 1  gcd(f,g) = x - 1
+  gcd(r3,t3) = x**2 + x + 1  gcd(f,t3) = x**2 + x + 1
+  xgcdAux g 1 0 f 0 1 = ['x - 1', '-x', '1']  (r_l, t_l, s_l) = ['x - 1', '-x', '1']
+f=g=X: l = 1  (r_l, s_l, t_l) = ['x', '0', '1']  xgcdAux g 1 0 f 0 1 = ['x', '1', '0']
+f=0: xgcdAux g 1 0 0 0 1 = ['x**2 - 1', '1', '0']
+f=x**4 g=x**2 + 1: l=2 r=['x**4', 'x**2 + 1', '1', '0']
+  s = ['1', '0', '1', '-x**2 - 1']  t = ['0', '1', '1 - x**2', 'x**4']
+  quotient sum [3, 3] 6 = 6 <= 7
+f=x**2 g=x + 1: l=2 r=['x**2', 'x + 1', '1', '0']
+  s = ['1', '0', '1', '-x - 1']  t = ['0', '1', '1 - x', 'x**2']
+  quotient sum [2, 2] 4 = 4 <= 4
+f=x g=x**3: l=2 r=['x', 'x**3', 'x', '0']
+  s = ['1', '0', '1', '-x**2']  t = ['0', '1', '0', '1']
+  quotient sum [1, 3] 4 = 2 <= 5
+f=x**3 g=x**2 + 1: l=3 r=['x**3', 'x**2 + 1', '-x', '1', '0']
+  s = ['1', '0', '1', 'x', 'x**2 + 1']  t = ['0', '1', '-x', '1 - x**2', '-x**3']
+  quotient sum [2, 2, 2] 6 = 6 <= 6
+  sturmSeq X^3, X^2+1 = ['x**3', 'x**2 + 1', 'x', '-1']  signed r = ['x**3', 'x**2 + 1', 'x', '-1']
+  sturmSeq X^3-1, X^2-1 = ['x**3 - 1', 'x**2 - 1', '1 - x']
+pseudoRemSeq X^3-1, X^2-1: ['x**3 - 1', 'x**2 - 1', 'x - 1', '0', '0']
+pseudoRemSeq X^3+1, 2X^2+1 (ZZ): ['x**3 + 1', '2*x**2 + 1', '4 - 2*x', '36', '0']
+  Euclidean over QQ: ['x**3 + 1', '2*x**2 + 1', '1 - x/2', '9', '0']
+== Layer 4
+f = 2*x**3*(x + 1)**2*(x + 5) over GF(11)
+  factors [('x + 5', 1), ('x + 1', 2), ('x', 3)] lc 2
+  gcd(f,f') = x**2*(x + 1)  f/gcd = 2*x*(x + 1)*(x + 5)
+  v1 = 2*x**3 + x**2 - x  w1 = x**2 + 3*x - 3  h = ['x + 5', 'x + 1', 'x', '1']
+f = 3*(x - 1)**3*(x + 2)**2*(x**2 + 1) over QQ
+  factors [('x + 2', 2), ('x - 1', 3), ('x**2 + 1', 1)] lc 3
+  gcd(f,f') = (x - 1)**2*(x + 2)  f/gcd = 3*(x - 1)*(x + 2)*(x**2 + 1)
+  v1 = 3*x**4 + 3*x**3 - 3*x**2 + 3*x - 6  w1 = 21*x**3 + 18*x**2 + 3*x + 12  h = ['x**2 + 1', 'x + 2', 'x - 1', '1']
+f = x**4 over QQ
+  factors [('x', 4)] lc 1
+  gcd(f,f') = x**3  f/gcd = x
+  v1 = x  w1 = 4  h = ['1', '1', '1', 'x']
+f = x*(x + 1)**3 over GF(3)
+  factors [('x', 1), ('x + 1', 3)] lc 1
+  gcd(f,f') = (x + 1)**3  f/gcd = x
+  v1 = x  w1 = 1  h = ['x', '1', '1', '1']
+f = (x + 1)**3 over GF(3)
+  factors [('x + 1', 3)] lc 1
+  gcd(f,f') = (x + 1)**3  f/gcd = 1
+  v1 = 1  w1 = 0  h = ['1', '1', '1']
+== Layer 5
+a=x**3 b=1 c=-x**3 - 1 over 5: max deg + 1 = 4, n0(abc) = 4, gcd(a,b) = 1
+a=x**4 b=x + 1 c=-x**4 - x - 1 over QQ: max deg + 1 = 5, n0(abc) = 6, gcd(a,b) = 1
+a=x**2 b=2*x + 1 c=-x**2 - 2*x - 1 over QQ: max deg + 1 = 3, n0(abc) = 3, gcd(a,b) = 1
+a=x**5 b=1 c=-x**5 - 1 over 5: max deg + 1 = 6, n0(abc) = 2, gcd(a,b) = 1
+f=x**2 + 2 g=x**3 + 3*x over QQ: f^3-g^2 = 3*x**2 + 8, deg f + 2 = 4, 2 deg = 4, gcd = 1
+f=x**2 g=x**3 + 1 over QQ: f^3-g^2 = -2*x**3 - 1, deg f + 2 = 4, 2 deg = 6, gcd = 1
+f=1 g=x over QQ: f^3-g^2 = 1 - x**2, deg f + 2 = 2, 2 deg = 4, gcd = 1
+f=x g=1 over QQ: f^3-g^2 = x**3 - 1, deg f + 2 = 3, 2 deg = 6, gcd = 1
+f=1 g=1 over QQ: f^3-g^2 = 0, deg f + 2 = 2, 2 deg = 0, gcd = 1
+f=x**2 - 1 g=x**3 over 3: f^3-g^2 = -1, deg f + 2 = 4, 2 deg = 0, gcd = 1
+f=x**2 g=x**3 + 1 over 2: f^3-g^2 = 1, deg f + 2 = 4, 2 deg = 0, gcd = 1
+f=x**12 + 11*x**11 - 7*x**10 + 10*x**9 - 11*x**8 - 3*x**7 - 3*x**6 - 11*x**5 + 10*x**4 - 7*x**3 + 11*x**2 + x g=x**18 + x**17 over 31: f^3-g^2 = x**3*(x + 1)**2, deg f + 2 = 14, 2 deg = 10, gcd = x**2 + x
+f=x**5 g=x**5 + 1 over 5: f^3-g^2 = (x**3 - x**2 - 2*x - 1)**5, deg f + 2 = 7, 2 deg = 30, gcd = 1
+== Layer 6
+bezout(x + 1, x - 1, 1) = [[-2]] rank 1 sig -1; deg f - deg gcd = 1
+bezout(x + 1, x - 1, 2) = [[-2, 0], [0, 0]] rank 1 sig -1; deg f - deg gcd = 1
+bezout(x + 1, x**2, 1) = [[0]] rank 0 sig 0; deg f - deg gcd = 1
+bezout(x**2 - 1, 0, 2) = [[0, 0], [0, 0]] rank 0 sig 0; deg f - deg gcd = 0
+bezout(x**3 + x**2 - 5*x + 3, 3*x**2 + 2*x - 5, 3) = [[19, -14, -5], [-14, 12, 2], [-5, 2, 3]] rank 2 sig 2; deg f - deg gcd = 2
+bezout(x**3, x**2 + 1, 3) = [[0, 0, 1], [0, 1, 0], [1, 0, 1]] rank 3 sig 1; deg f - deg gcd = 3
+bezout(x**2 + 1, x, 2) = [[-1, 0], [0, 1]] rank 2 sig 0; deg f - deg gcd = 2
+  -(X^3 % (X^2+1)) = x
+bezout(x**3 - x, x**2, 3) = [[0, 0, 0], [0, 1, 0], [0, 0, 1]] rank 2 sig 2; deg f - deg gcd = 2
+bezout(x**2 - 1, x**2, 2) = [[0, 1], [1, 0]] rank 2 sig 0; deg f - deg gcd = 2
+bezout(x**4 + x**3 - x**2 + x - 2, 4*x**3 + 3*x**2 - 2*x + 1, 4) = [[-3, 5, 9, 1], [5, 8, -5, -2], [9, -5, 5, 3], [1, -2, 3, 4]] rank 4 sig 2; deg f - deg gcd = 4
+bezout(4*x**3 + 3*x**2 - 2*x + 1, x**4 + x**3 - x**2 + x - 2, 4) = [[3, -5, -9, -1], [-5, -8, 5, 2], [-9, 5, -5, -3], [-1, 2, -3, -4]] rank 4 sig -2; deg f - deg gcd = 3
+bezout(x**4 + x**3 - x**2 + x - 2, -x**3 + 2*x**2 - 3*x + 8, 4) = [[2, -4, 6, 8], [-4, 7, 6, -3], [6, 6, -2, 2], [8, -3, 2, -1]] rank 4 sig 0; deg f - deg gcd = 4
+  size 1 f=x + 1 g=x - 1 det=-2 (-1)^(n(n-1)/2) Res_nn=-2
+  size 1 f=0 g=0 det=0 (-1)^(n(n-1)/2) Res_nn=0
+  size 2 f=x**2 - 1 g=x - 1 det=0 (-1)^(n(n-1)/2) Res_nn=0
+  size 2 f=x + 1 g=x - 1 det=0 (-1)^(n(n-1)/2) Res_nn=0
+  size 2 f=0 g=0 det=0 (-1)^(n(n-1)/2) Res_nn=0
+  size 2 f=x**2 + 1 g=x + 3 det=-10 (-1)^(n(n-1)/2) Res_nn=-10
+  size 0, f=g=0: det of empty matrix = 1
+== Layer 7
+Res_{2,0}(X^2+1, b) = b**2
+Res_{0,2}(a, X^2+1) = a**2
+Res_{1,2}(aX+1, X^2-1) = 1 - a**2
+Res_{1,1}(aX, X-3) = -3*a
+Res_{2,1}(aX^2+1, aX+1) = a*(a + 1)
+binomial 1 1 (a - b, True)
+binomial 2 4 ((a**2 - b)**2, True)
+binomial 2 3 (-a**3 + b**2, True)
+binomial 3 3 ((a - b)**3, True)
+binomial 0 3 (-(a - 1)**3, True)
+binomial 3 0 (-(b - 1)**3, True)
+binomial 0 0 (1, True)
+Swan 2 1 a**2 - 4*b True
+Swan 3 1 -4*a**3 - 27*b**2 True
+Swan 4 2 16*b*(a**2 - 4*b)**2 True
+Swan 5 2 b*(108*a**5 + 3125*b**3) True
+Swan 6 4 -64*b**3*(4*a**3 + 27*b)**2 True
+k = n = 3 at a = 1: formula -216*b**2  Disc(2X^3+b) = -108*b**2

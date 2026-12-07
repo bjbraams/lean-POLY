@@ -1,0 +1,15 @@
+HGM formula = bivariate coefficients (60 random pairs, deg <= d <= 5): mismatches 0
+HGM check f=X+1, g=X-1, d=1: bezout = Matrix([[-2]]), Res = -2
+det(bezout f g n) = (-1)^(n(n-1)/2) Res_(n,n)(f,g), deg f, deg g <= n <= 5 (80 pairs): mismatches 0
+BPR 9.10 f=2x^3-x+1, g=x^2+3: det = -296, eps*lc^(1)*Res = -296
+both degrees below n=2 (f=x+1, g=x-2): det = 0, Res_(2,2) = 0, Res(f,g) at actual degrees = -3
+rank(bezout f g n) = n - deg gcd(f,g), deg f = n, deg g <= n (random, with common factors): mismatches 0
+g = 0: rank bezout (x^2-1) 0 2 = 0 = 2 - deg gcd = 0
+negative control, deg f < n: f = x+1, g = x-1, n = 2: rank = 1, n - deg gcd = 2
+signature(bezout f g n) = cauchyIndex f g univ (60 random pairs, n <= 4): mismatches 0
+Cor 9.8 f=(x-1)(x+2)(x^2+1), q=x: sig bezout f (f'q mod f) = 0, TaQ(q,f) = 0
+Cor 9.9 same f: sig bezout f f' = 2, distinct real roots = 2
+Cor 9.9 f=(x-1)^2(x+3): sig bezout f f' = 2, distinct real roots = 2; rank = 2 = 3 - deg gcd = 2
+negative control (orientation): sig bezout f' f for f=(x-1)(x+2)(x^2+1) at n=4 = -2 (antisymmetry flips the sign)
+Euclidean step (BPR Lemma 9.7), 60 random pairs: mismatches 0
+Euclid step f=x^3, g=x^2+1: sig bezout f g 3 = 1, sig bezout g (-(f mod g)) 2 = 0, correction sign(1*1) = 1

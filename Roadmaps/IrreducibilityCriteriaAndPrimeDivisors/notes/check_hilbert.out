@@ -1,0 +1,14 @@
+== x^2 - t: every t = 2 mod 3 gives an irreducible specialization (no square is 2 mod 3)
+True
+   negative control: the progression t = 1 mod 3 contains the squares 1, 4, 16, ...: [1, 4, 16, 25, 49]
+== several polynomials: x^2 - t, x^3 - t, F0 = t - 1; progression t = 2 mod 3 and t = 3 mod 7
+True (x^3 - t: t = 3 mod 7 is not a cube mod 7; x^2 - t: t = 2 mod 3 not a square)
+== a Galois group without an n-cycle: F = x^4 - 2(t+2)x^2 + (t-2)^2 (roots +-sqrt t +- sqrt 2)
+F irreducible over Q(t): (1, [(t**2 - 2*t*x**2 - 4*t + x**4 - 4*x**2 + 4, 1)])
+t = 3 mod 8 (t and 2t never squares): irreducible for t = 3..400: True
+F(3, x) = x**4 - 10*x**2 + 1 ; reducible modulo every prime below 200: True
+so no single residue class modulo one prime certifies irreducibility here; the resolvent route
+certifies it by the absence of roots of x^2 - t and x^2 - 2t (and x^2 - 2) on the progression
+== x^2 - t^2 is reducible over Q(t): excluded by the hypothesis; every specialization reducible: True
+== F0 nonzero is needed: F0 = 0 would forbid every t
+== integral points matter: x^2 - t over Q, t = 1/4 + ... rational parameters are a different question

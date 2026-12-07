@@ -1,0 +1,23 @@
+natDegree_compList over Q, 200 random lists: True ; compList [] = [0, 1]
+Z/4: (2X) o (2X) = [] = 0 o (2X), but 2X != 0 (domain needed)
+constant h = 3: X o 3 = [3] = [3] o 3 (nonconstant h needed)
+nextCoeff_comp, 300 random pairs with deg B >= 2: True
+deg B = 1: A = X^2 + X, B = X + 1: nextCoeff(A o B) = 3 formula gives 2
+X^4 + X^2 + X over F2 decomposable: None
+X^4 - X^3 - X^2 + X over F2 decomposable: None
+X^5 + X over F7 (prime degree) decomposable: None
+X^6 over F7 right component found: [0, 0, 0, 1]
+F8: coefficient of x^2: 1 ; of x: 1 (both 1 means x^4+x^2+x)
+F4 (as printed): coefficient of x^2 in (x^2+ax)^2 + a^-1 (x^2+ax): 0 (0, so the printed field is a misprint)
+Example 4, p = 2: identity holds: True
+Example 4, p = 3: identity holds: True
+Example 4, p = 5: identity holds: True
+p = 2: lengths 3 ([X^3, X^2+X, X^2-X]) vs 2 ([X^4-X^3-X^2+X, X^3]); X^4-X^3-X^2+X indecomposable over F2: True
+Ex. 1, F2: F^2 + F == G^2: True ; G - F = [0, 1] (so F(F,G) = F(x), degree 1 != gcd 2)
+Ex. 2, F3: F^3 + F^2 + F == G^3 + G^2: True ; G - F = [0, 1]
+Engstrom, Q: x^4 = (x^2)^2, x^6 = (x^2)^3, x^12 = (x^4)^3 = (x^6)^2: True
+swap move x^2 o x^3 = x^3 o x^2: True
+linear move preserves composite: True
+prime degree 2: x^4 = x^2 o x^2 has complete decompositions of length 2 only, degrees [2,2]
+F7: right components of x^6 (monic, h(0) = 0): [[0, 1], [0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]]
+F7: right components of x^6 + x^2: [[0, 1], [0, 0, 1], [0, 0, 1, 0, 0, 0, 1]]

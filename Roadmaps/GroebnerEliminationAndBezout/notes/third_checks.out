@@ -1,0 +1,56 @@
+tangent line y and conic y z - x^2 at [0:0:1]
+  chart 2 point ('0', '0')  d_N = [1, 2, 2, 2, 2, 2, 2, 2, 2]
+  factors e_j = [1, 1, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 2 = length 2
+the same pair in the chart x0 = 1 at [1:0:0] (not a common zero)
+  chart 0 point ('0', '0')  d_N = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  factors e_j = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 0 = length 0
+two lines x, y at [0:0:1]
+  chart 2 point ('0', '0')  d_N = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  factors e_j = [1, 0, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 1 = length 1
+lines x, y - z at [0:0:1] (off the second line)
+  chart 2 point ('0', '0')  d_N = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  factors e_j = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 0 = length 0
+cusp y^2 z - x^3 and y at [0:0:1]
+  chart 2 point ('0', '0')  d_N = [1, 2, 3, 3, 3, 3, 3, 3, 3]
+  factors e_j = [1, 1, 1, 0, 0, 0, 0, 0, 0]
+  finite: dimension 3 = length 3
+cusp y^2 z - x^3 and x at [0:0:1]
+  chart 2 point ('0', '0')  d_N = [1, 2, 2, 2, 2, 2, 2, 2, 2]
+  factors e_j = [1, 1, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 2 = length 2
+conic y z - x^2 and line y - z at [1:1:1], chart 2
+  chart 2 point ('1', '1')  d_N = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  factors e_j = [1, 0, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 1 = length 1
+conic y z - x^2 and line y - z at [1:1:1], chart 0
+  chart 0 point ('1', '1')  d_N = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  factors e_j = [1, 0, 0, 0, 0, 0, 0, 0, 0]
+  finite: dimension 1 = length 1
+cubics of 6.5 at [0:0:1]
+  chart 2 point ('0', '0')  d_N = [1, 3, 4, 5, 5, 5, 5, 5, 5]
+  factors e_j = [1, 2, 1, 1, 0, 0, 0, 0, 0]
+  finite: dimension 5 = length 5
+cubics of 6.5 at [1:1:1], chart 2
+  chart 2 point ('1', '1')  d_N = [1, 2, 3, 3, 3, 3, 3, 3, 3]
+  factors e_j = [1, 1, 1, 0, 0, 0, 0, 0, 0]
+  finite: dimension 3 = length 3
+cubics of 6.5 at [1:1:1], chart 0
+  chart 0 point ('1', '1')  d_N = [1, 2, 3, 3, 3, 3, 3, 3, 3]
+  factors e_j = [1, 1, 1, 0, 0, 0, 0, 0, 0]
+  finite: dimension 3 = length 3
+cubics of 6.5 at [4:-8:7], chart 2
+  chart 2 point ('4/7', '-8/7')  d_N = [1, 1, 1, 1, 1, 1]
+  factors e_j = [1, 0, 0, 0, 0, 0]
+  finite: dimension 1 = length 1
+NEGATIVE common component: x z, x y at [0:0:1]
+  chart 2 point ('0', '0')  d_N = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  factors e_j = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  d_N grows: Module.finrank = 0, Module.length = top
+NEGATIVE not homogeneous: x2 - 1, x0 at [0:0:1] (relatively prime)
+  chart 2 point ('0', '0')  d_N = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  factors e_j = [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  d_N grows: Module.finrank = 0, Module.length = top

@@ -1,0 +1,22 @@
+Pell over F3, deg Q <= 5: solutions of the hypothesis: 432; not of the stated form: 0
+Pell over F5, deg Q <= 3: solutions of the hypothesis: 3200; not of the stated form: 0
+Pell over F7, deg Q <= 2: solutions of the hypothesis: 10584; not of the stated form: 0
+p = 5: representations x^(p-1) + x = lam D_(p-1)(al x + be, a) + c over F5: 0 (a = 0 is the power x^(p-1)); coefficient of x^(p-2) is lam (p-1) al^(p-2) be, and for be = 0 that of x is 0
+p = 7: representations x^(p-1) + x = lam D_(p-1)(al x + be, a) + c over F7: 0 (a = 0 is the power x^(p-1)); coefficient of x^(p-2) is lam (p-1) al^(p-2) be, and for be = 0 that of x is 0
+p = 3: x^2 + x - ((x + 2)^2 + 2) over F3: []
+non-monic f = 2x^4 + 2x^2 over Q, r = 2: None
+f = (x^2 + 1) o (x^3 + 2x) = [Fraction(1, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(4, 1), Fraction(0, 1), Fraction(1, 1)] ; kozenLandau f 2 = ([Fraction(1, 1), 0, Fraction(1, 1)], [0, Fraction(2, 1), 0, 1])
+rev(h)^2 - rev(f) = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(-1, 1)] (divisible by x^3)
+compList [x^2 + 1, x^3, x + 2] = [Fraction(65, 1), Fraction(192, 1), Fraction(240, 1), Fraction(160, 1), Fraction(60, 1), Fraction(12, 1), Fraction(1, 1)] of degree 6
+A = x^2 + x, B = x^2 + 3x: A o B = [0, 3, 10, 6, 1]
+A = 5, B = x^2 + 3x: A o B = [5]
+F2: x^4 + x^2 + x modulo [0, 0, 1] has remainder [0, 1]
+F2: x^4 + x^2 + x modulo [0, 1, 1] has remainder [0, 1]
+F2: x^4 - x^3 - x^2 + x modulo [0, 0, 1] has remainder [0, 1]
+F2: x^4 - x^3 - x^2 + x modulo [0, 1, 1] has remainder []
+(x (x+1)^2) o x^2 = [0, 0, 1, 0, 2, 0, 1] ; x^2 o (x (x^2 + 1)) = [0, 0, 1, 0, 2, 0, 1]
+F5: polynomials of degree 1 commuting with x^2 - 2: [[0, 1]] ; D_k(x, 1) = [0, 1]
+F5: polynomials of degree 2 commuting with x^2 - 2: [[3, 0, 1]] ; D_k(x, 1) = [3, 0, 1]
+F5: polynomials of degree 3 commuting with x^2 - 2: [[0, 2, 0, 1]] ; D_k(x, 1) = [0, 2, 0, 1]
+l o (x^2 + 2x) == x^2 o l: True ; l o (x^3 + 3x^2 + 3x) == x^3 o l: True
+(x^2 o (x + 1)) o x^2 = [1, 0, 2, 0, 1] ; x^2 o (x^2 + 1) = [1, 0, 2, 0, 1]

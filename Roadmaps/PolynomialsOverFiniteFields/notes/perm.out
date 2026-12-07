@@ -1,0 +1,9 @@
+q=2: 4 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 6  ; Dickson k < 40, all a != 0 ; #perm of degree < q = q! = 2
+q=3: 27 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 20 ; Thm 7.11 ; Dickson k < 40, all a != 0 ; #perm of degree < q = q! = 6
+q=4: 256 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 72  ; Dickson k < 40, all a != 0 ; #perm of degree < q = q! = 24
+q=5: 3125 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 132 ; Thm 7.11 ; Dickson k < 40, all a != 0 ; #perm of degree < q = q! = 120
+q=7: 5485 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 360 ; Thm 7.11 ; Dickson k < 40, all a != 0 
+q=8: 7432 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 560  ; Dickson k < 40, all a != 0 
+q=9: 9849 polynomials; perm <-> Hermite (7.4) <-> Hermite (7.6) <-> power sums (7.3) <-> characters (7.7) <-> reduced form; Cor. 7.5; degree one; monomials (k = 0 fails: X^0 = 1); Thm 7.10 instances: 1000 ; Thm 7.11 ; Dickson k < 40, all a != 0 
+negative controls: a = 0 in Dickson gives X^k (q=2, k=3: X^3 permutes F_2 though gcd(3, q^2-1) = 3); r = 0 in Thm 7.10 fails at (2, 1, (1,))
+  check q=2,k=3,a=0: True 3

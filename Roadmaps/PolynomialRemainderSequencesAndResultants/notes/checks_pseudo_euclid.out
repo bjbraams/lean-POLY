@@ -1,0 +1,12 @@
+pseudo-division over Z[t], 60 random pairs, mismatches: {'id': 0, 'deg': 0, 'uniq': 0, 'dvd': 0, 'map': 0}
+example f = X^3 + 1, g = tX + 1: delta = 3, (q, r) = (t**2*x**2 - t*x + 1, t**3 - 1)
+g = 0: pseudoRem (X^2 + 1) 0 = 0 (identity: 0^3 (X^2+1) = 0), while (X^2+1) % 0 = X^2+1
+deg f < deg g: delta = 0, pseudo(X + 1, X^3) = (0, x + 1)
+negative control, map t -> 0 with deg g dropping: prem then specialize = 1, specialize then prem = 0; pquo: -1 vs x**2
+negative control, uniqueness needs lc(g) regular: over Z/4 with g = 2X, f = X: 2X = 1*(2X) + 0 = 3*(2X) + 0, two quotients
+extended Euclid, 120 random pairs (116 with f != 0), all i < 12 incl. junk indices, mismatches: {'bezout': 0, 'det': 0, 'gcd': 0, 'gcd_t': 0, 'deglt': 0, 'le': 0, 'last': 0, 'degs': 0, 'degt': 0, 'sum': 0, 'sturm': 0, 'prs': 0, 'vii': 0}
+example f = X^3 - 1, g = X^2 - 1: r = [x**3 - 1, x**2 - 1, x - 1, 0, x - 1, 0], length 2, s = [1, 0, 1, -x - 1, 1, -x - 1], t = [0, 1, -x, x**2 + x + 1, -x, x**2 + x + 1]
+deg f < deg g, f = X^2, g = X^5 + 1: r = [x**2, x**5 + 1, x**2, 1, 0, 1], s = [1, 0, 1, -x**3, x**5 + 1, -x**3] (deg s_2 = 0 = deg g - deg r_1 = 0; deg s_3 = 3 = deg g - deg r_2 = 3; no hypothesis deg g <= deg f)
+g = 0: r = [x**2 + 1, 0, x**2 + 1, 0, x**2 + 1], length 0, last remainder X^2 + 1 = lc * gcd(f, 0)
+negative control, sturm signs: the naive pattern (-1)^i would give [1, -1, 1, -1]; Mathlib's is [1, 1, -1, -1, 1, 1]
+negative control, deg t_i needs deg g <= deg f: f = X, g = X^3: t = [0, 1, 0, 1, 0], t_2 = 0 has degree bottom, while the formula gives (1 - 3 : N) = 0

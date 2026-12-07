@@ -1,0 +1,17 @@
+== F_2, polynomials of degree <= 6
+  root count (all nonzero f): 127  gcd formula: 390  DDF (monic squarefree): 65
+  control f = X^2: g_1, g_2 = [(0, 1), (0, 1)] (g_2 = X is not the product of the factors of degree 2)
+  rank(Q - I) + #distinct factors = deg f (all f, squarefree or not): 31  membership criterion: 341  product of gcds: 95
+== F_3, polynomials of degree <= 4
+  root count (all nonzero f): 242  gcd formula: 984  DDF (monic squarefree): 82
+  control f = X^2: g_1, g_2 = [(0, 1), (0, 1)] (g_2 = X is not the product of the factors of degree 2)
+  rank(Q - I) + #distinct factors = deg f (all f, squarefree or not): 242  membership criterion: 14762  product of gcds: 2102
+== F_4, polynomials of degree <= 3
+  root count (all nonzero f): 255  gcd formula: 1170  DDF (monic squarefree): 65
+  control f = X^2: g_1, g_2 = [(0, 1), (0, 1)] (g_2 = X is not the product of the factors of degree 2)
+  rank(Q - I) + #distinct factors = deg f (all f, squarefree or not): 255  membership criterion: 13107  product of gcds: 3243
+== F_5, polynomials of degree <= 3
+  root count (all nonzero f): 624  gcd formula: 3024  DDF (monic squarefree): 126
+  control f = X^2: g_1, g_2 = [(0, 1), (0, 1)] (g_2 = X is not the product of the factors of degree 2)
+  rank(Q - I) + #distinct factors = deg f (all f, squarefree or not): 624  membership criterion: 65104  product of gcds: 14304
+control: f = 0 over F_2: B = {h : h^2 = h} = F_2, dimension 1, but 0 has no normalized factors

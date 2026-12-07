@@ -1,0 +1,8 @@
+E=F_2^6, q=2, m=2: 329 q-polynomials (197 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+E=F_2^6, q=2, m=3: 327 q-polynomials (172 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+E=F_2^6, q=4, m=1: 304 q-polynomials (269 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+E=F_3^4, q=3, m=2: 333 q-polynomials (244 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+E=F_2^4, q=2, m=2: 318 q-polynomials (202 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+E=F_2^4, q=4, m=1: 308 q-polynomials (274 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+E=F_3^4, q=9, m=1: 311 q-polynomials (294 permuting F_q^m): additivity, linearity, subspace of roots, multiplicity = natTrailingDegree, permutation criterion, subspace polynomials and their q-th powers, composition: ok
+negative control: X^2 over F_16 is additive but not F_4-linear, e.g. (a, beta) = (6, 1) ; is_lin(4, X^2) = False

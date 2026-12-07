@@ -1,0 +1,10 @@
+Q: 50 random nonzero f (not monic), deg f <= 7 < p, mismatches {'monic': 0, 'sqfree': 0, 'coprime': 0, 'one': 0, 'radical': 0, 'exist': 0, 'uniq': 0, 'sep': 0, 'gcd': 0, 'div': 0, 'inv_v': 0, 'inv_w': 0, 'yun': 0}
+GF(11): 50 random nonzero f (not monic), deg f <= 7 < p, mismatches {'monic': 0, 'sqfree': 0, 'coprime': 0, 'one': 0, 'radical': 0, 'exist': 0, 'uniq': 0, 'sep': 0, 'gcd': 0, 'div': 0, 'inv_v': 0, 'inv_w': 0, 'yun': 0}
+GF(13): 50 random nonzero f (not monic), deg f <= 7 < p, mismatches {'monic': 0, 'sqfree': 0, 'coprime': 0, 'one': 0, 'radical': 0, 'exist': 0, 'uniq': 0, 'sep': 0, 'gcd': 0, 'div': 0, 'inv_v': 0, 'inv_w': 0, 'yun': 0}
+example f = 3(X-1)^3(X+2)^2(X^2+1): g_1..g_3 = [x**2 + 1, x + 2, x - 1], Yun h_1..h_4 = [x**2 + 1, x + 2, x - 1, 1]
+f = X^4: v_1 = x, w_1 = 4, h_1..h_5 = [1, 1, 1, x, 1]
+f = 0: squarefreeFactor 0 i = 1, gcd(0, 0) = 0, so gcd(f, f') = prod g_i^(i-1) needs f != 0 (product = 1)
+f = 5 (constant): g_i = 1, gcd(5, 0) = 1, 5 / 1 = 5 = lc * 1
+GF(3), f = X^3 - X (deg f = p, still fine): gcd(f, f') = 1
+negative control GF(3), f = X(X+1)^3 (deg 4 >= 3): g_1, g_3 = x, x + 1; gcd(f, f') = x**3 + 1 vs prod g_i^(i-1) = x**2 - x + 1; Yun h_1..h_4 = [x, 1, 1, 1]
+negative control GF(3), f = X^3 + 1 = (X+1)^3: f' = 0, f / gcd(f, f') = 1 (not the radical X + 1)

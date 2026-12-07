@@ -1,0 +1,39 @@
+A. prime powers q <= 128: 44
+   M = 10: max = 1/4 = 0.25 at (q, n) = (4, 2); bound 2/sqrt(M) = 0.632456
+   M = 100: max = 1/11 = 0.0909091 at (q, n) = (11, 2); bound 2/sqrt(M) = 0.2
+   M = 10000: max = 1/101 = 0.00990099 at (q, n) = (101, 2); bound 2/sqrt(M) = 0.02
+   M = 100000000: max = 1/10201 = 9.80296e-05 at (q, n) = (101, 4); bound 2/sqrt(M) = 0.0002
+   q^n < nN + 2 q^(n div 2) and nN <= q^n <= 2 nN on the whole range: ok
+   equality q^n = 2 n N: [(2, 2)]
+B.
+   q = 2, F = F_4: 63 nonzero q-polynomials a X^(q^2) + b X^q + c X (24 permute F); 5 F_q-subspaces: ok
+   q = 2, F = F_8: 511 nonzero q-polynomials a X^(q^2) + b X^q + c X (168 permute F); 16 F_q-subspaces: ok
+   q = 2, F = F_16: 4095 nonzero q-polynomials a X^(q^2) + b X^q + c X (1320 permute F); 67 F_q-subspaces: ok
+   q = 4, F = F_16: 4095 nonzero q-polynomials a X^(q^2) + b X^q + c X (2880 permute F); 7 F_q-subspaces: ok
+   q = 3, F = F_9: 728 nonzero q-polynomials a X^(q^2) + b X^q + c X (432 permute F); 6 F_q-subspaces: ok
+   F_4, U = {0, 1}: P = (0, 1, 1) ; delta = P(t) = 1 ; P^2 - delta P = (0, 1, 0, 0, 1)
+   F_4: (X^2 + X) o (X^2 + X) = (0, 1, 0, 0, 1)
+   F_4: roots of X^4 + X^2 with multiplicities: [(0, 2), (1, 2)]
+   F_16: X^2 additive: True ; (w * 1)^2 == w * 1^2 for w in F_4 \ F_2: False
+C.
+   F_2, n = 3, one polynomial with exponents <= 1 and degree <= 2: 128 systems, 127 with a common zero, all with N >= q^(n-d); 43 attain q^(n-d) with d < n; Lemma 6.10 on 1428 parallel pairs: ok
+   F_3, n = 2, one polynomial of degree <= 2: 729 systems, 703 with a common zero, all with N >= q^(n-d); 25 attain q^(n-d) with d < n; Lemma 6.10 on 396 parallel pairs: ok
+   F_2, n = 3, two polynomials of degree <= 1: 256 systems, 211 with a common zero, all with N >= q^(n-d); 197 attain q^(n-d) with d < n; Lemma 6.10 on 3836 parallel pairs: ok
+   x1 x2 over F_2, n = 3: N = 6 ; lines {(t,0,0)}, {(t,1,1)} meet S in 2 and 1
+   x1 x2 x3 - 1 over F_2: zeros [(1, 1, 1)]
+D.
+   (q, n) = (2, 1): determinant = norm at all 2 points; zeros: [(0,)]
+   (q, n) = (2, 2): determinant = norm at all 4 points; zeros: [(0, 0)]
+   (q, n) = (2, 3): determinant = norm at all 8 points; zeros: [(0, 0, 0)]
+   (q, n) = (3, 2): determinant = norm at all 9 points; zeros: [(0, 0)]
+   (q, n) = (3, 3): determinant = norm at all 27 points; zeros: [(0, 0, 0)]
+   (q, n) = (4, 2): determinant = norm at all 16 points; zeros: [(0, 0)]
+   (q, n) = (5, 2): determinant = norm at all 25 points; zeros: [(0, 0)]
+   F_4/F_2, basis 1, t: norm(x + y t) == x^2 + x y + y^2: True
+   F_9/F_3, basis 1, i: norm(x + y i) == x^2 + y^2: True
+   x^2 + y^2 over F_5: zeros [(0, 0), (1, 2), (1, 3), (2, 1), (2, 4), (3, 1), (3, 4), (4, 2), (4, 3)]
+E.
+   q = 2: 2 of the 4 polynomials of degree < q permute F_q
+   q = 3: 6 of the 27 polynomials of degree < q permute F_q
+   q = 4: 24 of the 256 polynomials of degree < q permute F_q
+   q = 5: 120 of the 3125 polynomials of degree < q permute F_q

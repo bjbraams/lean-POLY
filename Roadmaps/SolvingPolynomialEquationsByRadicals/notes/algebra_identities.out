@@ -1,0 +1,15 @@
+cardano identity residue: 0
+u^3+v^3+q: 0
+u v + p/3: 0
+a0 - (u+v): 0
+a1 - (w^2 u + w v): 0
+a2 - (w u + w^2 v): 0
+control a1 - (w u + w^2 v) (nonzero expected): a0 + 2*a1
+cubic coefficient of the depressed quartic: 0
+i = 0 ferrari_prod_X_sub_C_sq: 0  ferrari_prod + c: 0  ferrari_sum - 2 a_i: 0
+i = 1 ferrari_prod_X_sub_C_sq: 0  ferrari_prod + c: 0  ferrari_sum - 2 a_i: 0
+i = 2 ferrari_prod_X_sub_C_sq: 0  ferrari_prod + c: 0  ferrari_sum - 2 a_i: 0
+i = 3 ferrari_prod_X_sub_C_sq: 0  ferrari_prod + c: 0  ferrari_sum - 2 a_i: 0
+ferrari cubic - R(X+p): 0
+ferrari_factorization residue numerator: 2*p**2*uu + 8*p*uu**2 - q**2 - 8*r*uu + 8*uu**3
+   diff - (8u^3+8pu^2+(2p^2-8r)u-q^2)/(8u) (zero expected): 0

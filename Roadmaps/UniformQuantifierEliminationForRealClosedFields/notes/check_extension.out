@@ -1,0 +1,6 @@
+sign(n - t) for n = 0..5 in R(t), t infinite: [-1, -1, -1, -1, -1, -1]
+so t satisfies no |x| <= n: S is not decided by one sign condition in all real closed fields
+three descriptions of {x^2 < 2} agree on test reals: True
+pi is algebraic: False ; pi in Ext([0,4]) via x(4-x) >= 0: True ; pi in [0,pi) U (pi,4]: False
+real solutions of x^2 - 2 = 0, x > 0: [sqrt(2)]
+trace of the extension equals S on algebraic test points: True

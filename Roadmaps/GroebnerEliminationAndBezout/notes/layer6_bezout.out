@@ -1,0 +1,23 @@
+Circle and ellipse: f = x^2 + y^2 - 1, g = x^2/4 + y^2 - 1; leading forms x^2+y^2, x^2/4+y^2
+  dim k[x,y]/(leading forms) = 4
+  dim k[x,y]/(f,g) = 4 = 2*2
+  points [{x: 0, y: -1}, {x: 0, y: 1}]
+  multiplicities [2, 2] sum 4
+Negative control: f = xy - 1, g = xy + y - 2: leading forms xy, xy (not finite codimension)
+  points [{x: 1, y: 1}] ; dim k[x,y]/(f,g) = 1 != 4
+Degree-0 members: f = (1, y^2): leading forms (1, y^2) span the unit ideal; quotient 0 = 0*2
+f = (x + x^2, y): dim = 2 = 2*1
+f = (x^2 + 1, y) over R: dim = 2 = 2*1, no real point
+
+CLO IVA §8.7, Example 9, pp.458-459: f = x^3 + y^3 - 2xyz, g = 2x^3 - 4x^2y + 3xy^2 + y^3 - 2y^2z
+  at infinity z = 0: common zeros of x^3+y^3 and 2x^3-4x^2y+3xy^2+y^3: [] (none with y = 1; x = y = 0 excluded)
+  dim k[x,y]/(f*, g*) in the chart z = 1: 9 = 3*3
+  points [{x: 0, y: 0}, {x: 4/7, y: -8/7}, {x: 1, y: 1}]
+  multiplicities [5, 1, 3] (CLO: 5, 3, 1)
+  chart x = 1 at (1:1:1): multiplicity 3 (chart z = 1 gives 3)
+Negative control: f = g = x (not relatively prime): the projective zero set x = 0 is a line.
+
+Hilbert series of k[x,y]/(x^2, y^3): HF = [1, 2, 2, 1, 0, 0, 0, 0]
+  HS*(1-t)^2 truncated at degree 7: t**5 - t**3 - t**2 + 1 ; (1-t^2)(1-t^3) = t**5 - t**3 - t**2 + 1
+Negative control (x^2, xy), not regular: HF = [1, 2, 1, 1, 1, 1, 1] ; HS*(1-t)^2 = t**3 - 2*t**2 + 1 != (1-t^2)^2 = t**4 - 2*t**2 + 1
+Regularity needs positive degrees: g = (0, 1) in k[x,y] has quotient 0 (finite) but 0 is not regular on k[x,y]

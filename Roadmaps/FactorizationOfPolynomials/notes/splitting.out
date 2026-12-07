@@ -1,0 +1,28 @@
+== separation by a basis of the Berlekamp subalgebra
+  F_2: 28 pairs of factors separated
+  F_3: 20 pairs of factors separated
+  F_5: 16 pairs of factors separated
+== equal-degree splitting, q odd
+  F_3, d = 1: xor on 18 pairs; equidistribution and proportion on 11 products, r in [0, 1, 2, 3]
+  F_3, d = 2: xor on 72 pairs; equidistribution and proportion on 11 products, r in [0, 1, 2, 3]
+  F_5, d = 1: xor on 100 pairs; equidistribution and proportion on 29 products, r in [0, 1, 2, 3]
+  F_5, d = 2: xor on 720 pairs; equidistribution and proportion on 43 products, r in [0, 1, 2]
+  F_7, d = 1: xor on 252 pairs; equidistribution and proportion on 43 products, r in [0, 1, 2, 3]
+  F_9, d = 1: xor on 432 pairs; equidistribution and proportion on 43 products, r in [0, 1, 2, 3]
+control F_4, g = (2, 1, 1), e = 7: 14 of 15 units a with a^e != 1 = -1 (no dichotomy)
+control F_3, f = X (X^2 + 1), exponent (3^2 - 1)/2 = 4: pattern counts [([0], 8), ([0, 1], 8)]
+== trace splitting in characteristic 2
+  F_2, d = 1, m = 1: dichotomy and equidistribution on 5 products
+  F_2, d = 2, m = 2: dichotomy and equidistribution on 3 products
+  F_2, d = 3, m = 3: dichotomy and equidistribution on 5 products
+  F_2, d = 4, m = 4: dichotomy and equidistribution on 8 products
+  F_4, d = 1, m = 2: dichotomy and equidistribution on 16 products
+  F_4, d = 2, m = 4: dichotomy and equidistribution on 23 products
+  F_8, d = 1, m = 3: dichotomy and equidistribution on 31 products
+control F_2, g = X^3 + X + 1, m = 2: 6 of 8 residues a with T_2(a) not in F_2 mod g
+== coprime residues modulo a squarefree f with factors of arbitrary degrees
+  F_2: 288 monic squarefree f, count = prod (q^deg g - 1)
+  F_3: 324 monic squarefree f, count = prod (q^deg g - 1)
+  F_4: 224 monic squarefree f, count = prod (q^deg g - 1)
+  F_5: 402 monic squarefree f, count = prod (q^deg g - 1)
+  control f = X^2 over F_2 (not squarefree): 2 coprime residues, not (2 - 1)^2 = 1

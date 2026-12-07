@@ -1,0 +1,12 @@
+n = 1: det(x_i^j) = prod_{i<j}(x_j - x_i): True; alternating: True
+n = 2: det(x_i^j) = prod_{i<j}(x_j - x_i): True; alternating: True
+n = 3: det(x_i^j) = prod_{i<j}(x_j - x_i): True; alternating: True
+n = 4: det(x_i^j) = prod_{i<j}(x_j - x_i): True; alternating: True
+n = 2: Delta^2 = e1^2 - 4 e2: True
+n = 3: Delta^2 = e1^2 e2^2 - 4 e2^3 - 4 e1^3 e3 + 18 e1 e2 e3 - 27 e3^2: True
+negative control n = 3 with +27 e3^2: False
+f is A_3-invariant: True
+f = g + h Delta with g = x0**2*x1/2 + x0**2*x2/2 + x0*x1**2/2 + x0*x2**2/2 + x1**2*x2/2 + x1*x2**2/2, h = -1/2; g, h symmetric: True True; identity True
+negative control n = 1: Delta = 1, so x0 = x0 + 0*Delta = 0 + 1*Delta: uniqueness fails
+negative control over F_2 (2 = 0): f = 1 is alternating since -1 = 1, and Delta = x1 - x0 does not divide 1
+negative control over Z/4 (2 a zero divisor): f = 2 is alternating since -2 = 2 in Z/4, and x1 - x0 does not divide 2 (degree)

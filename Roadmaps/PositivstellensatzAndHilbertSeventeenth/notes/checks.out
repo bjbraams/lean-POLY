@@ -1,0 +1,60 @@
+[OK ] 1.1 number of products for k=2 4
+[OK ] 1.1/2.2 -1 in T(-1-x^2) 
+[OK ] 1.1 neg control: elements of T(x) are >=0 at x=1, so -1 notin T(x) 
+[OK ] 1.3 Z/3 certificate p + b^2 + c = 0 
+[OK ] 1.2 Z/3 not semireal: -1 = 1^2 + 1^2 mod 3 
+[OK ] 2.2 strict: 1*(x+1) = 1 + x 
+[OK ] 2.2 nonneg: x*x = x^2 + 0 
+[OK ] 2.2 neg control: at x=0, p*f = 0 < 1 <= 1 + q(0) 
+[OK ] 2.2 vanishing: -x^2 = g 
+[OK ] 2.2 m=0 case f=1: 1*1 = 1 + 0 
+[OK ] 3.2 x in rrad(x^2+y^2): x^2 + y^2 = x^(2*1) + y^2 
+[OK ] 3.2 neg control: x notin (x^2+y^2) 
+[OK ] 3.3 rrad(x^2+1) = top since 1 + x^2 in I 
+[OK ] 3.2 (x^2): x^(2*1) + 0 in I 
+[OK ] 4.1 (x^2+y^2)^2 M = x^2y^2(x^2+y^2+1)(x^2+y^2-2)^2 + (x^2-y^2)^2 
+[OK ] 4.1 x^2y^2(x^2+y^2+1) = (x^2y)^2+(xy^2)^2+(xy)^2 
+[OK ] 4.3 neg control BCR 6.1.7: f(sqrt t) = -t^3 
+[OK ] 4.3 Q: 2 = 1^2 + 1^2 so positive weights become squares (Lagrange) 
+[OK ] 5.2 pfisterForm with a = (-1,-1) has weights all 1 (sum of 4 squares) 
+[OK ] 5.2 pfisterForm with a = (-1) has weights [1,1] 
+[OK ] 5.2 n = 0: pfisterForm has the single weight 1 
+[OK ] 5.1 7 d^2 is not a sum of 3 integer squares for d <= 40 
+[OK ] 5.1 7 = 2^2 + 1 + 1 + 1 is a sum of 4 squares 
+[OK ] 5.2 neg control: 2 is a sum of squares in Q but not a square 
+[OK ] 5.3 bounds at n=0,1,2 
+[OK ] 5.3 n=0: 1 != empty sum 
+[OK ] 7.3 dims: quadrics 6, quartics 15 
+[OK ] 7.3 q = (x^2, y^2, z^2): the map (p_i) -> sum q_i p_i has rank 15 
+[OK ] 7.3 q = (x^2+y^2-z^2, xy, yz+xz) generic: rank 15 
+[OK ] 7.3 neg control: q = (x^2, y^2, xy) with common zero (0,0,1): rank < 15 rank 12
+[OK ] 7.3 kernel dimension 18 - 15 = 3 (Prasolov Lemma 7.1.10) 
+[OK ] 7.4 (x^2+y^2+z^2)^2 = (x^2+y^2-z^2)^2 + (2xz)^2 + (2yz)^2 
+[OK ] 7.4 x^2y^2+y^2z^2+z^2x^2 = (xy)^2+(yz)^2+(zx)^2 
+[OK ] 7.4 (x^2+y^2+1)^2 three squares of degree <= 2 
+[OK ] 8.1 neg control: Motzkin form is psd at sample points (AM-GM) 
+[OK ] 8.1 Motzkin vanishes at (1,1,1) 
+[OK ] 8.1 table 
+[OK ] 8.2 (x^2+1)(x-1)^2 = (x^2-x)^2 + (x-1)^2 
+[OK ] 8.2 neg control: x^3 has a root of odd multiplicity and x^3 < 0 at -1 
+[OK ] 8.2 f = 0: zero polynomial is nonneg and 0 = 0^2 + 0^2 (disjunct f = 0) 
+[OK ] 8.1 Motzkin: -3 < 0 
+[OK ] 8.3 Polya N for eps = 1/10 and 1/40 N = 9, 39
+[OK ] 8.3 neg control (non-Archimedean): N grows without bound as eps -> 0, so an infinitesimal eps has no natural N 
+[OK ] 8.3 neg control (not real closed): (x^2-2y^2)^2 > 0 on the rational simplex but no N <= 60 
+[OK ] 6.2 x + 2 = (x+1)^2/2 + 1 + (1-x^2)/2 
+[OK ] 6.1 1 - x = (1-x)^2/2 + (1-x^2)/2 
+[OK ] 6.2 neg control: x + 1 notin T(x^3) by degree parity (K noncompact) 
+[OK ] 6.2 neg control: ord_1(1-x^2) = 1 < 2 <= ord of sigma0 + sigma1 g orders 1, 3
+[OK ] 5.3 Lagrange identity (a^2+c^2)(b^2+d^2) - (ab+cd)^2 = (ad-bc)^2: X^2+2 = two squares would force 2 = (ad-bc)^2 in Q 
+[OK ] 5.3 m=1, a=1: X^2 + 1 = X^2 + 1^2 (a is a square) 
+[OK ] 5.3 m=2, a=2: X^2 + 2 = X^2 + 1^2 + 1^2 
+[OK ] 5.3 m=0: X^2 + a = v^2 forces a = 0 when 2 != 0: (X+b)^2 - X^2 = 2bX + b^2 
+[OK ] 5.3 neg control char 2: X^2 + 1 = (X+1)^2 mod 2 with a = 1 != 0 
+[OK ] 5.3 -1 = i^2 over Q(i): X^2 + a = ((X^2+a+1)/2)^2 + (i (X^2+a-1)/2)^2 
+[OK ] 7.1 p2 z^2 + p3 z + p4 = xi^2 + (h1 + l1 z)^2 + (h2 + l2 z)^2 
+[OK ] 7.1 instance p2 = t^2+1, p3 = 2t, p4 = 1: l = (t, 1), h = (1, 0), xi = 0 
+[OK ] 7.1 neg control (discriminant): p2 = 1, p3 = 4, p4 = 1 gives z^2+4z+1 = -2 at z = -1 
+[OK ] 8.3 neg control: (x+y)^N (x-y)^2 has a coefficient <= -1 for every N <= 60, so with an infinitesimal eps the form (x-y)^2 + eps (x+y)^2 has no N 
+[OK ] 8.3 bound d(d-1)/2 L < lam (N+d) at eps = 1/10: N = 10 >= least N = 9 
+[OK ] 8.3 bound d(d-1)/2 L < lam (N+d) at eps = 1/40: N = 40 >= least N = 39 

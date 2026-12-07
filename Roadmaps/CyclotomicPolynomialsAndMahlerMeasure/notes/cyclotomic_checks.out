@@ -1,0 +1,62 @@
+== 1.1 Phi_{2n}(x) = Phi_n(-x) for odd n > 1
+odd 3..399 failures: []
+n = 1 (negative control): Phi_2 = (1, 1)  Phi_1(-x) = (-1, -1)  equal: False
+n = 2 (even, negative control): Phi_4 = (1, 0, 1)  Phi_2(-x) = (1, -1)  equal: False
+== 1.2 Phi_n(x) = Phi_rad(n)(x^(n/rad n)) for n >= 1
+1..399 failures: []
+n = 0: Phi_0 = (1,)  rad 0 = prod of primeFactors(0) = 1, 0/1 = 0, expand 0 Phi_1 = C(Phi_1(1)) = 0, so the rule fails at n = 0 (negative control)
+== 2 discriminant of Phi_n
+1..60 failures: []
+ n = 1  disc = 1  formula = 1
+ n = 2  disc = 1  formula = 1
+ n = 3  disc = -3  formula = -3
+ n = 4  disc = -4  formula = -4
+ n = 5  disc = 125  formula = 125
+ n = 6  disc = -3  formula = -3
+ n = 8  disc = 256  formula = 256
+ n = 12  disc = 144  formula = 144
+ n = 0: formula gives 1 (Phi_0 = 1)
+ negative control n = 3: (-1)^phi * n^phi / prod = 3  but disc Phi_3 = -3
+ negative control n = 4: n^phi = 16  but |disc Phi_4| = 4
+== 2.4 Res(Phi_n, g) >= 0 for n >= 3, g in Z[x]
+ negative resultants for 3 <= n < 40 (740 random g): 0
+ negative control n = 1, g = x + 2: Res = 3 ; n = 2, g = x - 2: Res = -3
+ signed Res(Phi_n, Phi_m) = p^phi(n) or 1 for 1 <= n < m < 80, failures: []
+== 3.1 Phi_pq (x^p - 1)(x^q - 1) = (x^pq - 1)(x - 1)
+ failures for primes p != q < 40: []
+ negative control p = q = 3: identity holds: False
+== 3.2 Migotti, 3.3 at most two odd prime factors
+ Phi_pq, p < q < 200, failures: []
+ n < 3000 with <= 2 odd prime factors: 2586 checked, failures: []
+ negative control n = 105 = 3*5*7 (three odd primes): coefficients [-2, -1, 0, 1]
+ negative control n = 385 = 5*7*11: coefficients [-3, -2, -1, 0, 1, 2]
+== 3.4, 3.5 n < 105 and Phi_105
+ n < 105 failures: []
+ deg Phi_105 = 48  coeffs not in {-1,0,1}: [(7, -2), (41, -2)]
+ Phi_105 coefficients low to high: [1, 1, 1, 0, 0, -1, -1, -2, -1, -1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, -1, 0, -1, 0, -1, 0, -1, 0, -1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, -1, -1, -2, -1, -1, 0, 0, 1, 1, 1]
+ least n with a coefficient outside {-1,0,1}: 105
+== 4.2 truncation, 4.3 Schur, 4.4 Suzuki
+ s = [3, 5, 7]: t = 3, truncation ok True, count formula ok True, coeff x^max = -2 (1-t = -2), coeff x^(max-2) = -1 (2-t = -1), in Phi_2n: 2, 1
+ s = [5, 7, 11]: t = 3, truncation ok True, count formula ok True, coeff x^max = -2 (1-t = -2), coeff x^(max-2) = -1 (2-t = -1), in Phi_2n: 2, 1
+ s = [11, 13, 17, 19, 23]: t = 5, truncation ok True, count formula ok True, coeff x^max = -4 (1-t = -4), coeff x^(max-2) = -3 (2-t = -3), in Phi_2n: 4, 3
+ s = [67, 71, 73, 79, 83, 89, 97]: t = 7, truncation ok True, count formula ok True, coeff x^max = -6 (1-t = -6), coeff x^(max-2) = -5 (2-t = -5), in Phi_2n: 6, 5
+ s = [67, 71, 73, 79, 83, 89, 97, 101, 103]: t = 9, truncation ok True, count formula ok True, coeff x^max = -8 (1-t = -8), coeff x^(max-2) = -7 (2-t = -7), in Phi_2n: 8, 7
+ negative control, even t = 4, s = [7, 11, 13, 17] : coeff x^max = 1  (1-t = -3 )
+ negative control, 3 + 5 <= 11, s = [3, 5, 11] : coeff x^max = -1  (1-t = -2)
+ t = 1, s = {2}: coeff x^p = 0 (0), coeff x^(p-2) = 1 (1)
+ t = 1, s = {3}: coeff x^p = 0 (0), coeff x^(p-2) = 1 (1)
+ t = 1, s = {5}: coeff x^p = 0 (0), coeff x^(p-2) = 1 (1)
+ t = 1: dyadic interval (2^1, 2^2], primes [3]...3
+ t = 2: dyadic interval (2^2, 2^3], primes [5, 7]...7
+ t = 3: dyadic interval (2^4, 2^5], primes [17, 19, 23]...23
+ t = 5: dyadic interval (2^4, 2^5], primes [17, 19, 23]...31
+ t = 7: dyadic interval (2^5, 2^6], primes [37, 41, 43]...61
+ t = 9: dyadic interval (2^6, 2^7], primes [67, 71, 73]...103
+ t = 11: dyadic interval (2^6, 2^7], primes [67, 71, 73]...109
+ t = 15: dyadic interval (2^7, 2^8], primes [131, 137, 139]...199
+ t = 21: dyadic interval (2^7, 2^8], primes [131, 137, 139]...239
+ coefficient values of Phi_n, n < 2000: [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+ witnesses for -2..2: {-2: (105, 7), -1: (1, 0), 0: (4, 1), 1: (1, 1), 2: (165, 16)}
+  s = [11, 13, 17, 19, 23]: values -4, -3 in Phi_n and 4, 3 in Phi_2n
+  s = [67, 71, 73, 79, 83, 89, 97]: values -6, -5 in Phi_n and 6, 5 in Phi_2n
+  s = [67, 71, 73, 79, 83, 89, 97, 101, 103]: values -8, -7 in Phi_n and 8, 7 in Phi_2n

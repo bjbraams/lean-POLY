@@ -1,0 +1,7 @@
+40 random distinct-node configurations, mismatches by identity: {'sum': 0, 'coeff': 0, 'neville': 0, 'addnode': 0, 'newton': 0, 'lin': 0}
+nodes 0,1,2,3, values of X^2+X+1: [a0..ak] for k = 0..3: [1, 2, 1, 0] (third is the leading coefficient 1, fourth is 0)
+Newton form: x**2 + x + 1
+k = 1: [2,5] with values 4,10 = 2 = (10-4)/(5-2)
+k = 0: [a_i] = b_i: 7 = 7
+negative control, coinciding nodes a0 = a1 = 1, values 3, 5: dd = 0 (junk x/0 = 0; the interpolation statements assume injective nodes)
+negative control, nodes 0, 1, 0 with values 1, 2, 5 (not injective): dd = 0, while no polynomial of degree <= 2 takes the values 1 and 5 at 0

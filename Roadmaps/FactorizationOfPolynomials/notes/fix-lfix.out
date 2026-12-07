@@ -1,0 +1,27 @@
+  (1) 11952 adjacent exchanges (8360 in dependent families): the product of the two squared norms is unchanged, the other vectors are unchanged, new b*_j = b*_k + mu b*_j
+      c = ((1,0),(2,0),(0,1)): squared norms [1, Fraction(0, 1), Fraction(1, 1)] after the exchange [4, Fraction(0, 1), Fraction(1, 1)]
+  (2) 4000 updates b_i += c b_j (j < i): Gram-Schmidt vectors unchanged
+  (3) Res(2, 3X) = 2; Res^2 = 4, bound ||f||^(2 deg g) ||g||^(2 deg f) = 4 (equality)
+  (3) Res(X^2+1, X) = 1; Res^2 = 1, bound ||f||^(2 deg g) ||g||^(2 deg f) = 2 (strict)
+  (3) Res(X, 1) = 1; Res^2 = 1, bound ||f||^(2 deg g) ||g||^(2 deg f) = 1 (equality)
+  (3) Res(0, 5) = 1; Res^2 = 1, bound ||f||^(2 deg g) ||g||^(2 deg f) = 1 (equality)
+  (3) Res(0, 0) = 1; Res^2 = 1, bound ||f||^(2 deg g) ||g||^(2 deg f) = 1 (equality)
+  (3) Res(0, X) = 0; Res^2 = 0, bound ||f||^(2 deg g) ||g||^(2 deg f) = 0 (equality)
+  (3) Res(X^2+1, X-2) = 5; Res^2 = 25, bound ||f||^(2 deg g) ||g||^(2 deg f) = 50 (strict)
+  (3) Res(X-1, X+1) = 2; Res^2 = 4, bound ||f||^(2 deg g) ||g||^(2 deg f) = 4 (equality)
+  (3) Res(2X+1, X) = -1; Res^2 = 1, bound ||f||^(2 deg g) ||g||^(2 deg f) = 5 (strict)
+  (3) Hadamard bound for the resultant: 15625 pairs of degree <= 2, coefficients in [-2, 2] (0 and constants included), 1321 equalities, no failure
+  (4) b = [('2', '0'), ('1', '1')]: ||b*_i||^2 = ['4', '1'], potential 4, mu_10 = 1/2, reduced: False
+  (4) b = [('1', '1'), ('2', '0')]: ||b*_i||^2 = ['2', '2'], potential 2, mu_10 = 1, reduced: False
+  (4) b = [('2', '0', '0'), ('1', '1', '0'), ('0', '0', '1')]: ||b*_i||^2 = ['4', '1', '1'], potential 16, mu_10 = 1/2, reduced: False
+  (4) b = [('1', '1', '0'), ('2', '0', '0'), ('0', '0', '1')]: ||b*_i||^2 = ['2', '2', '1'], potential 8, mu_10 = 1, reduced: False
+  (4) b = [('1/2', '0'), ('0', '1')]: ||b*_i||^2 = ['1/4', '1'], potential 1/4, mu_10 = 0, reduced: True
+  (4) 34967^2 + 34967 + 1 mod 7^6 = 0
+  (4) LLL on (u, X u, 7^6): [(1, 1, 1), (-228, 95, 132), (132, -228, 95)] exchanges 6 reduced: True potential of the input: 1.828e+27
+  (4) 2^4 * 3^4 = 1296 < 7^12 = 13841287201
+  (4) u = X - 2, m = 5: (X^2+1)(2) = 5  (X^2+2)(2) = 6
+  (4) m = 2, u = X, j = 3: family (X, X^2, 2) reduced: True ; it spans {b : b(0) even}; bound 2^((j-1) deg g) ||g||^(2(j-1+deg g)) = 614656 >= m^2 = 4 ; disc(g) = 17
+  (4) [(1, 0), (0, 1)] reduced: True
+  (4) [(2, 0), (1, 1)] reduced: False
+  (4) [(1, 1), (1, -1)] reduced: True
+  (4) b = ((1,0),(3/2,1)): mu_10 = 3/2 ; b_1 - 2 b_0 = ('-1/2', '1') mu = -1/2

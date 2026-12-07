@@ -1,0 +1,5 @@
+== 2.2 negative control n = 1, g = x - 2: Res(Phi_1, g) = -1 (sympy sign convention Res(f,g) = lc(f)^deg g prod g(roots f) for f = x - 1: g(1) = -1)
+== 3.1 Lam-Leung form for p < q primes < 40
+ failures: [] (unique (r, s) with rp + sq = (p-1)(q-1) in every case)
+== 6.2 control: 1 + 3x + x^2, middle coefficient 3
+ roots [-2.61803398874989, -0.381966011250105]  M = 2.618033988749895  < 3: True

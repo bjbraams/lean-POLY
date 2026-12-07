@@ -1,0 +1,36 @@
+== q = 2
+  order_eq_zero_iff, order_le_card_pow_sub_one, dvd_X_pow_sub_one_iff_order_dvd: ok
+  order_dvd_card_pow_sub_one, natDegree_eq_orderOf_card: ok
+  ncard_order_eq ok for m <= 6, e < 70 (also e not coprime to q); m = 0, e = 2: left 0, right phi(2) = 1
+  order_lcm on all pairs of degree <= 2 (incl. 0 and f(0) = 0): ok
+  order_pow (Theorem 3.8) for b = 1..5 ok; b = 0 gives order 1, not ord(g)
+  order_reverse ok
+  order_eq_iff_dvd_cyclotomic ok for e <= 24 coprime to q; fails without coprimality, e.g. ((1, 1, 1), 24)
+  primitive polynomials: iff_order_eq (no irreducibility hypothesis), counts {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 6, 6: 6} = phi(q^m - 1)/m, Theorem 3.18 characterization: ok
+== q = 3
+  order_eq_zero_iff, order_le_card_pow_sub_one, dvd_X_pow_sub_one_iff_order_dvd: ok
+  order_dvd_card_pow_sub_one, natDegree_eq_orderOf_card: ok
+  ncard_order_eq ok for m <= 4, e < 70 (also e not coprime to q); m = 0, e = 3: left 0, right phi(3) = 2
+  order_lcm on all pairs of degree <= 2 (incl. 0 and f(0) = 0): ok
+  order_pow (Theorem 3.8) for b = 1..5 ok; b = 0 gives order 1, not ord(g)
+  order_reverse ok
+  order_eq_iff_dvd_cyclotomic ok for e <= 24 coprime to q; fails without coprimality, e.g. ((2, 2, 1), 24)
+  primitive polynomials: iff_order_eq (no irreducibility hypothesis), counts {0: 0, 1: 1, 2: 2, 3: 4, 4: 8} = phi(q^m - 1)/m, Theorem 3.18 characterization: ok
+== q = 4
+  order_eq_zero_iff, order_le_card_pow_sub_one, dvd_X_pow_sub_one_iff_order_dvd: ok
+  order_dvd_card_pow_sub_one, natDegree_eq_orderOf_card: ok
+  ncard_order_eq ok for m <= 3, e < 70 (also e not coprime to q); m = 0, e = 2: left 0, right phi(2) = 1
+  order_lcm on all pairs of degree <= 2 (incl. 0 and f(0) = 0): ok
+  order_pow (Theorem 3.8) for b = 1..5 ok; b = 0 gives order 1, not ord(g)
+  order_reverse ok
+  order_eq_iff_dvd_cyclotomic ok for e <= 24 coprime to q; fails without coprimality, e.g. ((3, 1), 24)
+  primitive polynomials: iff_order_eq (no irreducibility hypothesis), counts {0: 0, 1: 2, 2: 4, 3: 12} = phi(q^m - 1)/m, Theorem 3.18 characterization: ok
+== q = 5
+  order_eq_zero_iff, order_le_card_pow_sub_one, dvd_X_pow_sub_one_iff_order_dvd: ok
+  order_dvd_card_pow_sub_one, natDegree_eq_orderOf_card: ok
+  ncard_order_eq ok for m <= 3, e < 70 (also e not coprime to q); m = 0, e = 5: left 0, right phi(5) = 4
+  order_lcm on all pairs of degree <= 2 (incl. 0 and f(0) = 0): ok
+  order_pow (Theorem 3.8) for b = 1..5 ok; b = 0 gives order 1, not ord(g)
+  order_reverse ok
+  order_eq_iff_dvd_cyclotomic ok for e <= 24 coprime to q; fails without coprimality, e.g. ((3, 1), 20)
+  primitive polynomials: iff_order_eq (no irreducibility hypothesis), counts {0: 0, 1: 2, 2: 4, 3: 20} = phi(q^m - 1)/m, Theorem 3.18 characterization: ok

@@ -1,0 +1,20 @@
+== fixed divisor gcd_n f(n) = gcd(c_0..c_m), c_k = Delta^k f(0)
+random integer combinations of binomial polynomials: fixed divisor = gcd of the c_k; deg(f)! f in Z[x]
+== primitive f in Z[x] of degree m: fixed divisor divides m!
+ok; attained: x(x-1)...(x-m+1) has fixed divisor m!: [True, True, True, True, True, True, True]
+negative control: non-primitive 6x has fixed divisor 6, not dividing 1! = 1; x^2 + x has fixed divisor 2 dividing 2! = 2
+non-primitive negative control for the gcd(c_k): x^3 - x = 6 C(x,3) + 6 C(x,2) + 0 C(x,1)? c = [0, 0, 6, 6] fixed divisor 6
+== rational functions with integer values
+(x^2+1)/(x+1) integer at [-3, -2, 0, 1] : finitely many, so not a polynomial (consistent)
+(x^3-x)/(6x+6) = x**2/6 - x/6 is a polynomial; integer at n = 0, 1, 3, 4, 6, ...: [0, 1, 3, 4, 6, 7, 9, 10, 12]
+junk value: RatFunc.eval at the pole x = -1 of 1/(x+1) is 0, an integer; finitely many poles do not affect the hypothesis 'integer at infinitely many integers'
+== prime divisors
+(x^2-2)(x^2-3)(x^2-6) = x^6 - 11x^4 + 36x^2 - 36 has a root mod p for every p < 2000: True ; no rational root: True
+a value is never 0, so a root mod p gives a nonzero value divisible by p
+x^2 + 1: primes without a root mod p below 60: [3, 7, 11, 19, 23, 31, 43, 47, 59] (all 3 mod 4)
+x^3 - 2: primes below 60 without a root: [7, 13, 19, 37]
+(2x - 1)(x^2 + 1): primes below 60 that are not prime divisors: [] (none: the rational root 1/2 gives every odd p, and f(1) = 2 gives p = 2)
+common prime divisors of x^2+1 and x^2-2 below 200: [2, 17, 41, 73, 89, 97, 113, 137, 193] (2 and p = 1 mod 8)
+Schur argument: f = x^2 + 1, f(1) = 2, known primes {2, 5}: f(1 + 2*10*k)/2 for k = 1..4 = [221, 841, 1861, 3281] are 1 mod 10, so have a new prime factor
+negative control: constant f = 6 has prime divisors {2, 3} only; f = 0 has none
+integer-valued non-integral: x(x+1)/2 prime divisors include [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]

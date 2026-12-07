@@ -1,0 +1,7 @@
+Example 15.8: g* mod 25 = [18, 24, 7, 1]  h* mod 25 = [18, 1] (x^3 + 7x^2 - x - 7 and x - 7)
+second step: h mod 625 = [443, 1] (x - 182)
+random: 834 Hensel steps (three per instance, cofactors without degree bound, reduced modulo m^2 between steps), 278 uniqueness comparisons modulo p^8
+control: x^2 = x * x = (x + 2)(x + 2) modulo 4, two lifts of x * x modulo 2 (not coprime)
+control: naive lift has degrees 4 2 instead of 3, 1
+several factors: 196 factorizations lifted to p^8 with uniqueness; divisibility transfer on 1171 triples
+control: f = (x - 1)(x - 6), p = 5: u = x - 6 divides f mod 25: True , divides g = x - 1 mod 5: True , mod 25: False

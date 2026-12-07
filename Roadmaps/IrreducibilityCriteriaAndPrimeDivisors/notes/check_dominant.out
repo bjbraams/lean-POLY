@@ -1,0 +1,17 @@
+== Osada (a): random monic f with |a0| = p prime > 1 + sum |a_i|, i = 1..n-1
+cases: 420 all roots outside the closed unit disc, all irreducible
+x^3 + x + 3 irreducible: True
+negative control x^2 + 3x + 2 = (x+1)(x+2): p = 2, 1 + 3 = 4 > 2: (x + 1)*(x + 2)
+prime needed: x^2 + 5x + 6 has |a0| = 6 > 1 + 5? no; x^2 + x + 6 vs (x^2+x+6) irreducible; composite example x^2 + 2x - 8? |a0|=8 > 3: (x - 2)*(x + 4)
+== Osada (b): equality p = 1 + sum |a_i| and no root of unity among the roots
+x^2 + x + 2: x**2 + x + 2 roots abs ['1.4142136', '1.4142136']
+x^2 + x - 2 (root 1): (x - 1)*(x + 2)
+x^3 - x^2 + x - 3? p=3 = 1+1+1: x**3 - x**2 + x - 3
+equality cases without roots of unity: 2772 reducible ones: []
+== Brauer: x^n - c1 x^(n-1) - ... - cn, c1 >= ... >= cn >= 1
+cases: 280 exactly one root with |z| >= 1, none on the circle for n >= 2 (n = 1, c1 = 1 gives x - 1), all irreducible
+c = (1,1,...,1): x^4 - x^3 - x^2 - x - 1 roots abs ['0.7748041132', '1.927561975', '0.8182760988', '0.8182760988']
+(x - 1) p for c = (2,1):  x**3 - 3*x**2 + x + 1 Perron equality |b1| = 3 = 1 + 1 + 1, and (x-1)p(1) = 0
+negative control: non-monotone c = (1, 2): x^2 - x - 2 = (x - 2)*(x + 1)
+negative control: c_n = 0 allowed? c=(1,0): x^2 - x = x*(x - 1)
+negative control: c = (3, 3, 4) increasing tail:  (x - 4)*(x**2 + x + 1)

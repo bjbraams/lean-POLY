@@ -1,0 +1,47 @@
+Chebyshev T_m o T_n = T_n o T_m = T_mn, m, n <= 6: True
+-T_2 commutes with T_2: False
+-T_2 commutes with T_3: True
+F13: eps with eps x^2 commuting with x^3: [1, 12] ; eps^(n-1) = 1 exactly for: [1, 12]
+F13: eps with eps x^3 commuting with x^4: [1, 3, 9] ; eps^(n-1) = 1 exactly for: [1, 3, 9]
+F13: eps with eps x^1 commuting with x^5: [1, 5, 8, 12] ; eps^(n-1) = 1 exactly for: [1, 5, 8, 12]
+F3: T_p = x^p: True ; x^p + x commutes with x^p: True
+F5: T_p = x^p: True ; x^p + x commutes with x^p: True
+F3: every x^2 + c has at most one commuting polynomial of each degree 1..3
+F5: every x^2 + c has at most one commuting polynomial of each degree 1..3
+F2: polynomials of degree 2 commuting with x^2: [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]]
+chains x^j, T_j pairwise commute, j <= 6: True
+form 1 commutes (F13): True
+form 2: (s T_m, t T_n) commute iff s^(n-1) = t^(m-1), m, n in 2..5: True ; e.g. not commuting: [(2, 2, 1, -1), (2, 2, -1, 1)]
+form 3: (e1 R^k, e2 R^l), R = 2x + x^4, e^3 = 1 over F13, commute: True
+negative control: e = 2 (2^3 != 1): 2R commutes with R: False
+separatedDifference * (x - y) = f(x) - f(y), 50 random: True
+constant f: separated difference = {} (zero)
+chain rule for separated differences, 30 random: True
+x^4 = x^2 o x^2: S = (x + y)(x^2 + y^2): True
+F11, n = 5, a = 0: S(D_n(x,a)) = product of dicksonQuadratic: True
+F11, n = 5, a = 1: S(D_n(x,a)) = product of dicksonQuadratic: True
+F11, n = 5, a = 5: S(D_n(x,a)) = product of dicksonQuadratic: True
+F29, n = 7, a = 0: S(D_n(x,a)) = product of dicksonQuadratic: True
+F29, n = 7, a = 1: S(D_n(x,a)) = product of dicksonQuadratic: True
+F29, n = 7, a = 5: S(D_n(x,a)) = product of dicksonQuadratic: True
+F7, n = 3, a = 0: S(D_n(x,a)) = product of dicksonQuadratic: True
+F7, n = 3, a = 1: S(D_n(x,a)) = product of dicksonQuadratic: True
+F7, n = 3, a = 5: S(D_n(x,a)) = product of dicksonQuadratic: True
+F5: S(x^5 - x) = prod_{c != 0} (x - y - c): True
+D_5 - 2 = (x - 2)(x^2 + x - 1)^2: True
+D_5 + 2 = (x + 2)(x^2 - x - 1)^2: True
+n = 4: 3 groups <c, s>; primitive: 1; primitive but not 2-transitive: 0
+n = 6: 9 groups <c, s>; primitive: 2; primitive but not 2-transitive: 0
+n = 4: D4 = <(0123), reflection> primitive: False ; 2-transitive: False
+p = 5: 5 groups <c, s>; neither 2-transitive nor affine: 0
+p = 7: 8 groups <c, s>; neither 2-transitive nor affine: 0
+vzGG 20.3(v), F5, r = 2: ([1, 4, 1], [0, 4, 3, 1])
+vzGG 20.3(v), F5, r = 3: ([1, 3, 0, 1], [0, 2, 1])
+X^4 over Q, r = 2: ([0, 0, 1], [0, 0, 1])
+Kozen-Landau recovers (g, h) from g o h, 100 random normal decompositions over Q: True
+x^3 + x over Q, r = 3 (indecomposable degree 3 has only g = f, h = x): ([0, 1, 0, 1], [0, 1]) ; r = 1: ([0, 1], [0, Fraction(1, 1), 0, 1])
+x^4 + x over Q, r = 2 (no decomposition): None
+F2: x^2 o (x^2 + x) = [0, 0, 1, 0, 1] ; (x^2 + x) o x^2 = [0, 0, 1, 0, 1] (r = 2 not a unit: uniqueness fails)
+normalization: f / lc(f) = [Fraction(9, 4), Fraction(0, 1), Fraction(3, 1), Fraction(0, 1), Fraction(1, 1)] normal decomposition: ([Fraction(9, 4), Fraction(3, 1), Fraction(1, 1)], [0, 0, 1])
+F7: (h*)^r = f* mod x^s for 50 random normal decompositions: True
+F2, r = 2 (not a unit), f = x^4 + x^2: kozenLandau gives ([0, 1, 1], [0, 0, 1]) although x^2 o (x^2 + x) is also a normal decomposition

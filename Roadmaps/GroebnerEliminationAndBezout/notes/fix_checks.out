@@ -1,0 +1,33 @@
+== C01: (d+3)^(4^n) <= (d+2)^(8^n)
+n = 0 fails at d in [0, 1, 2, 3, 4, 5, 6, 7]
+n = 1 fails at d in []
+n = 2 fails at d in []
+n = 3 fails at d in []
+== C05: reduced basis of (x^2, y^3, 1 - w(x-1)) by order
+lex (x, y, w) [w + x + 1, y**3, w**2 + 2*w + 1]
+lex (w, x, y) [w + x + 1, x**2, y**3]
+grlex (x, y, w) [y**3, w**2 + 2*w + 1, w + x + 1]
+grlex (w, x, y) [y**3, x**2, w + x + 1]
+grevlex (x, y, w) [y**3, w**2 + 2*w + 1, w + x + 1]
+grevlex (w, x, y) [y**3, x**2, w + x + 1]
+== C11: chart index (first nonzero coordinate) and chart point
+(1, 2, 3) first: (0, (Fraction(2, 1), Fraction(3, 1))) last: (2, (Fraction(1, 3), Fraction(2, 3)))
+(0, 2, 4) first: (1, (Fraction(0, 1), Fraction(2, 1))) last: (2, (Fraction(0, 1), Fraction(1, 2)))
+(0, 0, 1) first: (2, (Fraction(0, 1), Fraction(0, 1))) last: (2, (Fraction(0, 1), Fraction(0, 1)))
+(2, 4, 6) first: (0, (Fraction(2, 1), Fraction(3, 1))) last: (2, (Fraction(1, 3), Fraction(2, 3)))
+== F03: cones
+fan has the Hilbert function of its cone (a<4, k<5, z<12): True
+HF of standard monomials of (x^2,y^3): [1, 2, 2, 1, 0, 0]
+HF of standard monomials of (x^2,xy): [1, 2, 1, 1, 1, 1]
+ring decomposition along (x^2, y^3): [1, 2, 3, 4, 5, 6, 7, 8] [1, 2, 3, 4, 5, 6, 7, 8]
+== F03: (max(d,1)+1)^(2^N) + 1 <= (d+2)^(3^N), N >= 1
+violations: []
+N = 0: [(3, 2), (3, 3), (4, 4)]
+== 6.5: Hilbert function of two coprime forms in three variables
+C(d+2,2)-C(d-m+2,2)-C(d-n+2,2)+C(d-m-n+2,2) = mn for d >= m+n, violations: []
+d = m+n-3 with m = n = 1: 0  d = m+n-2, m=n=2: 4
+== 6.4/6.5: the chart l = 1 for the cubics of 6.5
+l = z  l(p) = [1, 1, 7]  dim k[x,y,z]/(f,g,l-1) = 9  multiplicities [5, 3, 1]
+l = x + y + z  l(p) = [1, 3, 3]  dim k[x,y,z]/(f,g,l-1) = 9  multiplicities [5, 3, 1]
+l = 2x - y + 3z  l(p) = [3, 4, 37]  dim k[x,y,z]/(f,g,l-1) = 9  multiplicities [5, 3, 1]
+l = x - y: dim k[x,y,z]/(f,g,l-1) = 1 (not 9)

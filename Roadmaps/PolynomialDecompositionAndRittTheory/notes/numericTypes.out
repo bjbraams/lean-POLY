@@ -1,0 +1,554 @@
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:96:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:101:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:106:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:119:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:134:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:140:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:146:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:153:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:164:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:171:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:186:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:201:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:218:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:236:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:244:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:250:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:257:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:264:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:274:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:304:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:309:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:320:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:327:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:335:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:343:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:377:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:383:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:391:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:397:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:405:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:424:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:430:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:442:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:460:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:469:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:479:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:491:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:501:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:517:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:526:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:537:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:583:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:589:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:594:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:602:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:608:8: warning: declaration uses `sorry`
+/ufs/braams/TauCetiRoadmap/scratch_poly/work/PolynomialDecompositionAndRittTheory/N.lean:616:8: warning: declaration uses `sorry`
+@Polynomial.comp : {R : Type u_1} → [inst : Semiring R] → Polynomial R → Polynomial R → Polynomial R
+@Polynomial.natDegree_comp : ∀ {R : Type u_1} [inst : Semiring R] {p q : Polynomial R} [NoZeroDivisors R],
+  (p.comp q).natDegree = p.natDegree * q.natDegree
+@Polynomial.nextCoeff : {R : Type u_1} → [inst : Semiring R] → Polynomial R → R
+@Polynomial.dickson : {R : Type u_1} → [inst : CommRing R] → ℕ → R → ℕ → Polynomial R
+@Polynomial.dickson_add_two : ∀ {R : Type u_1} [inst : CommRing R] (k : ℕ) (a : R) (n : ℕ),
+  Polynomial.dickson k a (n + (2 : ℕ)) =
+    Polynomial.X * Polynomial.dickson k a (n + (1 : ℕ)) - Polynomial.C a * Polynomial.dickson k a n
+Polynomial.dickson_one_one_mul : ∀ (R : Type u_1) [inst : CommRing R] (m n : ℕ),
+  Polynomial.dickson (1 : ℕ) (1 : R) (m * n) =
+    (Polynomial.dickson (1 : ℕ) (1 : R) m).comp (Polynomial.dickson (1 : ℕ) (1 : R) n)
+Polynomial.dickson_one_one_comp_comm : ∀ (R : Type u_1) [inst : CommRing R] (m n : ℕ),
+  (Polynomial.dickson (1 : ℕ) (1 : R) m).comp (Polynomial.dickson (1 : ℕ) (1 : R) n) =
+    (Polynomial.dickson (1 : ℕ) (1 : R) n).comp (Polynomial.dickson (1 : ℕ) (1 : R) m)
+Polynomial.dickson_one_one_eq_chebyshev_T : ∀ (R : Type u_1) [inst : CommRing R] [inst_1 : Invertible (2 : R)] (n : ℕ),
+  Polynomial.dickson (1 : ℕ) (1 : R) n =
+    (2 : Polynomial R) * (Polynomial.Chebyshev.T R ↑n).comp (Polynomial.C ⅟(2 : R) * Polynomial.X)
+@Polynomial.map_dickson : ∀ {R : Type u_1} {S : Type u_2} [inst : CommRing R] [inst_1 : CommRing S] {k : ℕ} {a : R}
+  (f : R →+* S) (n : ℕ), Polynomial.map f (Polynomial.dickson k a n) = Polynomial.dickson k (f a) n
+Polynomial.Chebyshev.T : (R : Type u_1) → [inst : CommRing R] → ℤ → Polynomial R
+Polynomial.Chebyshev.T_mul : ∀ (R : Type u_1) [inst : CommRing R] (m n : ℤ),
+  Polynomial.Chebyshev.T R (m * n) = (Polynomial.Chebyshev.T R m).comp (Polynomial.Chebyshev.T R n)
+@RatFunc.Luroth.eq_adjoin_generator : ∀ {K : Type u_1} [inst : Field K] {E : IntermediateField K (RatFunc K)},
+  E = K⟮RatFunc.Luroth.generator E⟯
+@RatFunc.finrank_eq_max_natDegree : ∀ {K : Type u_1} [inst : Field K] (f : RatFunc K),
+  Module.finrank (↥K⟮f⟯) (RatFunc K) = max f.num.natDegree f.denom.natDegree
+IntermediateField.adjoin : (F : Type u_1) →
+  [inst : Field F] → {E : Type u_2} → [inst_1 : Field E] → [inst_2 : Algebra F E] → Set E → IntermediateField F E
+MulAction.IsPreprimitive : (G : Type u_1) → (X : Type u_2) → [SMul G X] → Prop
+MulAction.IsMultiplyPretransitive : (G : Type u_1) → (α : Type u_2) → [inst : Group G] → [MulAction G α] → ℕ → Prop
+MulAction.toPermHom : (G : Type u_1) → (α : Type u_2) → [inst : Group G] → [MulAction G α] → G →* Equiv.Perm α
+@Polynomial.Gal : {F : Type u_1} → [inst : Field F] → Polynomial F → Type u_1
+@Equiv.Perm.IsCycle : {α : Type u_1} → Equiv.Perm α → Prop
+IsCyclotomicExtension : Set ℕ →
+  (A : Type u_1) → (B : Type u_2) → [inst : CommRing A] → [inst_1 : CommRing B] → [Algebra A B] → Prop
+@IsPrimitiveRoot : {M : Type u_1} → [CommMonoid M] → M → ℕ → Prop
+@Polynomial.reverse : {R : Type u_1} → [inst : Semiring R] → Polynomial R → Polynomial R
+@Polynomial.reflect : {R : Type u_1} → [inst : Semiring R] → ℕ → Polynomial R → Polynomial R
+@Polynomial.divByMonic : {R : Type u_1} → [inst : Ring R] → Polynomial R → Polynomial R → Polynomial R
+@Polynomial.modByMonic : {R : Type u_1} → [inst : Ring R] → Polynomial R → Polynomial R → Polynomial R
+@Ring.inverse : {M₀ : Type u_1} → [MonoidWithZero M₀] → M₀ → M₀
+@Relation.ReflTransGen : {α : Type u_1} → (α → α → Prop) → α → α → Prop
+@Polynomial.eq_of_comp_eq_comp_of_monic : ∀ {R : Type u_1} [inst : CommRing R] [IsDomain R] [CharZero R]
+  {f g p q : Polynomial R},
+  (0 : ℕ) < f.natDegree →
+    p.Monic →
+      q.Monic →
+        p.natDegree = q.natDegree →
+          (0 : ℕ) < p.natDegree → p.coeff (0 : ℕ) = q.coeff (0 : ℕ) → f.comp p = g.comp q → p = q
+@Polynomial.eq_C_mul_add_C_of_comp_eq_comp : ∀ {K : Type u_1} [inst : Field K] [CharZero K] {f g p q : Polynomial K},
+  (0 : ℕ) < f.natDegree →
+    (0 : ℕ) < p.natDegree →
+      p.natDegree = q.natDegree →
+        f.comp p = g.comp q →
+          q =
+            Polynomial.C (q.leadingCoeff / p.leadingCoeff) * p +
+              Polynomial.C (q.coeff (0 : ℕ) - q.leadingCoeff / p.leadingCoeff * p.coeff (0 : ℕ))
+@Polynomial.dickson_one_eval₂_add : ∀ {R : Type u_1} {S : Type u_2} [inst : CommRing R] [inst_1 : CommRing S]
+  (f : R →+* S) (a : R) (x y : S),
+  x * y = f a → ∀ (n : ℕ), Polynomial.eval₂ f (x + y) (Polynomial.dickson (1 : ℕ) a n) = x ^ n + y ^ n
+@Polynomial.dickson_sq_mul_eval_mul : ∀ {R : Type u_1} [inst : CommRing R] (k : ℕ) (s t a : R) (n : ℕ),
+  Polynomial.eval (s * t) (Polynomial.dickson k (s ^ (2 : ℕ) * a) n) =
+    s ^ n * Polynomial.eval t (Polynomial.dickson k a n)
+@RatFunc.exists_algebraMap_eq_of_aeval_eq_algebraMap : ∀ {k : Type u_1} [inst : Field k] {q : Polynomial k},
+  (0 : ℕ) < q.natDegree →
+    ∀ {r : RatFunc k} {p : Polynomial k},
+      (Polynomial.aeval r) q = (algebraMap (Polynomial k) (RatFunc k)) p →
+        ∃ s, (algebraMap (Polynomial k) (RatFunc k)) s = r
+@TauCeti.nonempty_algEquiv_iff_exists_comp_eq : ∀ {k : Type u_1} {F : Type u_2} {F' : Type u_3} [inst : Field k]
+  [inst_1 : Field F] [inst_2 : Field F'] [inst_3 : Algebra k F] [inst_4 : Algebra k F'] [inst_5 : Algebra (RatFunc k) F]
+  [inst_6 : Algebra (RatFunc k) F'] [IsScalarTower k (RatFunc k) F] [IsScalarTower k (RatFunc k) F'] {x : F} {x' : F'}
+  {q q' : Polynomial k},
+  k⟮x⟯ = ⊤ →
+    k⟮x'⟯ = ⊤ →
+      (algebraMap (RatFunc k) F) RatFunc.X = (Polynomial.aeval x) q →
+        (algebraMap (RatFunc k) F') RatFunc.X = (Polynomial.aeval x') q' →
+          (Nonempty (F ≃ₐ[RatFunc k] F') ↔
+            ∃ a b, a ≠ (0 : k) ∧ q.comp (Polynomial.C a * Polynomial.X + Polynomial.C b) = q')
+@TauCeti.isPreprimitive_iff_isAtom_adjoin_simple : ∀ {F : Type u_1} [inst : Field F] {p : Polynomial F},
+  Irreducible p →
+    p.Separable →
+      (1 : ℕ) < p.natDegree →
+        ∀ (x : ↑(p.rootSet p.SplittingField)),
+          MulAction.IsPreprimitive p.Gal ↑(p.rootSet p.SplittingField) ↔ IsAtom F⟮↑x⟯
+@TauCeti.is_two_pretransitive_iff_irreducible_divByMonic : ∀ {F : Type u_1} [inst : Field F] {p : Polynomial F},
+  Irreducible p →
+    p.Separable →
+      (1 : ℕ) < p.natDegree →
+        ∀ (x : ↑(p.rootSet p.SplittingField)),
+          MulAction.IsMultiplyPretransitive p.Gal ↑(p.rootSet p.SplittingField) (2 : ℕ) ↔
+            Irreducible
+              (Polynomial.map (algebraMap F ↥F⟮↑x⟯) p /ₘ
+                (Polynomial.X - Polynomial.C (IntermediateField.AdjoinSimple.gen F ↑x)))
+@TauCeti.hurwitz_genus_formula : ∀ {k : Type u_1} {k' : Type u_2} {F : Type u_3} {F' : Type u_4} [inst : Field k]
+  [inst_1 : Field k'] [inst_2 : Field F] [inst_3 : Field F'] [inst_4 : Algebra k k'] [inst_5 : Algebra k F]
+  [inst_6 : Algebra k' F'] [inst_7 : Algebra F F'] [inst_8 : Algebra k F'] [inst_9 : IsScalarTower k k' F']
+  [inst_10 : IsScalarTower k F F'] [inst_11 : FiniteDimensional F F'] [inst_12 : Algebra.IsSeparable F F']
+  [FiniteDimensional k k'] [Algebra.IsSeparable k k'] (hF : TauCeti.IsFunctionField k F),
+  TauCeti.IsFunctionField k' F' →
+    IsIntegrallyClosedIn k F →
+      IsIntegrallyClosedIn k' F' →
+        ↑(Module.finrank k k') * ((2 : ℤ) * ↑(TauCeti.genus k' F') - (2 : ℤ)) =
+          ↑(Module.finrank F F') * ((2 : ℤ) * ↑(TauCeti.genus k F) - (2 : ℤ)) +
+            ↑(Module.finrank k k') * TauCeti.Divisor.degree (TauCeti.Divisor.different k' F' hF)
+@TauCeti.genus_eq_zero_of_algHom_ratFunc : ∀ {k : Type u_1} {F : Type u_2} [inst : Field k] [inst_1 : Field F]
+  [inst_2 : Algebra k F] [Algebra.Transcendental k F] (ι : F →ₐ[k] RatFunc k), TauCeti.genus k F = (0 : ℕ)
+TauCeti.Place.ramificationIdx_le_differentExponent_iff : ∀ (k : Type u_1) {k' : Type u_2} (F : Type u_3) {F' : Type u_4}
+  [inst : Field k] [inst_1 : Field k'] [inst_2 : Field F] [inst_3 : Field F'] [inst_4 : Algebra k F]
+  [inst_5 : Algebra F F'] [inst_6 : Algebra k k'] [inst_7 : Algebra k' F'] [inst_8 : Algebra k F']
+  [inst_9 : IsScalarTower k k' F'] [inst_10 : IsScalarTower k F F'] [inst_11 : FiniteDimensional F F']
+  [inst_12 : Algebra.IsSeparable F F'] (P' : TauCeti.Place k' F'),
+  TauCeti.Place.ramificationIdx F P' ≤ TauCeti.Place.differentExponent k F P' ↔ TauCeti.Place.IsWild k F P'
+TauCeti.Place.ramificationIdx_eq_differentExponent_add_one_iff : ∀ (k : Type u_1) {k' : Type u_2} (F : Type u_3)
+  {F' : Type u_4} [inst : Field k] [inst_1 : Field k'] [inst_2 : Field F] [inst_3 : Field F'] [inst_4 : Algebra k F]
+  [inst_5 : Algebra F F'] [inst_6 : Algebra k k'] [inst_7 : Algebra k' F'] [inst_8 : Algebra k F']
+  [inst_9 : IsScalarTower k k' F'] [inst_10 : IsScalarTower k F F'] [inst_11 : FiniteDimensional F F']
+  [inst_12 : Algebra.IsSeparable F F'] (P' : TauCeti.Place k' F'),
+  TauCeti.Place.ramificationIdx F P' = TauCeti.Place.differentExponent k F P' + (1 : ℕ) ↔ TauCeti.Place.IsTame k F P'
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.natDegree_compList : ∀ {R : Type u_1} [inst : CommRing R]
+  [IsDomain R] (l : List (Polynomial R)),
+  (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.compList l).natDegree = (List.map Polynomial.natDegree l).prod
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.comp_right_cancel : ∀ {R : Type u_1} [inst : CommRing R]
+  [IsDomain R] {p q h : Polynomial R}, p.comp h = q.comp h → (0 : ℕ) < h.natDegree → p = q
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_isCompleteDecomposition : ∀ {R : Type u_1}
+  [inst : CommRing R] [IsDomain R] {f : Polynomial R},
+  (2 : ℕ) ≤ f.natDegree → ∃ l, TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsCompleteDecomposition f l
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.nextCoeff_comp : ∀ {R : Type u_1} [inst : CommRing R] [IsDomain R]
+  (A : Polynomial R) {B : Polynomial R},
+  (2 : ℕ) ≤ B.natDegree →
+    (A.comp B).nextCoeff = A.leadingCoeff * ↑A.natDegree * B.leadingCoeff ^ (A.natDegree - (1 : ℕ)) * B.nextCoeff
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.indecomposable_comp_iff : ∀ {F : Type u_1} [inst : Field F]
+  {f l : Polynomial F},
+  l.natDegree = (1 : ℕ) →
+    (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable (f.comp l) ↔
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable f) ∧
+      (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable (l.comp f) ↔
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable f)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_polynomial_eq_adjoin : ∀ {F : Type u_1} [inst : Field F]
+  {K : IntermediateField F (RatFunc F)},
+  (∃ p, (0 : ℕ) < p.natDegree ∧ (algebraMap (Polynomial F) (RatFunc F)) p ∈ K) →
+    ∃ u, (0 : ℕ) < u.natDegree ∧ K = F⟮(algebraMap (Polynomial F) (RatFunc F)) u⟯
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.mem_adjoin_polynomial_iff : ∀ {F : Type u_1} [inst : Field F]
+  {f : Polynomial F},
+  (0 : ℕ) < f.natDegree →
+    ∀ (p : Polynomial F),
+      (algebraMap (Polynomial F) (RatFunc F)) p ∈ F⟮(algebraMap (Polynomial F) (RatFunc F)) f⟯ ↔ ∃ g, p = g.comp f
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.adjoin_le_iff_exists_comp_eq : ∀ {F : Type u_1} [inst : Field F]
+  {f : Polynomial F},
+  (0 : ℕ) < f.natDegree →
+    ∀ (K : IntermediateField F (RatFunc F)),
+      F⟮(algebraMap (Polynomial F) (RatFunc F)) f⟯ ≤ K ↔
+        ∃ g h, f = g.comp h ∧ K = F⟮(algebraMap (Polynomial F) (RatFunc F)) h⟯
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.adjoin_polynomial_eq_iff : ∀ {F : Type u_1} [inst : Field F]
+  (h h' : Polynomial F),
+  F⟮(algebraMap (Polynomial F) (RatFunc F)) h⟯ = F⟮(algebraMap (Polynomial F) (RatFunc F)) h'⟯ ↔
+    ∃ l, l.natDegree = (1 : ℕ) ∧ h' = l.comp h
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.bijOn_adjoin_rightComponents : ∀ {F : Type u_1} [inst : Field F]
+  {f : Polynomial F},
+  (0 : ℕ) < f.natDegree →
+    Set.BijOn (fun h => F⟮(algebraMap (Polynomial F) (RatFunc F)) h⟯)
+      (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.rightComponents f)
+      (Set.Ici F⟮(algebraMap (Polynomial F) (RatFunc F)) f⟯)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.indecomposable_iff_forall_le : ∀ {F : Type u_1} [inst : Field F]
+  {f : Polynomial F},
+  (2 : ℕ) ≤ f.natDegree →
+    (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable f ↔
+      ∀ (K : IntermediateField F (RatFunc F)),
+        F⟮(algebraMap (Polynomial F) (RatFunc F)) f⟯ ≤ K → K = F⟮(algebraMap (Polynomial F) (RatFunc F)) f⟯ ∨ K = ⊤)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.engstrom : ∀ {F : Type u_1} [inst : Field F] {G H : Polynomial F},
+  (0 : ℕ) < G.natDegree →
+    (0 : ℕ) < H.natDegree →
+      (∃ P,
+          (0 : ℕ) < P.natDegree ∧
+            ↑P.natDegree ≠ (0 : F) ∧
+              (algebraMap (Polynomial F) (RatFunc F)) P ∈
+                F⟮(algebraMap (Polynomial F) (RatFunc F)) G⟯ ⊓ F⟮(algebraMap (Polynomial F) (RatFunc F)) H⟯) →
+        ∃ A B,
+          F⟮(algebraMap (Polynomial F) (RatFunc F)) G⟯ ⊓ F⟮(algebraMap (Polynomial F) (RatFunc F)) H⟯ =
+              F⟮(algebraMap (Polynomial F) (RatFunc F)) A⟯ ∧
+            F⟮(algebraMap (Polynomial F) (RatFunc F)) G, (algebraMap (Polynomial F) (RatFunc F)) H⟯ =
+                F⟮(algebraMap (Polynomial F) (RatFunc F)) B⟯ ∧
+              A.natDegree = G.natDegree.lcm H.natDegree ∧ B.natDegree = G.natDegree.gcd H.natDegree
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable.map : ∀ {F : Type u_1} [inst : Field F]
+  {f : Polynomial F},
+  TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable f →
+    ↑f.natDegree ≠ (0 : F) →
+      ∀ (K : Type u_2) [inst_1 : Field K] [inst_2 : Algebra F K],
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable (Polynomial.map (algebraMap F K) f)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.ritt_first : ∀ {F : Type u_1} [inst : Field F] {f : Polynomial F},
+  ↑f.natDegree ≠ (0 : F) →
+    ∀ {gs hs : List (Polynomial F)},
+      TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsCompleteDecomposition f gs →
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsCompleteDecomposition f hs →
+          gs.length = hs.length ∧
+            (List.map Polynomial.natDegree gs).Perm (List.map Polynomial.natDegree hs) ∧
+              Relation.ReflTransGen TauCetiRoadmap.PolynomialDecompositionAndRittTheory.RittMove gs hs
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.sub_mul_dicksonCoeff : ∀ {n i : ℕ},
+  (2 : ℕ) * i ≤ n →
+    (n - i) * TauCetiRoadmap.PolynomialDecompositionAndRittTheory.dicksonCoeff n i = n * (n - i).choose i
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.dickson_one_eq_sum : ∀ {R : Type u_1} [inst : CommRing R] (a : R)
+  {n : ℕ},
+  n ≠ (0 : ℕ) →
+    Polynomial.dickson (1 : ℕ) a n =
+      ∑ i ∈ Finset.range (n / (2 : ℕ) + (1 : ℕ)),
+        Polynomial.C (↑(TauCetiRoadmap.PolynomialDecompositionAndRittTheory.dicksonCoeff n i) * (-a) ^ i) *
+          Polynomial.X ^ (n - (2 : ℕ) * i)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.dickson_one_one_comp_two_mul_X : ∀ {R : Type u_1}
+  [inst : CommRing R] (n : ℕ),
+  (Polynomial.dickson (1 : ℕ) (1 : R) n).comp ((2 : Polynomial R) * Polynomial.X) =
+    (2 : Polynomial R) * Polynomial.Chebyshev.T R ↑n
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.eq_of_dickson_one_one_comp_add_C_eq : ∀ {F : Type u_1}
+  [inst : Field F] {n : ℕ},
+  (1 : ℕ) < n →
+    ↑n ≠ (0 : F) →
+      ∀ {a b c d : F},
+        a ≠ (0 : F) →
+          (Polynomial.dickson (1 : ℕ) (1 : F) n).comp (Polynomial.C a * Polynomial.X + Polynomial.C b) +
+                Polynomial.C d =
+              Polynomial.C c * Polynomial.dickson (1 : ℕ) (1 : F) n →
+            b = (0 : F) ∧ c = a ^ n ∧ (n = (2 : ℕ) ∨ d = (0 : F) ∧ (a = (1 : F) ∨ a = (-1 : F)))
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_eq_dickson_of_sub_C_mul_sub_C_eq : ∀ {F : Type u_1}
+  [inst : Field F] [IsAlgClosed F],
+  (2 : F) ≠ (0 : F) →
+    ∀ {Q S : Polynomial F} {q₁ q₂ ξ₁ ξ₂ : F},
+      q₁ ≠ q₂ →
+        ξ₁ ≠ ξ₂ →
+          (Q - Polynomial.C q₁) * (Q - Polynomial.C q₂) =
+              (Polynomial.X - Polynomial.C ξ₁) * (Polynomial.X - Polynomial.C ξ₂) * S ^ (2 : ℕ) →
+            ∃ ε,
+              (ε = (1 : F) ∨ ε = (-1 : F)) ∧
+                Q =
+                  (Polynomial.C (ε * (q₁ - q₂) / (4 : F)) * Polynomial.X + Polynomial.C ((q₁ + q₂) / (2 : F))).comp
+                    ((Polynomial.dickson (1 : ℕ) (1 : F) Q.natDegree).comp
+                      (Polynomial.C ((4 : F) / (ξ₁ - ξ₂)) * (Polynomial.X - Polynomial.C ((ξ₁ + ξ₂) / (2 : F)))))
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_X_mul_sq_eq_dickson : ∀ {F : Type u_1} [inst : Field F]
+  [IsAlgClosed F] [CharP F (2 : ℕ)] {S : Polynomial F} {lam : F},
+  (∃ t₀, S.IsRoot t₀ ∧ ¬(Polynomial.derivative S).IsRoot t₀) →
+    Polynomial.eval (0 : F) S ≠ (0 : F) →
+      (∀ (t₀ : F), S.IsRoot t₀ → t₀ ^ (3 : ℕ) * Polynomial.eval t₀ (Polynomial.derivative S) ^ (2 : ℕ) = lam) →
+        ∃ γ,
+          γ ≠ (0 : F) ∧
+            Polynomial.X * S ^ (2 : ℕ) =
+              Polynomial.C lam *
+                (Polynomial.dickson (1 : ℕ) (1 : F) ((2 : ℕ) * S.natDegree + (1 : ℕ))).comp
+                  (Polynomial.C γ⁻¹ * Polynomial.X)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution.comp_eq : ∀ {F : Type u_1} [inst : Field F]
+  {m n : ℕ} {G A H B : Polynomial F},
+  TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution m n G A H B → G.comp A = H.comp B
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.isRittSolution_of_map : ∀ {F : Type u_1} [inst : Field F]
+  {L : Type u_2} [inst_1 : Field L] [IsAlgClosed L] (φ : F →+* L) {m n : ℕ},
+  n < m →
+    (1 : ℕ) < n →
+      m.Coprime n →
+        ∀ {G A H B : Polynomial F},
+          G.natDegree = m →
+            B.natDegree = m →
+              A.natDegree = n →
+                H.natDegree = n →
+                  Polynomial.derivative G ≠ (0 : Polynomial F) →
+                    Polynomial.derivative H ≠ (0 : Polynomial F) →
+                      G.comp A = H.comp B →
+                        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution m n (Polynomial.map φ G)
+                            (Polynomial.map φ A) (Polynomial.map φ H) (Polynomial.map φ B) →
+                          TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution m n G A H B
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.irreducible_map_C_sub_C : ∀ {F : Type u_1} [inst : Field F]
+  {G H : Polynomial F},
+  (0 : ℕ) < G.natDegree →
+    (0 : ℕ) < H.natDegree →
+      G.natDegree.Coprime H.natDegree → Irreducible (Polynomial.map Polynomial.C G - Polynomial.C H)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution.of_comp_eq_of_isAlgClosed : ∀ {F : Type u_1}
+  [inst : Field F] [IsAlgClosed F] {m n : ℕ},
+  n < m →
+    (1 : ℕ) < n →
+      m.Coprime n →
+        ∀ {G A H B : Polynomial F},
+          G.natDegree = m →
+            B.natDegree = m →
+              A.natDegree = n →
+                H.natDegree = n →
+                  Polynomial.derivative G ≠ (0 : Polynomial F) →
+                    Polynomial.derivative H ≠ (0 : Polynomial F) →
+                      G.comp A = H.comp B →
+                        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution m n G A H B
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.ritt_second : ∀ {F : Type u_1} [inst : Field F] {m n : ℕ},
+  n < m →
+    (1 : ℕ) < n →
+      m.Coprime n →
+        ∀ {G A H B : Polynomial F},
+          G.natDegree = m →
+            B.natDegree = m →
+              A.natDegree = n →
+                H.natDegree = n →
+                  Polynomial.derivative G ≠ (0 : Polynomial F) →
+                    Polynomial.derivative H ≠ (0 : Polynomial F) →
+                      (G.comp A = H.comp B ↔
+                        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution m n G A H B)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.ritt_second_counterexample : ∀ {F : Type u_1} [inst : Field F]
+  {p : ℕ},
+  Nat.Prime p →
+    (5 : ℕ) ≤ p →
+      ∀ [CharP F p],
+        (Polynomial.X ^ p).comp (Polynomial.X ^ (p - (1 : ℕ)) + Polynomial.X) =
+            (Polynomial.X ^ (p - (1 : ℕ)) + Polynomial.X).comp (Polynomial.X ^ p) ∧
+          Polynomial.derivative (Polynomial.X ^ p) = (0 : Polynomial F) ∧
+            ¬TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsRittSolution p (p - (1 : ℕ)) (Polynomial.X ^ p)
+                (Polynomial.X ^ (p - (1 : ℕ)) + Polynomial.X) (Polynomial.X ^ (p - (1 : ℕ)) + Polynomial.X)
+                (Polynomial.X ^ p)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.comp_X_pow_eq_iff : ∀ {K : Type u_1} [inst : Field K] [CharZero K]
+  {n k : ℕ},
+  (2 : ℕ) ≤ n →
+    (1 : ℕ) ≤ k →
+      ∀ {g : Polynomial K},
+        g.natDegree = k →
+          (g.comp (Polynomial.X ^ n) = (Polynomial.X ^ n).comp g ↔
+            ∃ ε, ε ^ (n - (1 : ℕ)) = (1 : K) ∧ g = Polynomial.C ε * Polynomial.X ^ k)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.comp_chebyshev_T_eq_iff : ∀ {K : Type u_1} [inst : Field K]
+  [CharZero K] {n k : ℕ},
+  (2 : ℕ) ≤ n →
+    (1 : ℕ) ≤ k →
+      ∀ {g : Polynomial K},
+        g.natDegree = k →
+          (g.comp (Polynomial.Chebyshev.T K ↑n) = (Polynomial.Chebyshev.T K ↑n).comp g ↔
+            g = Polynomial.Chebyshev.T K ↑k ∨ Odd n ∧ g = -Polynomial.Chebyshev.T K ↑k)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.eq_of_comp_comm_of_natDegree_eq_two : ∀ {K : Type u_1}
+  [inst : Field K],
+  (2 : K) ≠ (0 : K) →
+    ∀ {s p q : Polynomial K},
+      s.natDegree = (2 : ℕ) →
+        p.natDegree = q.natDegree → (1 : ℕ) ≤ p.natDegree → p.comp s = s.comp p → q.comp s = s.comp q → p = q
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_chain_eq : ∀ {K : Type u_1} [inst : Field K] [CharZero K]
+  {p : ℕ → Polynomial K},
+  (∀ (j : ℕ), (1 : ℕ) ≤ j → (p j).natDegree = j) →
+    (∀ (i j : ℕ), (1 : ℕ) ≤ i → (1 : ℕ) ≤ j → (p i).comp (p j) = (p j).comp (p i)) →
+      ∃ l,
+        l.natDegree = (1 : ℕ) ∧
+          ((∀ (j : ℕ), (1 : ℕ) ≤ j → l.comp (p j) = (Polynomial.X ^ j).comp l) ∨
+            ∀ (j : ℕ), (1 : ℕ) ≤ j → l.comp (p j) = (Polynomial.Chebyshev.T K ↑j).comp l)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.ritt_commuting_map : ∀ {K : Type u_1} [inst : Field K]
+  [IsAlgClosed K] [CharZero K] {F : Type u_2} [inst_3 : Field F] (φ : F →+* K) {f g : Polynomial F},
+  (2 : ℕ) ≤ f.natDegree →
+    (2 : ℕ) ≤ g.natDegree →
+      (f.comp g = g.comp f ↔
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.RittCommutingNormalForm (Polynomial.map φ f)
+          (Polynomial.map φ g))
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference_mul : ∀ {R : Type u_1} [inst : CommRing R]
+  (f : Polynomial R),
+  TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference f *
+      (MvPolynomial.X (0 : Fin (2 : ℕ)) - MvPolynomial.X (1 : Fin (2 : ℕ))) =
+    Polynomial.eval₂ MvPolynomial.C (MvPolynomial.X (0 : Fin (2 : ℕ))) f -
+      Polynomial.eval₂ MvPolynomial.C (MvPolynomial.X (1 : Fin (2 : ℕ))) f
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference_comp : ∀ {R : Type u_1} [inst : CommRing R]
+  (g h : Polynomial R),
+  TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference (g.comp h) =
+    (MvPolynomial.aeval fun i => Polynomial.eval₂ MvPolynomial.C (MvPolynomial.X i) h)
+        (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference g) *
+      TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference h
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference_dickson_one : ∀ {K : Type u_1} [inst : Field K]
+  {ζ : K} {m : ℕ},
+  IsPrimitiveRoot ζ ((2 : ℕ) * m + (1 : ℕ)) →
+    ∀ (a : K),
+      TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference
+          (Polynomial.dickson (1 : ℕ) a ((2 : ℕ) * m + (1 : ℕ))) =
+        ∏ k ∈ Finset.Icc (1 : ℕ) m, TauCetiRoadmap.PolynomialDecompositionAndRittTheory.dicksonQuadratic a (ζ ^ k)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.isPreprimitive_gal_monodromyPoly_iff : ∀ {L : Type u_1}
+  [inst : Field L] {f : Polynomial L},
+  (2 : ℕ) ≤ f.natDegree →
+    Polynomial.derivative f ≠ (0 : Polynomial L) →
+      (MulAction.IsPreprimitive (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).Gal
+          ↑((TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).rootSet
+              (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).SplittingField) ↔
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable f)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.isMultiplyPretransitive_gal_monodromyPoly_iff : ∀ {L : Type u_1}
+  [inst : Field L] {f : Polynomial L},
+  (2 : ℕ) ≤ f.natDegree →
+    Polynomial.derivative f ≠ (0 : Polynomial L) →
+      (MulAction.IsMultiplyPretransitive (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).Gal
+          ↑((TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).rootSet
+              (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).SplittingField)
+          (2 : ℕ) ↔
+        Irreducible (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference f))
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_isCycle_gal_monodromyPoly : ∀ {L : Type u_1}
+  [inst : Field L] {f : Polynomial L},
+  (2 : ℕ) ≤ f.natDegree →
+    ↑f.natDegree ≠ (0 : L) →
+      ∃ σ,
+        ((MulAction.toPermHom (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).Gal
+                ↑((TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).rootSet
+                    (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).SplittingField))
+              σ).IsCycle ∧
+          ((MulAction.toPermHom (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).Gal
+                    ↑((TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).rootSet
+                        (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).SplittingField))
+                  σ).support.card =
+            f.natDegree
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_dickson_of_rootMultiplicity : ∀ {L : Type u_1}
+  [inst : Field L] [IsAlgClosed L] {f : Polynomial L},
+  f.Monic →
+    (3 : ℕ) ≤ f.natDegree →
+      ↑f.natDegree ≠ (0 : L) →
+        (∀ (η : L),
+            (∃ x, (2 : ℕ) ≤ Polynomial.rootMultiplicity x (f - Polynomial.C η)) →
+              ∃ ξ,
+                Polynomial.rootMultiplicity ξ (f - Polynomial.C η) = (1 : ℕ) ∧
+                  ∃ r,
+                    ↑r ≠ (0 : L) ∧
+                      ∀ (x : L),
+                        (f - Polynomial.C η).IsRoot x →
+                          x ≠ ξ → Polynomial.rootMultiplicity x (f - Polynomial.C η) = r) →
+          Odd f.natDegree ∧
+            ∃ a b c,
+              f = (Polynomial.dickson (1 : ℕ) a f.natDegree).comp (Polynomial.X + Polynomial.C b) + Polynomial.C c
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.isMultiplyPretransitive_or_exists_dickson : ∀ {L : Type u_1}
+  [inst : Field L] [IsAlgClosed L] {f : Polynomial L},
+  Nat.Prime f.natDegree →
+    ringChar L = (0 : ℕ) ∨ f.natDegree < ringChar L →
+      MulAction.IsMultiplyPretransitive (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).Gal
+          ↑((TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).rootSet
+              (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.monodromyPoly f).SplittingField)
+          (2 : ℕ) ∨
+        ∃ α a b c,
+          α ≠ (0 : L) ∧
+            (f.natDegree = (3 : ℕ) → a = (0 : L)) ∧
+              f =
+                Polynomial.C α * (Polynomial.dickson (1 : ℕ) a f.natDegree).comp (Polynomial.X + Polynomial.C b) +
+                  Polynomial.C c
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.isMultiplyPretransitive_two_of_isCycle : ∀ {α : Type u_1}
+  [inst : Fintype α] [inst_1 : DecidableEq α] (G : Subgroup (Equiv.Perm α)) [MulAction.IsPreprimitive (↥G) α]
+  {σ : Equiv.Perm α},
+  σ ∈ G →
+    σ.IsCycle →
+      σ.support.card = Fintype.card α → ¬Nat.Prime (Fintype.card α) → MulAction.IsMultiplyPretransitive (↥G) α (2 : ℕ)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_affine_of_not_isMultiplyPretransitive : ∀ {α : Type u_1}
+  [inst : Fintype α] [inst_1 : DecidableEq α] {p : ℕ},
+  Nat.Prime p →
+    Fintype.card α = p →
+      ∀ (G : Subgroup (Equiv.Perm α)) {σ : Equiv.Perm α},
+        σ ∈ G →
+          σ.IsCycle →
+            σ.support.card = p →
+              ¬MulAction.IsMultiplyPretransitive (↥G) α (2 : ℕ) →
+                ∃ e, ∀ g ∈ G, ∃ a b, a ≠ (0 : ZMod p) ∧ ∀ (x : α), e (g x) = a * e x + b
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.fried : ∀ {F : Type u_1} [inst : Field F] {f : Polynomial F},
+  (2 : ℕ) ≤ f.natDegree →
+    ringChar F = (0 : ℕ) ∨ f.natDegree < ringChar F →
+      ∀ (K : Type u_2) [inst_1 : Field K] [inst_2 : Algebra F K] [IsCyclotomicExtension {f.natDegree} F K],
+        [Irreducible
+              ((MvPolynomial.map (algebraMap F (AlgebraicClosure F)))
+                (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference f)),
+            Irreducible
+              ((MvPolynomial.map (algebraMap F K))
+                (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.separatedDifference f)),
+            TauCetiRoadmap.PolynomialDecompositionAndRittTheory.Indecomposable f ∧
+              (Nat.Prime f.natDegree →
+                Odd f.natDegree →
+                  ¬∃ α a b c,
+                      α ≠ (0 : F) ∧
+                        (f.natDegree = (3 : ℕ) → a = (0 : F)) ∧
+                          f =
+                            Polynomial.C α *
+                                (Polynomial.dickson (1 : ℕ) a f.natDegree).comp (Polynomial.X + Polynomial.C b) +
+                              Polynomial.C c)].TFAE
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.exists_isNormalDecomposition : ∀ {F : Type u_1} [inst : Field F]
+  {f g h : Polynomial F},
+  f ≠ (0 : Polynomial F) →
+    f = g.comp h →
+      (1 : ℕ) ≤ h.natDegree →
+        ∃ g' h',
+          TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition (Polynomial.C f.leadingCoeff⁻¹ * f)
+            g.natDegree g' h'
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.eq_comp_iff_adicDigit_eq : ∀ {R : Type u_1} [inst : CommRing R]
+  {h : Polynomial R},
+  h.Monic →
+    (0 : ℕ) < h.natDegree →
+      ∀ (f g : Polynomial R),
+        f = g.comp h ↔
+          ∀ (i : ℕ), TauCetiRoadmap.PolynomialDecompositionAndRittTheory.adicDigit h f i = Polynomial.C (g.coeff i)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition.dvd_pow_sub_reverse_iff : ∀ {R : Type u_1}
+  [inst : CommRing R] {f : Polynomial R} {r : ℕ},
+  IsUnit ↑r →
+    ∀ {g h : Polynomial R},
+      TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition f r g h →
+        ∀ {k : Polynomial R},
+          k.natDegree < f.natDegree / r →
+            k.coeff (0 : ℕ) = (1 : R) → (Polynomial.X ^ (f.natDegree / r) ∣ k ^ r - f.reverse ↔ k = h.reverse)
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition.unique : ∀ {R : Type u_1} [inst : CommRing R]
+  {f : Polynomial R} {r : ℕ},
+  IsUnit ↑r →
+    ∀ {g h g' h' : Polynomial R},
+      TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition f r g h →
+        TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition f r g' h' → g = g' ∧ h = h'
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.powRootApprox_spec : ∀ {R : Type u_1} [inst : CommRing R]
+  {u : Polynomial R} {r : ℕ},
+  IsUnit ↑r →
+    u.coeff (0 : ℕ) = (1 : R) →
+      ∀ (j : ℕ),
+        (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.powRootApprox u r j).natDegree ≤ j ∧
+          (TauCetiRoadmap.PolynomialDecompositionAndRittTheory.powRootApprox u r j).coeff (0 : ℕ) = (1 : R) ∧
+            Polynomial.X ^ (j + (1 : ℕ)) ∣
+              TauCetiRoadmap.PolynomialDecompositionAndRittTheory.powRootApprox u r j ^ r - u
+@TauCetiRoadmap.PolynomialDecompositionAndRittTheory.kozenLandau_eq_some_iff : ∀ {R : Type u_1} [inst : CommRing R]
+  {f : Polynomial R},
+  f.Monic →
+    ∀ {r : ℕ},
+      IsUnit ↑r →
+        ∀ (g h : Polynomial R),
+          TauCetiRoadmap.PolynomialDecompositionAndRittTheory.kozenLandau f r = some (g, h) ↔
+            TauCetiRoadmap.PolynomialDecompositionAndRittTheory.IsNormalDecomposition f r g h

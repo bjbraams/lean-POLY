@@ -1,0 +1,10 @@
+Polynomial ring k[x,y,z,w] (n+1 = 4): HF(s) = [1, 4, 10, 20, 35, 56, 84] = C(s+3,3)
+Twisted cubic I = (xz - y^2, xw - yz, yw - z^2) in k[x,y,z,w]:
+  HF(0..8) = [1, 4, 7, 10, 13, 16, 19, 22, 25] ; 3s+1 = [1, 4, 7, 10, 13, 16, 19, 22, 25]
+  HP = 3s + 1 of degree 1; Krull dim of S/I = 2 (projective curve, dim 1)
+  largest set T of variables with I ∩ k[T] = 0 has 2 elements (= Krull dimension 2)
+Non-radical I = (x^2) in k[x,y]: HF = [1, 2, 2, 2, 2, 2, 2] ; HP = 2, degree 0, Krull dim S/I = 1, V(I) = {[0:1]}
+I = (x,y,z)^2 in k[x,y,z]: HF = [1, 3, 0, 0, 0, 0] ; HP = 0 and m^2 <= I; V(I) empty
+Real negative control: I = (x^2 + y^2) in R[x,y]: HF = [1, 2, 2, 2, 2, 2, 2] ; HP = 2 != 0 although V(I) has no real point ([1:i] over C)
+Unit ideal: HF = 0, HP = 0, and m^0 = (1) <= I
+Zero variables (n = 0): S = k, HF = 1, 0, 0, ...; HP = 0 = hilbertPoly 1 0 and m = 0 <= I

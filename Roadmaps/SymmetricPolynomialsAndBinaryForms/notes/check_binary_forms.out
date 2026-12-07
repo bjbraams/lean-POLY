@@ -1,0 +1,35 @@
+Cayley-Sylvester m(d,k), d = 1..8 (rows), k = 0..8 (columns):
+  d = 1: [1, 0, 0, 0, 0, 0, 0, 0, 0]
+  d = 2: [1, 0, 1, 0, 1, 0, 1, 0, 1]
+  d = 3: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+  d = 4: [1, 0, 1, 1, 1, 1, 2, 1, 2]
+  d = 5: [1, 0, 0, 0, 1, 0, 0, 0, 2]
+  d = 6: [1, 0, 1, 0, 2, 0, 3, 0, 4]
+  d = 7: [1, 0, 0, 0, 1, 0, 0, 0, 4]
+  d = 8: [1, 0, 1, 1, 2, 2, 4, 4, 7]
+Hermite reciprocity m(d,k) = m(k,d) for d, k <= 10: True
+box(k,d,N) = box(d,k,N) for k, d, N <= 8: True
+junk: box(k,d,N) = 0 for N < 0: 0 ; box(0,0,0) = 1
+d = 2: m(2,k) = coefficients of 1/(1-t^2): True
+d = 3: m(3,k) = coefficients of 1/(1-t^4): True
+d = 4: m(4,k) = coefficients of 1/((1-t^2)(1-t^3)): True
+negative control d = 5: 1/((1-t^4)(1-t^8)) is wrong: False ; m(5,k) = [1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3]
+dim of common kernel of raising and lowering = m(d,k):
+  (d,k) = (2,1): kernel 0, Cayley-Sylvester 0
+  (d,k) = (2,2): kernel 1, Cayley-Sylvester 1
+  (d,k) = (2,4): kernel 1, Cayley-Sylvester 1
+  (d,k) = (3,2): kernel 0, Cayley-Sylvester 0
+  (d,k) = (3,4): kernel 1, Cayley-Sylvester 1
+  (d,k) = (4,2): kernel 1, Cayley-Sylvester 1
+  (d,k) = (4,3): kernel 1, Cayley-Sylvester 1
+  (d,k) = (4,4): kernel 1, Cayley-Sylvester 1
+  (d,k) = (5,4): kernel 1, Cayley-Sylvester 1
+  (d,k) = (6,2): kernel 1, Cayley-Sylvester 1
+  (d,k) = (6,3): kernel 0, Cayley-Sylvester 0
+quadratic: discrim killed: True ; a0 killed: False
+cubic: Cubic.discr killed: True
+quartic: I killed: True ; J killed: True
+quartic: Jacobian of (I, J) in (a0..a4) has rank 2 (algebraic independence): True
+I, J at f and at g.f (det g = 1): 31 31 -2959 -2959
+ArithStat checks: x^4 - y^4 has I = -12 , J = 0
+negative control F_2: middle coefficient a1 of a binary quadratic is SL_2(F_2)-invariant: True (a degree-1 invariant, while m(2,1) = 0 )

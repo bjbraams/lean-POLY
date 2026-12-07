@@ -1,0 +1,11 @@
+trinomials x^n + e x^m + e', 3 <= n <= 30, 1 <= m, 2m < n: 840
+exceptional cases (all of the form (x^2d + e^m1 e'^n1 x^d + 1) * irreducible): 98
+common roots with the reversal divide x^(6d) - 1 in every case
+negative control: the factor with the opposite middle sign never divides (checked)
+== n = 2m excluded: x^36 - x^18 + 1 = irreducible ; Phi_108 equal: True
+   x^4 + x^2 + 1 = (x**2 - x + 1)*(x**2 + x + 1) (n = 2m, exceptional pattern not covered)
+== Selmer: x^n + x + 1
+irreducible iff n = 2 or n mod 3 != 2, for n = 1..30; x^5 + x + 1 = (x**2 + x + 1)*(x**3 - x**2 + 1)
+x^n - x - 1 irreducible for n = 2..30: True
+== common roots with the mirror for every 0 < m < n <= 24 (not only 2m < n)
+violations of z^(6d) = 1: []

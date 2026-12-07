@@ -1,0 +1,10 @@
+  (a) p=2, k=2: 2676 instances (h monic of degree <= 2), a lift exists in all; 1764 with p | lc(f) or f = 0, 1622 with deg f != deg g + deg h
+  (a) p=2, k=3: 2676 instances (h monic of degree <= 2), a lift exists in all; 1764 with p | lc(f) or f = 0, 1622 with deg f != deg g + deg h
+  (a) p=3, k=2: 1288 instances (h monic of degree <= 2), a lift exists in all; 4 with p | lc(f) or f = 0, 188 with deg f != deg g + deg h
+  (a) p=3, k=3: 1044 instances (h monic of degree <= 1), a lift exists in all; 516 with p | lc(f) or f = 0, 450 with deg f != deg g + deg h
+  (a) p=2, k=4: 516 instances (h monic of degree <= 1), a lift exists in all; 332 with p | lc(f) or f = 0, 290 with deg f != deg g + deg h
+  (b) p=2, l=2: 2164 instances (g of degree <= 2, cofactor of degree <= 1, u monic of degree <= 2), 1312 with p | lc(f): u divides g modulo p^l in all
+  (b) p=2, l=3: 2164 instances (g of degree <= 2, cofactor of degree <= 1, u monic of degree <= 2), 1312 with p | lc(f): u divides g modulo p^l in all
+  (b) p=3, l=2: 22192 instances (g of degree <= 2, cofactor of degree <= 1, u monic of degree <= 2), 9792 with p | lc(f): u divides g modulo p^l in all
+  (b) control f=(X-1)(X-6), p=5, g=X-1, u=X-6: u|f mod 25: True  u|g mod 5: True  u|g mod 25: False
+  (c) f=2X+2, p=2, u=X: f - 2u = 0 mod 2: True ; monic lifts v with f = 2v mod 4: []

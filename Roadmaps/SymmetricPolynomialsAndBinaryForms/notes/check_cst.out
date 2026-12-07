@@ -1,0 +1,7 @@
+S_3 on F_5^3 (nonmodular): |G| = 6, prod d = 6, sum d = 6, n + #pseudoreflections = 6 (expect equal)
+mu_3 = <2> on F_7 (nonmodular): |G| = 3, prod d = 3, sum d = 3, n + #pseudoreflections = 3 (expect equal)
+GL_2(F_2) on F_2^2 (modular): |G| = 6, prod d = 6, sum d = 5, n + #pseudoreflections = 5 (equal here by accident)
+GL_2(F_3) on F_3^2 (modular): |G| = 48, prod d = 48, sum d = 14, n + #pseudoreflections = 22 (negative control: product holds, sum fails)
+{±1} on F_5^2: pseudoreflections = 0 (negative control: pseudoreflection subgroup is trivial, invariants x^2, xy, y^2 satisfy (xy)^2 = x^2 y^2, so not polynomial)
+degree comparison H = 1 <= S_3: True
+S_3 Hilbert series = 1/((1-t)(1-t^2)(1-t^3)) up to degree 12: True

@@ -1,0 +1,17 @@
+  (a) q=2: 89 polynomials f of degree <= 6 with >= 2 distinct factors (0 not monic, 48 not squarefree), 129 pairs: the fixed elements agreeing at g1, g2 form a hyperplane
+  (a) q=3: 152 polynomials f of degree <= 4 with >= 2 distinct factors (76 not monic, 54 not squarefree), 204 pairs: the fixed elements agreeing at g1, g2 form a hyperplane
+  (a) q=4: 138 polynomials f of degree <= 3 with >= 2 distinct factors (92 not monic, 36 not squarefree), 162 pairs: the fixed elements agreeing at g1, g2 form a hyperplane
+  (a) q=5: 360 polynomials f of degree <= 3 with >= 2 distinct factors (270 not monic, 80 not squarefree), 440 pairs: the fixed elements agreeing at g1, g2 form a hyperplane
+  (b) q=3, f=X(X+1), S=[]: count 1, count * 4 = 4
+  (b) q=3, f=X(X+1), S=[(0, 1)]: count 1, count * 4 = 4
+  (b) q=3, f=X(X+1), S=[(0, 1), (2, 1)]: count 1, count * 4 = 4
+  (b) q=3, f=X(X+1), S=[(2, 1)]: count 1, count * 4 = 4
+  (b) q=3, f=X(X+1), S=[(0, 1), (1, 0, 1), (1, 1)]: count 1, count * 4 = 4
+  (b) q=2, f=X(X+1), S=[]: count 1, count * 4 = 4
+  (b) q=2, f=X(X+1), S=[(0, 1)]: count 1, count * 4 = 4
+  (b) q=2, f=X(X+1), S=[(0, 1), (1, 1, 1)]: count 1, count * 4 = 4
+  (b) q=2, f=X(X+1), S=[(1, 1, 1)]: count 1, count * 4 = 4
+  (c) q=2: prod_c (h - c) = h^q - h for all 32 polynomials h of degree <= 4 (0 and constants included)
+  (c) q=3: prod_c (h - c) = h^q - h for all 81 polynomials h of degree <= 3 (0 and constants included)
+  (c) q=4: prod_c (h - c) = h^q - h for all 64 polynomials h of degree <= 2 (0 and constants included)
+  (c) q=5: prod_c (h - c) = h^q - h for all 125 polynomials h of degree <= 2 (0 and constants included)

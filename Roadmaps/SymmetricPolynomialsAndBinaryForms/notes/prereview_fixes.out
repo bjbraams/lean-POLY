@@ -1,0 +1,8 @@
+F01: |G| = 4  invariant monomial degrees <= 6: [2, 4, 6]  N = 2  sum d = 2  n + N = 3  equal: False
+F01: faithful image: N = 1  2 == 1 + 1: True
+1.1: h2 == h1^2 - e2: True
+4.1: value at t = 1: 6  monomials x^a y^b, a < 2, b < 3: 6
+4.3: p = 2  invariant: True  equals the norm of y: True  J = d f2/dy = {(1, 0): 1}  product of degrees: 2
+4.3: p = 3  invariant: True  equals the norm of y: True  J = d f2/dy = {(2, 0): 2}  product of degrees: 3
+4.3: p = 5  invariant: True  equals the norm of y: True  J = d f2/dy = {(4, 0): 4}  product of degrees: 5
+4.3: p = 7  invariant: True  equals the norm of y: True  J = d f2/dy = {(6, 0): 6}  product of degrees: 7

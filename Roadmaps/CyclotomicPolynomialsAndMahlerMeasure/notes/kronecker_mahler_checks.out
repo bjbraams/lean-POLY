@@ -1,0 +1,49 @@
+== Layer 5: Kronecker
+ M(Phi1*Phi2*Phi3) = 1.0
+ M(-Phi3) = 1.0
+ M(x^2*Phi6) = 1.0
+ M(x^3-x-1 (control)) = 1.32471795724475
+ M(2x-1 (not monic, control)) = 2.0
+ M(x(x-1) (f(0)=0)) = 1.0
+ 2x-1: root 1/2 in the closed disc, f(0) = -1 != 0, leading coefficient 2: not +-prod Phi_n
+ x(x-1): monic, roots 0, 1 in the closed disc, f(0) = 0: not a product of Phi_n, but M = 1 and x(x-1) = X^1 * Phi_1 in the M = 1 classification
+== 2 cos(r pi)
+ r = 2/7: minpoly x**3 + x**2 - 2*x - 1, roots real in [-2,2]: True
+ r = 1/5: minpoly x**2 - x - 1, roots real in [-2,2]: True
+ r = 1/6: minpoly x**2 - 3, roots real in [-2,2]: True
+ r = 2/9: minpoly x**3 - 3*x + 1, roots real in [-2,2]: True
+ r = 1: minpoly x + 2, roots real in [-2,2]: True
+ r = 1/2: minpoly x, roots real in [-2,2]: True
+ r = 3/10: minpoly x**4 - 5*x**2 + 5, roots real in [-2,2]: True
+ golden ratio x^2-x-1: roots [-0.6180339887498949, 1.618033988749895], all in [-2,2]: True
+ 1+sqrt2: x^2-2x-1: roots [-0.41421356237309503, 2.414213562373095], all in [-2,2]: False
+ x^3-3x+1: roots [-1.8793852415718169, 0.3472963553338607, 1.532088886237956], all in [-2,2]: True
+ x^2-5 (sqrt5): roots [-2.23606797749979, 2.23606797749979], all in [-2,2]: False
+ golden ratio = 2cos(pi/5): -1.9722e-31
+ control beta = 1/2: real, in [-2,2], not integral; 2cos(r pi) = 1/2 would give cos(r pi) = 1/4, excluded by Niven (rational values of 2cos(r pi) are 0, +-1, +-2)
+== Layer 6: several variables
+ Smyth: m(1+x+y) = 3sqrt3/(4pi) L(chi_-3, 2) = 0.323065947219
+ m(1+x+y), iterated Jensen (x inner): 0.323066
+ m(1+x+y), direct midpoint grid 1500^2: 0.323066
+ m(x+y) = 0.0  (expected 0)
+ m(2+xy) = 0.693147  log 2 = 0.693147
+ m((1+x+y)(2+x)) direct = 1.01621  m(1+x+y)+log2 = 1.01621
+ one variable: m(x-2) = 0.693147
+ non-injective rename control: m(1+2x) = 0.6931471805599453  vs m(1+x+y) = 0.32306594721945053
+ m(1+x^2+y^3) direct = 0.32307  = m(1+x+y) = 0.32307
+ exponent 0 control: 1 + x^0 + y = 2 + y, m = log 2 = 0.69315
+ P = y + (2+y)x: m(P) = 0.693147  m(lc) = m(2+y) = 0.693147
+ P = 1 + x + y: m(lc) = m(1) = 0 <= 0.323066
+ P = x y - 3 as poly in x: lc = y, m(lc) = 0 <= m(P) = 1.098612
+ integer 1+x+y: m = 0.323066
+ integer x-y: m = 0.0
+ integer 1+x+y-xy: m = 0.583122
+ integer 2xy+x+y+3: m = 1.098612
+ control 1/2 + x/4 (not integral): m = log(1/2) = -0.693147
+ (1+x)(1+y): M = 1.000173, L = 4, 2^(d1+d2) M = 4.000693, sqrt(sum a^2) = 2.000000; M <= l2 <= L: True, L <= 2^d M: True
+ 1+x+y: M = 1.381356, L = 3, 2^(d1+d2) M = 5.525426, sqrt(sum a^2) = 1.732051; M <= l2 <= L: True, L <= 2^d M: True
+ 1+x+y-xy: M = 1.791623, L = 4, 2^(d1+d2) M = 7.166491, sqrt(sum a^2) = 2.000000; M <= l2 <= L: True, L <= 2^d M: True
+ (1+x)^2(1+y): M = 1.000173, L = 8, 2^(d1+d2) M = 8.001386, sqrt(sum a^2) = 3.464102; M <= l2 <= L: True, L <= 2^d M: True
+ (1+x)^2(1+y): coefficient 2 at x y^0 vs C(2,1) C(1,0) M = 2: sharp
+ control: without the binomial factors, |a| <= M fails: 2 > 1
+ Catalan control: m(1+x+y-xy) = 2/pi * G = 0.583122
