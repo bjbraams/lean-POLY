@@ -211,12 +211,41 @@ theorem natDegree_xgcdRemainder_lt (f g : F[X]) {i : ℕ} (hi : 1 ≤ i)
 (von zur Gathen–Gerhard, Lemma 3.8, p. 49.) -/
 theorem gcd_xgcdRemainder [DecidableEq F] (f g : F[X]) (i : ℕ) :
     gcd (xgcdRemainder f g i) (xgcdRemainder f g (i + 1)) = gcd f g := by
-  sorry
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    rw [← ih, xgcdRemainder_add_two, gcd_comm (xgcdRemainder f g i)]
+    refine gcd_eq_of_dvd_sub_right ⟨-(xgcdRemainder f g i / xgcdRemainder f g (i + 1)), ?_⟩
+    rw [EuclideanDomain.mod_eq_sub_mul_div]
+    ring
+
+/-- If the remainders `r₁, …, r_k` (with `k ≥ 1`) are nonzero, then
+`deg r_k + (k - 1) ≤ deg g`. -/
+theorem natDegree_xgcdRemainder_add_le (f g : F[X]) {k : ℕ} (hk : 1 ≤ k)
+    (h : ∀ i, 1 ≤ i → i ≤ k → xgcdRemainder f g i ≠ 0) :
+    (xgcdRemainder f g k).natDegree + (k - 1) ≤ g.natDegree := by
+  induction k with
+  | zero => omega
+  | succ k ih =>
+    rcases Nat.eq_zero_or_pos k with rfl | hk0
+    · simp
+    have h1 := ih hk0 fun i hi hik ↦ h i hi (by omega)
+    have h2 := natDegree_xgcdRemainder_lt f g hk0 (h k hk0 (by omega)) (h (k + 1) hk le_rfl)
+    omega
 
 /-- The Euclidean remainder sequence of `f ≠ 0` and `g` terminates: it has a length `ℓ`.
 (von zur Gathen–Gerhard, Corollary 3.9, p. 51.) -/
 theorem exists_isXgcdLength {f : F[X]} (hf : f ≠ 0) (g : F[X]) : ∃ ℓ, IsXgcdLength f g ℓ := by
-  sorry
+  classical
+  have hex : ∃ i, xgcdRemainder f g (i + 1) = 0 := by
+    by_contra! hne
+    have := natDegree_xgcdRemainder_add_le f g (k := g.natDegree + 2) (by omega)
+      fun i hi _ ↦ by simpa [Nat.sub_add_cancel hi] using hne (i - 1)
+    omega
+  refine ⟨Nat.find hex, fun i hi ↦ ?_, Nat.find_spec hex⟩
+  rcases i with _ | i
+  · simpa using hf
+  · exact Nat.find_min hex (by omega)
 
 /-- The length of the Euclidean remainder sequence is unique. -/
 theorem IsXgcdLength.unique {f g : F[X]} {ℓ ℓ' : ℕ} (h : IsXgcdLength f g ℓ)
@@ -230,7 +259,38 @@ theorem IsXgcdLength.unique {f g : F[X]} {ℓ ℓ' : ℕ} (h : IsXgcdLength f g 
 and `g`, then `ℓ ≤ deg g + 1`. (von zur Gathen–Gerhard, Corollary 3.9, p. 51.) -/
 theorem IsXgcdLength.le {f g : F[X]} {ℓ : ℕ} (h : IsXgcdLength f g ℓ) :
     ℓ ≤ g.natDegree + 1 := by
-  sorry
+  rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
+  · omega
+  have := natDegree_xgcdRemainder_add_le f g hℓ fun i _ hi ↦ h.1 i hi
+  omega
+
+/-- Along the Euclidean remainder sequence, `deg rᵢ ≤ deg g` for `1 ≤ i ≤ ℓ`. -/
+theorem IsXgcdLength.natDegree_xgcdRemainder_le {f g : F[X]} {ℓ : ℕ} (h : IsXgcdLength f g ℓ)
+    {i : ℕ} (hi : 1 ≤ i) (hiℓ : i ≤ ℓ) : (xgcdRemainder f g i).natDegree ≤ g.natDegree := by
+  have := natDegree_xgcdRemainder_add_le f g hi fun j _ hj ↦ h.1 j (by omega)
+  omega
+
+/-- Along the Euclidean remainder sequence, `deg rᵢ₊₁ < deg rᵢ` for `1 ≤ i < ℓ`. -/
+theorem IsXgcdLength.natDegree_xgcdRemainder_lt {f g : F[X]} {ℓ : ℕ} (h : IsXgcdLength f g ℓ)
+    {i : ℕ} (hi : 1 ≤ i) (hiℓ : i < ℓ) :
+    (xgcdRemainder f g (i + 1)).natDegree < (xgcdRemainder f g i).natDegree :=
+  Polynomial.natDegree_xgcdRemainder_lt f g hi (h.1 i hiℓ.le) (h.1 (i + 1) hiℓ)
+
+/-- If `deg g ≤ deg f`, then `deg rᵢ₊₁ ≤ deg rᵢ` for `i < ℓ`. -/
+theorem IsXgcdLength.natDegree_xgcdRemainder_succ_le {f g : F[X]} {ℓ : ℕ}
+    (h : IsXgcdLength f g ℓ) (hfg : g.natDegree ≤ f.natDegree) {i : ℕ} (hiℓ : i + 1 ≤ ℓ) :
+    (xgcdRemainder f g (i + 1)).natDegree ≤ (xgcdRemainder f g i).natDegree := by
+  rcases i with _ | i
+  · simpa using hfg
+  exact (h.natDegree_xgcdRemainder_lt (by omega) (by omega)).le
+
+/-- If `deg g ≤ deg f`, then `deg rᵢ ≤ deg f` for `i ≤ ℓ`. -/
+theorem IsXgcdLength.natDegree_xgcdRemainder_le_left {f g : F[X]} {ℓ : ℕ}
+    (h : IsXgcdLength f g ℓ) (hfg : g.natDegree ≤ f.natDegree) {i : ℕ} (hiℓ : i ≤ ℓ) :
+    (xgcdRemainder f g i).natDegree ≤ f.natDegree := by
+  rcases i with _ | i
+  · simp
+  exact (h.natDegree_xgcdRemainder_le (by omega) hiℓ).trans hfg
 
 /-- **The last remainder.** If `ℓ` is the length of the Euclidean remainder sequence of `f` and
 `g`, then `r_ℓ` is the nonzero scalar `lc(r_ℓ)` times the monic `gcd(f, g)`.
@@ -238,7 +298,34 @@ theorem IsXgcdLength.le {f g : F[X]} {ℓ : ℕ} (h : IsXgcdLength f g ℓ) :
 theorem IsXgcdLength.xgcdRemainder_eq [DecidableEq F] {f g : F[X]} {ℓ : ℕ}
     (h : IsXgcdLength f g ℓ) :
     xgcdRemainder f g ℓ = C (xgcdRemainder f g ℓ).leadingCoeff * gcd f g := by
-  sorry
+  rw [← gcd_xgcdRemainder f g ℓ, h.2, gcd_zero_right, leadingCoeff_mul_normalize]
+
+/-- If `p, q ≠ 0` and `deg q ≤ deg p`, then the quotient `p / q` is nonzero of degree
+`deg p - deg q`. -/
+theorem natDegree_div_eq {p q : F[X]} (hp : p ≠ 0) (hq : q ≠ 0)
+    (h : q.natDegree ≤ p.natDegree) :
+    p / q ≠ 0 ∧ (p / q).natDegree = p.natDegree - q.natDegree := by
+  have hdeg : q.degree ≤ p.degree := by
+    rw [degree_eq_natDegree hp, degree_eq_natDegree hq]
+    exact_mod_cast h
+  have hne : p / q ≠ 0 := fun h0 ↦ ((Polynomial.div_eq_zero_iff hq).mp h0).not_ge hdeg
+  refine ⟨hne, ?_⟩
+  have h2 := degree_add_div hq hdeg
+  rw [degree_eq_natDegree hp, degree_eq_natDegree hq, degree_eq_natDegree hne] at h2
+  have h3 : q.natDegree + (p / q).natDegree = p.natDegree := by exact_mod_cast h2
+  omega
+
+/-- One step of the cofactor recursion: if `deg v = N - b`, `q ≠ 0` with `deg q = b - c`,
+`c ≤ b ≤ N` and `deg u < N - c`, then `deg (u - q v) = N - c`. -/
+theorem degree_sub_mul_eq {u v q : F[X]} {N b c : ℕ} (hv : v.degree = ((N - b : ℕ) : WithBot ℕ))
+    (hq : q ≠ 0) (hqd : q.natDegree = b - c) (hcb : c ≤ b) (hbN : b ≤ N)
+    (hu : u.degree < ((N - c : ℕ) : WithBot ℕ)) :
+    (u - q * v).degree = ((N - c : ℕ) : WithBot ℕ) := by
+  have hqv : (q * v).degree = ((N - c : ℕ) : WithBot ℕ) := by
+    rw [degree_mul, hv, degree_eq_natDegree hq, hqd, ← Nat.cast_add]
+    congr 1
+    omega
+  rw [degree_sub_eq_right_of_degree_lt (hqv ▸ hu), hqv]
 
 /-- **Degrees of the cofactors `sᵢ`.** Let `ℓ` be the length of the Euclidean remainder sequence
 of `f` and `g`. For `2 ≤ i ≤ ℓ + 1`, `deg sᵢ = deg g - deg rᵢ₋₁` (in particular `sᵢ ≠ 0`); here
@@ -248,7 +335,28 @@ theorem IsXgcdLength.degree_xgcdCofactorLeft {f g : F[X]} {ℓ : ℕ} (h : IsXgc
     {i : ℕ} (hi : 2 ≤ i) (hiℓ : i ≤ ℓ + 1) :
     (xgcdCofactorLeft f g i).degree =
       ((g.natDegree - (xgcdRemainder f g (i - 1)).natDegree : ℕ) : WithBot ℕ) := by
-  sorry
+  induction i using Nat.strong_induction_on with
+  | _ i ih =>
+    match i, ih with
+    | 0, _ | 1, _ => omega
+    | 2, _ => simp [xgcdCofactorLeft_add_two f g 0]
+    | k + 3, ih =>
+      have hk1 := h.1 (k + 1) (by omega)
+      have hk2 := h.1 (k + 2) (by omega)
+      have hlt := h.natDegree_xgcdRemainder_lt (i := k + 1) (by omega) (by omega)
+      have hle := h.natDegree_xgcdRemainder_le (i := k + 1) (by omega) (by omega)
+      obtain ⟨hq, hqd⟩ := natDegree_div_eq hk1 hk2 hlt.le
+      rw [xgcdCofactorLeft_add_two, xgcdQuotient_succ]
+      refine degree_sub_mul_eq (ih (k + 2) (by omega) (by omega) (by omega)) hq hqd hlt.le hle ?_
+      rcases k with _ | k
+      · simp
+      have e1 : k + 2 - 1 = k + 1 := rfl
+      have e2 : k + 1 + 3 - 1 = k + 1 + 1 + 1 := rfl
+      have a1 := h.natDegree_xgcdRemainder_lt (i := k + 1) (by omega) (by omega)
+      have a2 := h.natDegree_xgcdRemainder_le (i := k + 1) (by omega) (by omega)
+      rw [ih (k + 2) (by omega) (by omega) (by omega), e1, e2]
+      exact_mod_cast (by omega : g.natDegree - (xgcdRemainder f g (k + 1)).natDegree <
+        g.natDegree - (xgcdRemainder f g (k + 1 + 1 + 1)).natDegree)
 
 /-- **Degrees of the cofactors `tᵢ`.** Let `deg g ≤ deg f`, and let `ℓ` be
 the length of their Euclidean remainder sequence. For `1 ≤ i ≤ ℓ + 1`,
@@ -258,7 +366,28 @@ theorem IsXgcdLength.degree_xgcdCofactorRight {f g : F[X]} {ℓ : ℕ} (h : IsXg
     (hfg : g.natDegree ≤ f.natDegree) {i : ℕ} (hi : 1 ≤ i) (hiℓ : i ≤ ℓ + 1) :
     (xgcdCofactorRight f g i).degree =
       ((f.natDegree - (xgcdRemainder f g (i - 1)).natDegree : ℕ) : WithBot ℕ) := by
-  sorry
+  induction i using Nat.strong_induction_on with
+  | _ i ih =>
+    match i, ih with
+    | 0, _ => omega
+    | 1, _ => simp
+    | k + 2, ih =>
+      have hk0 := h.1 k (by omega)
+      have hk1 := h.1 (k + 1) (by omega)
+      have hdec := h.natDegree_xgcdRemainder_succ_le hfg (i := k) (by omega)
+      have hkf := h.natDegree_xgcdRemainder_le_left hfg (i := k) (by omega)
+      obtain ⟨hq, hqd⟩ := natDegree_div_eq hk0 hk1 hdec
+      rw [xgcdCofactorRight_add_two, xgcdQuotient_succ]
+      refine degree_sub_mul_eq (ih (k + 1) (by omega) (by omega) (by omega)) hq hqd hdec hkf ?_
+      rcases k with _ | k
+      · simp
+      have e1 : k + 1 + 2 - 1 = k + 1 + 1 := rfl
+      have a1 := h.natDegree_xgcdRemainder_lt (i := k + 1) (by omega) (by omega)
+      have a2 := h.natDegree_xgcdRemainder_succ_le hfg (i := k) (by omega)
+      have a3 := h.natDegree_xgcdRemainder_le_left hfg (i := k) (by omega)
+      rw [ih (k + 1) (by omega) (by omega) (by omega), Nat.add_sub_cancel, e1]
+      exact_mod_cast (by omega : f.natDegree - (xgcdRemainder f g k).natDegree <
+        f.natDegree - (xgcdRemainder f g (k + 1 + 1)).natDegree)
 
 /-- **Sum of the quotient degrees.** Let `deg g ≤ deg f`, and let `ℓ` be the
 length of their Euclidean remainder sequence. Then
@@ -270,7 +399,19 @@ theorem IsXgcdLength.sum_natDegree_xgcdQuotient {f g : F[X]} {ℓ : ℕ} (h : Is
     ∑ i ∈ Finset.Icc 1 ℓ, ((xgcdQuotient f g i).natDegree + 1) =
         f.natDegree - (xgcdRemainder f g ℓ).natDegree + ℓ ∧
       f.natDegree - (xgcdRemainder f g ℓ).natDegree + ℓ ≤ f.natDegree + g.natDegree + 1 := by
-  sorry
+  refine ⟨?_, by have := h.le; omega⟩
+  suffices ∀ L ≤ ℓ, ∑ i ∈ Finset.Icc 1 L, ((xgcdQuotient f g i).natDegree + 1) =
+      f.natDegree - (xgcdRemainder f g L).natDegree + L ∧
+        (xgcdRemainder f g L).natDegree ≤ f.natDegree from (this ℓ le_rfl).1
+  intro L hL
+  induction L with
+  | zero => simp
+  | succ L ih =>
+    obtain ⟨ih1, ih2⟩ := ih (by omega)
+    have hdec := h.natDegree_xgcdRemainder_succ_le hfg (i := L) hL
+    obtain ⟨-, hqd⟩ := natDegree_div_eq (h.1 L (by omega)) (h.1 (L + 1) hL) hdec
+    rw [Finset.sum_Icc_succ_top (by omega), ih1, xgcdQuotient_succ, hqd]
+    omega
 
 end Polynomial
 

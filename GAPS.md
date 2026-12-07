@@ -476,8 +476,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-real-roots-counting-and-isolation
   variations of the coefficients of $(1+x)^nf((a+bx)/(1+x))$, equivalently of $f$ in the
   Bernstein basis of $[a,b]$. Then $V_{a,b}(f)$ is at least the number of roots in $(a,b)$
   counted with multiplicity and the difference is even. For squarefree $f$: if $f$ has no root
-  in the closed disc with diameter $[a,b]$ then $V_{a,b}(f)=0$, and if $f$ has exactly one root
-  in the union of the two closed discs of radius $(b-a)/\sqrt3$ centred at
+  in the closed disc with diameter $[a,b]$ then $V_{a,b}(f)=0$, and if $f(a)f(b)\ne0$ and $f$
+  has exactly one root in the union of the two closed discs of radius $(b-a)/\sqrt3$ centred at
   $\frac{a+b}2\pm\frac{b-a}{2\sqrt3}i$ then $V_{a,b}(f)=1$; consequently, if $f(a)f(b)\ne0$ and
   $2(b-a)$ is smaller than the minimal distance between two roots of $f$ in $R[i]$, then
   $V_{a,b}(f)\in\{0,1\}$ equals the number of roots in $(a,b)$; over $\mathbb R$, bisection

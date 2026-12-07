@@ -8,6 +8,24 @@ module
 public import TauCeti.RepresentationTheory.Pseudoreflection
 public import TauCeti.RepresentationTheory.SymmetricAlgebra.Basic
 import TauCeti.RepresentationTheory.SymmetricAlgebra.ShephardTodd
+import TauCeti.RepresentationTheory.SymmetricAlgebra.Degrees
+import TauCeti.RepresentationTheory.SymmetricAlgebra.Galois
+import TauCeti.RepresentationTheory.SymmetricAlgebra.FiniteType
+import TauCeti.RepresentationTheory.Dual
+import POLY.Invariants.SymmetricFree
+import POLY.Invariants.ShephardToddConverse
+import TauCeti.Data.Multiset.CountLE
+import TauCeti.RepresentationTheory.SymmetricAlgebra.Hyperplane.Product
+import TauCeti.RepresentationTheory.SymmetricAlgebra.Inertia
+import TauCeti.RepresentationTheory.ReflectingHyperplane
+import TauCeti.LinearAlgebra.SymmetricAlgebra.UniqueFactorization
+import TauCeti.LinearAlgebra.SymmetricAlgebra.Prime
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.Algebra.MvPolynomial.Nilpotent
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import POLY.Invariants.ShephardToddJacobian
+import POLY.Invariants.ShephardToddSum
+import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # The Chevalley–Shephard–Todd theorem in the non-modular case
@@ -23,11 +41,33 @@ TauCeti proves, in the namespace `Representation`, the forward direction, freene
 over `K[x]^G`, uniqueness of the degrees and the Hilbert series `∏ᵢ (1 - t ^ dᵢ)⁻¹` whenever
 `|G|` is invertible
 (`exists_bijective_aeval_symmetricAlgebraInvariants_dual_of_pseudoreflectionSubgroup_eq_top`
-and the files it cites), and the converse and both degree formulas in characteristic `0`
-(`pseudoreflectionSubgroup_eq_top_iff_exists_bijective_aeval_symmetricAlgebraInvariants_dual`,
-`prod_eq_card_of_bijective_aeval_symmetricAlgebraInvariants`,
-`sum_sub_one_eq_card_of_bijective_aeval_symmetricAlgebraInvariants_dual`). The
-statements here assume only that `|G|` is invertible in `K`.
+and the files it cites), and the converse and both degree formulas in characteristic `0` by
+Molien's formula. The statements here assume only that `|G|` is invertible in `K`, and the
+proofs avoid Molien's formula.
+
+The product formula holds for any faithful action: `Sym(V*)` has rank `∏ᵢ dᵢ` over `K[f]`
+(`POLY.SymmetricAlgebra.finrank_adjoin_eq_prod`) and rank `|G|` over `Sym(V*)^G` by TauCeti's
+`Representation.finrank_symmetricAlgebraInvariants`; the number of basic invariants is `dim V` by
+TauCeti's `Representation.card_eq_finrank_of_bijective_aeval_symmetricAlgebraInvariants`.
+
+The converse compares `G` with its pseudoreflection subgroup `H`. Both invariant rings are
+polynomial (for `H` by the forward direction), and `Sym(V*)^H` is unramified over `Sym(V*)^G` in
+codimension one by TauCeti's `Representation.inertia_quotient_pseudoreflectionSubgroup_eq_bot`, so
+the Jacobian of the substitution expressing the `fᵢ` in the generators of `Sym(V*)^H` is a
+nonzero constant (`POLY.Representation.sum_sub_one_eq_of_pseudoreflectionSubgroup`). Hence both
+systems of degrees have the same sum; as `Sym(V*)^G ⊆ Sym(V*)^H`, the degrees of `H` are termwise
+at most those of `G` (TauCeti's `Representation.card_filter_le_le_card_filter_le_of_comp_subtype`
+and `Multiset.eq_of_forall_countP_le_le_of_sum_le`), so they coincide, and the product formula
+gives `|H| = |G|`.
+
+The sum formula identifies the Jacobian `J` of the `fᵢ` up to a scalar with
+`∏_H ℓ_H ^ (e_H - 1)` over the reflecting hyperplanes `H = ker ℓ_H`, where `e_H` is the order of
+the pointwise stabilizer of `H`. TauCeti proves divisibility
+(`Representation.prod_dual_inertia_sub_one_dvd_jacobian`) and that `∑_H (e_H - 1)` counts the
+pseudoreflections (`Representation.sum_card_dual_inertia_sub_one_eq_card_pseudoreflections`); the
+upper bounds on the multiplicities are in `POLY.Invariants.ShephardToddSum`. TauCeti's
+`Representation.exists_eq_span_singleton_ι_and_ker_eq_of_mem_inertia` identifies the primes with
+nontrivial inertia.
 
 ## Main results
 
@@ -57,6 +97,69 @@ namespace Representation
 variable {K G V : Type*} [Field K] [Group G] [Fintype G] [Invertible (Fintype.card G : K)]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] (ρ : _root_.Representation K G V)
 
+section Product
+
+variable {ι : Type*} [Fintype ι] {f : ι → ρ.dual.symmetricAlgebraInvariants} {d : ι → ℕ}
+
+omit [Invertible (Fintype.card G : K)] in
+/-- **The product of the degrees.** Let a finite group act faithfully and linearly on a
+finite-dimensional vector space `V` over a field in which `|G|` is invertible. If the polynomial
+invariants `Sym(V*)^G` form a polynomial algebra on invariants `fᵢ` homogeneous of degrees `dᵢ`,
+then `∏ dᵢ = |G|`. Benson, proof of Theorem 7.2.1, p. 85. -/
+theorem prod_eq_card_of_bijective_aeval (hρ : Function.Injective ρ)
+    (hf : ∀ i, (f i : SymmetricAlgebra K (Dual K V)) ∈ homogeneousSubmodule K (Dual K V) (d i))
+    (hbij : Function.Bijective (MvPolynomial.aeval (R := K) f)) :
+    ∏ i, d i = Fintype.card G := by
+  classical
+  -- Reindex the basic invariants by `Fin n`, where `n = dim V*`.
+  have hcard : Fintype.card ι = finrank K (Dual K V) := by
+    rw [← Nat.card_eq_fintype_card]
+    exact ρ.dual.card_eq_finrank_of_bijective_aeval_symmetricAlgebraInvariants hbij
+  let e := Fintype.equivFinOfCardEq hcard
+  set θ : Fin (finrank K (Dual K V)) → ρ.dual.symmetricAlgebraInvariants := f ∘ e.symm
+  have hθ : ∀ j, (θ j : SymmetricAlgebra K (Dual K V)) ∈
+      homogeneousSubmodule K (Dual K V) (d (e.symm j)) := fun j ↦ hf (e.symm j)
+  have hind : AlgebraicIndependent K θ :=
+    (algebraicIndependent_iff_injective_aeval.2 hbij.1).comp _ e.symm.injective
+  -- `K[θ]` is all of `Sym(V*)^G`.
+  have htop : Algebra.adjoin K (Set.range θ) = ⊤ := by
+    rw [eq_top_iff]
+    intro x _
+    rw [Set.range_comp, e.symm.surjective.range_eq, Set.image_univ,
+      Algebra.adjoin_range_eq_range_aeval, AlgHom.mem_range]
+    exact hbij.2 x
+  have hx (x : ρ.dual.symmetricAlgebraInvariants) : x ∈ Algebra.adjoin K (Set.range θ) := by
+    rw [htop]
+    exact Algebra.mem_top
+  have hfin : Module.Finite (Algebra.adjoin K (Set.range θ))
+      ρ.dual.symmetricAlgebraInvariants := by
+    refine ⟨⟨{1}, eq_top_iff.2 fun x _ ↦ ?_⟩⟩
+    rw [Finset.coe_singleton, Submodule.mem_span_singleton]
+    exact ⟨⟨x, hx x⟩, mul_one x⟩
+  have hQS : Module.Finite K (SymmetricAlgebra K (Dual K V) ⧸
+      Ideal.ofList (List.ofFn fun j ↦ (θ j : SymmetricAlgebra K (Dual K V)))) := by
+    have : Module.Finite K
+        (ρ.dual.symmetricAlgebraInvariants ⧸ Ideal.ofList (List.ofFn θ)) :=
+      POLY.GradedAlgebra.finite_quotient_of_finite_adjoin hfin
+    have := POLY.GradedAlgebra.finite_quotient_map_of_finite (K := K)
+      (B := SymmetricAlgebra K (Dual K V)) (Ideal.ofList (List.ofFn θ))
+    rwa [Ideal.map_ofList, List.map_ofFn] at this
+  have hS := POLY.SymmetricAlgebra.finrank_adjoin_eq_prod rfl hθ
+    (hind.map' (f := ρ.dual.symmetricAlgebraInvariants.val) Subtype.val_injective)
+  rw [e.symm.prod_comp d] at hS
+  -- The subalgebra generated by the `θ j` in `Sym(V*)` is `Sym(V*)^G`.
+  have hmap : Algebra.adjoin K (Set.range fun j ↦ (θ j : SymmetricAlgebra K (Dual K V))) =
+      ρ.dual.symmetricAlgebraInvariants := by
+    have h := congrArg (Subalgebra.map ρ.dual.symmetricAlgebraInvariants.val) htop
+    rw [AlgHom.map_adjoin, ← Set.range_comp, Algebra.map_top, Subalgebra.range_val] at h
+    exact h
+  rw [← hS, Algebra.finrank_eq_of_equiv_equiv (Subalgebra.equivOfEq _ _ hmap).toRingEquiv
+      (RingEquiv.refl _) (by ext; rfl),
+    ρ.dual.finrank_symmetricAlgebraInvariants (ρ.dual_injective_iff.2 hρ),
+    Nat.card_eq_fintype_card]
+
+end Product
+
 /-- **The converse of the Chevalley–Shephard–Todd theorem (Serre).** Let a finite group act
 faithfully and linearly on a finite-dimensional vector space `V` over a field in which `|G|` is
 invertible. If the polynomial invariants `Sym(V*)^G` form a polynomial algebra on `dim V`
@@ -68,7 +171,53 @@ theorem pseudoreflectionSubgroup_eq_top_of_bijective_aeval (hρ : Function.Injec
       homogeneousSubmodule K (Dual K V) d)
     (hbij : Function.Bijective (MvPolynomial.aeval (R := K) f)) :
     ρ.pseudoreflectionSubgroup = ⊤ := by
-  sorry
+  classical
+  choose d hd0 hd using hf
+  set H := ρ.pseudoreflectionSubgroup with hHdef
+  -- `H` is generated by its own pseudoreflections, so its invariants are polynomial, on
+  -- homogeneous invariants `g k` of degrees `e k`.
+  have hH : _root_.Representation.pseudoreflectionSubgroup (ρ.comp H.subtype) = ⊤ :=
+    pseudoreflectionSubgroup_comp_subtype_pseudoreflectionSubgroup ρ
+  have : Invertible (Fintype.card H : K) := invertibleOfNonzero fun h ↦ by
+    obtain ⟨k, hk⟩ := Subgroup.card_subgroup_dvd_card H
+    have h' := congrArg (Nat.cast : ℕ → K) hk
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Nat.cast_mul, h, zero_mul] at h'
+    exact (Invertible.ne_zero (Fintype.card G : K)) h'
+  obtain ⟨g, hg, hgbij⟩ := by
+    open _root_.Representation in
+    exact exists_bijective_aeval_symmetricAlgebraInvariants_dual_of_pseudoreflectionSubgroup_eq_top
+      (ρ.comp H.subtype) hH
+  choose e he0 he using hg
+  -- The two systems of degrees have the same sum.
+  let b : Basis (Fin (finrank K V)) K (Dual K V) :=
+    Module.finBasisOfFinrankEq K (Dual K V) Subspace.dual_finrank_eq
+  have hsum : ∑ i, d i = ∑ k, e k := by
+    have h1 := sum_sub_one_eq_of_pseudoreflectionSubgroup ρ hρ b hd hbij he hgbij
+    have hd' : ∑ i, d i = ∑ i, (d i - 1) + ∑ _i : Fin (finrank K V), 1 := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun i _ ↦ (Nat.sub_add_cancel (hd0 i)).symm
+    have he' : ∑ k, e k = ∑ k, (e k - 1) + ∑ _k : Fin (finrank K V), 1 := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun k _ ↦ (Nat.sub_add_cancel (he0 k)).symm
+    rw [hd', he', h1]
+  -- Since `Sym(V*)^G ⊆ Sym(V*)^H`, there are at most as many `f i` of degree at most `n` as
+  -- `g k` (TauCeti's `card_filter_le_le_card_filter_le_of_comp_subtype`).
+  have hle (n : ℕ) : #{i | d i ≤ n} ≤ #{k | e k ≤ n} := by
+    revert g
+    rw [_root_.Representation.dual_comp]
+    intro g hgbij he
+    exact ρ.dual.card_filter_le_le_card_filter_le_of_comp_subtype hd hbij.1 he hgbij.2 n
+  -- So the two multisets of degrees coincide, and `#G = ∏ d i = ∏ e k = #H`.
+  have hmap : univ.val.map d = univ.val.map e :=
+    Multiset.eq_of_forall_countP_le_le_of_sum_le (by simp)
+      (fun n ↦ by simpa only [Multiset.countP_map, ← filter_val, card_val] using hle n)
+      (by rw [sum_map_val, sum_map_val, hsum])
+  have hGH : Fintype.card H = Fintype.card G := by
+    rw [← prod_eq_card_of_bijective_aeval ρ hρ hd hbij,
+      ← prod_eq_card_of_bijective_aeval (ρ.comp H.subtype) (hρ.comp Subtype.val_injective) he
+        hgbij,
+      ← prod_map_val, ← prod_map_val, hmap]
+  exact Subgroup.eq_top_of_card_eq H (by simpa only [Nat.card_eq_fintype_card] using hGH)
 
 /-- **The Chevalley–Shephard–Todd theorem.** Let a finite group act faithfully and linearly on a
 finite-dimensional vector space `V` over a field in which `|G|` is invertible. Then `G` is
@@ -86,17 +235,143 @@ theorem pseudoreflectionSubgroup_eq_top_iff_exists_bijective_aeval (hρ : Functi
   exact ρ.exists_bijective_aeval_symmetricAlgebraInvariants_dual_of_pseudoreflectionSubgroup_eq_top
     hG
 
-variable {ι : Type*} [Fintype ι] {f : ι → ρ.dual.symmetricAlgebraInvariants} {d : ι → ℕ}
-
-/-- **The product of the degrees.** Let a finite group act faithfully and linearly on a
-finite-dimensional vector space `V` over a field in which `|G|` is invertible. If the polynomial
-invariants `Sym(V*)^G` form a polynomial algebra on invariants `fᵢ` homogeneous of degrees `dᵢ`,
-then `∏ dᵢ = |G|`. Benson, proof of Theorem 7.2.1, p. 85. -/
-theorem prod_eq_card_of_bijective_aeval (hρ : Function.Injective ρ)
+open _root_.Representation in
+/-- The sum formula for basic invariants indexed like a basis `b` of `V*`. The Jacobian `J` of `f`
+is divisible by `D = ∏_H ℓ_H ^ (e_H - 1)` over the reflecting hyperplanes `H = ker ℓ_H`, where
+`e_H` is the order of the pointwise stabilizer `I_H` of `H` (TauCeti). The cofactor `J / D` is a
+unit: a prime factor `p` with trivial inertia does not divide `J`, and if the inertia of `p` is
+nontrivial then `p` is a multiple of some `ℓ_H`, while `ℓ_H ^ e_H` does not divide `J`, by the
+Chevalley–Shephard–Todd theorem and the product formula for `I_H`. Comparing degrees,
+`∑ (dᵢ - 1) = ∑_H (e_H - 1)`, the number of pseudoreflections (TauCeti). -/
+private theorem sum_sub_one_eq_card_aux (hρ : Function.Injective ρ) {σ : Type*} [Fintype σ]
+    [DecidableEq σ] (b : Basis σ K (Dual K V)) {f : σ → ρ.dual.symmetricAlgebraInvariants}
+    {d : σ → ℕ}
     (hf : ∀ i, (f i : SymmetricAlgebra K (Dual K V)) ∈ homogeneousSubmodule K (Dual K V) (d i))
-    (hbij : Function.Bijective (MvPolynomial.aeval (R := K) f)) :
-    ∏ i, d i = Fintype.card G := by
-  sorry
+    (hbij : Function.Bijective (MvPolynomial.aeval (R := K) f))
+    (hσ : Fintype.card σ = finrank K V) :
+    ∑ i, (d i - 1) = #{g | finrank K (V ⧸ (ρ g).fixedSubmodule) = 1} := by
+  classical
+  let := ρ.dual.symmetricAlgebraMulSemiringAction
+  have hG : (Nat.card G : K) ≠ 0 := by
+    rw [Nat.card_eq_fintype_card]
+    exact Invertible.ne_zero _
+  have : IsNoetherianRing (SymmetricAlgebra K (Dual K V)) :=
+    isNoetherianRing_of_ringEquiv _ (SymmetricAlgebra.equivMvPolynomial b).symm.toRingEquiv
+  choose ℓ hℓ hker using fun H : ρ.reflectingHyperplanes ↦
+    ρ.exists_dual_ker_eq_of_mem_reflectingHyperplanes H.property
+  set e : ρ.reflectingHyperplanes → ℕ := fun H ↦
+    Nat.card ((Ideal.span {SymmetricAlgebra.ι K (Dual K V) (ℓ H)}).inertia G) with he
+  set J := SymmetricAlgebra.jacobian b (fun i ↦ (f i : SymmetricAlgebra K (Dual K V)))
+  have hJ : J ≠ 0 := POLY.Representation.jacobian_ne_zero_of_surjective_aeval ρ.dual b hbij.2
+  obtain ⟨q, hq⟩ := ρ.prod_dual_inertia_sub_one_dvd_jacobian hG hρ b ℓ hker
+    (fun i ↦ (f i).property)
+  set D := ∏ H : ρ.reflectingHyperplanes, SymmetricAlgebra.ι K (Dual K V) (ℓ H) ^ (e H - 1)
+  have hfactor : J = D * q := hq
+  have hq0 : q ≠ 0 := right_ne_zero_of_mul (hfactor ▸ hJ)
+  -- The cofactor `q` is a unit.
+  have hqu : IsUnit q := by
+    by_contra hqu
+    obtain ⟨p, hp, hpq⟩ := WfDvdMonoid.exists_irreducible_factor hqu hq0
+    have hpp : Prime p := UniqueFactorizationMonoid.irreducible_iff_prime.1 hp
+    have : (Ideal.span {p}).IsPrime := (Ideal.span_singleton_prime hpp.ne_zero).2 hpp
+    have hJQ : J ∈ Ideal.span {p} :=
+      Ideal.mem_span_singleton.2 (hfactor ▸ dvd_mul_of_dvd_right hpq D)
+    by_cases hI : (Ideal.span {p}).inertia G = ⊥
+    · exact jacobian_notMem_of_inertia_eq_bot ρ b hbij.2 _ hI hJQ
+    -- A nontrivial inertia group: `p` is a multiple of a linear form `ℓ'` and `ker ℓ'` is a
+    -- reflecting hyperplane `H₀`.
+    obtain ⟨⟨γ, hγ⟩, hγ1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hI
+    have hQ1 : (Ideal.span {p}).height = 1 :=
+      Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
+        (mem_nonZeroDivisors_of_ne_zero hpp.ne_zero) hpp.not_isUnit
+    have hργ : ρ γ ≠ 1 := fun h ↦ hγ1 (Subtype.ext (hρ (h.trans (map_one ρ).symm)))
+    obtain ⟨ℓ', hℓ', hQℓ, hkerγ⟩ :=
+      ρ.exists_eq_span_singleton_ι_and_ker_eq_of_mem_inertia hQ1 hγ hργ
+    have hH0 : LinearMap.ker ℓ' ∈ ρ.reflectingHyperplanes := by
+      refine ρ.mem_reflectingHyperplanes.2 ⟨γ, ?_, ?_⟩
+      · rw [LinearMap.fixedSubmodule_eq_ker, ← Module.End.one_eq_id, hkerγ]
+        exact ℓ'.finrank_quotient_ker_eq_one_of_ne_zero hℓ'
+      · rw [LinearMap.fixedSubmodule_eq_ker, ← Module.End.one_eq_id, hkerγ]
+    let H0 : ρ.reflectingHyperplanes := ⟨_, hH0⟩
+    have hℓ'mem : ℓ' ∈ K ∙ ℓ H0 := by
+      have h := mem_span_of_iInf_ker_le_ker (L := fun _ : Unit ↦ ℓ H0) (K := ℓ') (by
+        rw [iInf_const]
+        exact (hker H0).le)
+      rwa [Set.range_const] at h
+    have hdq : SymmetricAlgebra.ι K (Dual K V) (ℓ H0) ∣ q :=
+      ((SymmetricAlgebra.ι_dvd_ι_iff.2 hℓ'mem).trans
+        (Ideal.mem_span_singleton.1 (hQℓ ▸ Ideal.mem_span_singleton_self p))).trans hpq
+    have he1 : e H0 = e H0 - 1 + 1 :=
+      (Nat.sub_add_cancel (ρ.one_lt_card_dual_inertia H0 (hker H0)).le).symm
+    have hdvd : SymmetricAlgebra.ι K (Dual K V) (ℓ H0) ^ e H0 ∣ J := by
+      have h1 : SymmetricAlgebra.ι K (Dual K V) (ℓ H0) ^ (e H0 - 1) ∣ D :=
+        Finset.dvd_prod_of_mem _ (Finset.mem_univ H0)
+      rw [hfactor, he1, pow_succ]
+      exact mul_dvd_mul h1 hdq
+    -- The upper bound at `H₀`, from the invariants of its pointwise stabilizer `I`.
+    obtain ⟨I, hIdef⟩ : ∃ I : Subgroup G,
+        I = (Ideal.span {SymmetricAlgebra.ι K (Dual K V) (ℓ H0)}).inertia G := ⟨_, rfl⟩
+    have heI : e H0 = Nat.card I := by rw [hIdef]
+    have hImem (h : G) : h ∈ I ↔ ∀ m, m - ρ.dual h m ∈ K ∙ ℓ H0 := by
+      rw [hIdef]
+      exact symmetricAlgebra_mem_inertia_span_singleton_ι_iff
+    have hIcard : (Nat.card I : K) ≠ 0 := fun h ↦ by
+      obtain ⟨k, hk⟩ := Subgroup.card_subgroup_dvd_card I
+      have h' := congrArg (Nat.cast : ℕ → K) hk
+      rw [Nat.cast_mul, h, zero_mul] at h'
+      exact hG h'
+    have hρI : Function.Injective (ρ.comp I.subtype) := hρ.comp Subtype.val_injective
+    have hItop : pseudoreflectionSubgroup (ρ.comp I.subtype) = ⊤ := by
+      have hP1 : (Ideal.span {SymmetricAlgebra.ι K (Dual K V) (ℓ H0)}).height = 1 :=
+        Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
+          (mem_nonZeroDivisors_of_ne_zero (SymmetricAlgebra.prime_ι (hℓ H0)).ne_zero)
+          (SymmetricAlgebra.prime_ι (hℓ H0)).not_isUnit
+      refine eq_top_iff.2 (le_trans (fun h _ ↦ ?_)
+        (inertia_le_pseudoreflectionSubgroup (ρ.comp I.subtype) hρI hP1))
+      rw [symmetricAlgebra_mem_inertia_span_singleton_ι_iff, dual_comp]
+      exact (hImem h).1 h.2
+    have : Invertible (Fintype.card I : K) :=
+      invertibleOfNonzero (by rwa [← Nat.card_eq_fintype_card])
+    obtain ⟨g, hg, hgbij⟩ :=
+      exists_bijective_aeval_symmetricAlgebraInvariants_dual_of_pseudoreflectionSubgroup_eq_top
+        (ρ.comp I.subtype) hItop
+    choose e' he0 he' using hg
+    let eqv := Fintype.equivFinOfCardEq hσ
+    have hg'bij : Function.Bijective (MvPolynomial.aeval (R := K) (g ∘ eqv)) := by
+      have h : ⇑(MvPolynomial.aeval (R := K) (g ∘ eqv)) =
+          MvPolynomial.aeval g ∘ MvPolynomial.rename eqv :=
+        funext fun p ↦ (MvPolynomial.aeval_rename eqv g p).symm
+      rw [h]
+      exact hgbij.comp (MvPolynomial.renameEquiv K eqv).bijective
+    have hlt : ∑ k, (e' (eqv k) - 1) < Nat.card I := by
+      rw [eqv.sum_comp (fun j ↦ e' j - 1)]
+      have h1 := sum_sub_one_le_prod_sub_one Finset.univ fun j (_ : j ∈ Finset.univ) ↦ he0 j
+      rw [prod_eq_card_of_bijective_aeval (ρ.comp I.subtype) hρI he' hgbij] at h1
+      have h2 := Fintype.card_pos (α := I)
+      rw [Nat.card_eq_fintype_card]
+      omega
+    exact not_ι_pow_dvd_jacobian ρ b hbij.2 (hℓ H0) I hImem hIcard
+      (g := g ∘ eqv) (fun k ↦ he' (eqv k)) hg'bij hlt (heI ▸ hdvd)
+  -- So `J` is a nonzero multiple of `D`, and the degrees agree.
+  obtain ⟨a, haq⟩ : ∃ a : K, q = algebraMap K _ a := by
+    have hu := hqu.map (SymmetricAlgebra.equivMvPolynomial b)
+    obtain ⟨a, -, ha⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.1 hu
+    refine ⟨a, (SymmetricAlgebra.equivMvPolynomial b).injective ?_⟩
+    rw [ha, AlgEquiv.commutes, MvPolynomial.algebraMap_eq]
+  have hDhom : D ∈ homogeneousSubmodule K (Dual K V) (∑ H, (e H - 1)) := by
+    simpa only [smul_eq_mul, mul_one] using SetLike.prod_mem_graded
+      (homogeneousSubmodule K (Dual K V)) (F := Finset.univ) _ _
+      (fun H _ ↦ SetLike.pow_mem_graded (e H - 1)
+        (ι_mem_homogeneousSubmodule K (Dual K V) (ℓ H)))
+  have hJhom : J ∈ homogeneousSubmodule K (Dual K V) (∑ H, (e H - 1)) := by
+    rw [hfactor, haq, mul_comm, ← Algebra.smul_def]
+    exact Submodule.smul_mem _ a hDhom
+  rw [DirectSum.degree_eq_of_mem_mem (homogeneousSubmodule K (Dual K V))
+    (SymmetricAlgebra.jacobian_mem_homogeneousSubmodule b d hf) hJhom hJ]
+  simpa only [e, Nat.card_eq_fintype_card, Fintype.card_subtype] using
+    ρ.sum_card_dual_inertia_sub_one_eq_card_pseudoreflections hρ ℓ hker
+
+variable {ι : Type*} [Fintype ι] {f : ι → ρ.dual.symmetricAlgebraInvariants} {d : ι → ℕ}
 
 /-- **The sum of the degrees counts the pseudoreflections.** Let a finite group act faithfully
 and linearly on a finite-dimensional vector space `V` over a field in which `|G|` is
@@ -107,7 +382,12 @@ theorem sum_sub_one_eq_card_of_bijective_aeval (hρ : Function.Injective ρ)
     (hf : ∀ i, (f i : SymmetricAlgebra K (Dual K V)) ∈ homogeneousSubmodule K (Dual K V) (d i))
     (hbij : Function.Bijective (MvPolynomial.aeval (R := K) f)) :
     ∑ i, (d i - 1) = #{g | finrank K (V ⧸ (ρ g).fixedSubmodule) = 1} := by
-  sorry
+  classical
+  have hσ : Fintype.card ι = finrank K V := by
+    rw [← Nat.card_eq_fintype_card, ← Subspace.dual_finrank_eq]
+    exact ρ.dual.card_eq_finrank_of_bijective_aeval_symmetricAlgebraInvariants hbij
+  exact sum_sub_one_eq_card_aux ρ hρ ((Module.finBasisOfFinrankEq K (Dual K V)
+    Subspace.dual_finrank_eq).reindex (Fintype.equivFinOfCardEq hσ).symm) hf hbij hσ
 
 end Representation
 

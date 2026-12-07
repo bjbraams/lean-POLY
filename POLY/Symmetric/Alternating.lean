@@ -29,7 +29,8 @@ In characteristic `2` every alternating polynomial is symmetric
 decomposition `g + h Δ` is not unique, since `Δ = 1`.
 
 The Vandermonde polynomial is TauCeti's alternant `TauCeti.alternant` for the exponents
-`n - 1, n - 2, …, 0`; it is alternating by `TauCeti.rename_alternant`. The proof of the
+`n - 1, n - 2, …, 0`; it is alternating by `TauCeti.rename_alternant` and nonzero by
+`TauCeti.alternant_ne_zero_of_injective`. The proof of the
 structure theorem divides an alternating polynomial successively by the factors `xᵢ - xⱼ`, each
 monic in `xᵢ`, using that the quotient still vanishes on the remaining diagonals because
 `D[x]` is a domain, and decomposes an `Aₙ`-invariant `f` as `½ (f + τf) + ½ (f - τf)` for a
@@ -39,6 +40,8 @@ transposition `τ`.
 
 * `POLY.MvPolynomial.IsAlternating`: alternating polynomials.
 * `POLY.MvPolynomial.vandermonde n R`: the Vandermonde polynomial `Δ`.
+* `POLY.MvPolynomial.diagSubst R i j`: the substitution `xᵢ ↦ xⱼ`; `xᵢ - xⱼ` divides
+  `f - f(xᵢ ↦ xⱼ)`, and alternating polynomials vanish under it.
 
 ## Main results
 
@@ -162,13 +165,142 @@ theorem isSymmetric_vandermonde_sq : (vandermonde n R ^ 2).IsSymmetric := by
   rw [sq]
   exact isAlternating_vandermonde.isSymmetric_mul isAlternating_vandermonde
 
+/-- The Vandermonde polynomial is nonzero over a nontrivial ring. -/
+theorem vandermonde_ne_zero [Nontrivial R] : vandermonde n R ≠ 0 :=
+  TauCeti.alternant_ne_zero_of_injective fun i j h ↦ Fin.ext (by have := i.2; have := j.2; omega)
+
+section Diagonal
+
+variable {σ : Type*} [DecidableEq σ]
+
+variable (R) in
+/-- The **substitution `xᵢ ↦ xⱼ`**: the `R`-algebra endomorphism of `R[x_σ]` that replaces the
+variable `i` by the variable `j` and keeps the other variables. Its kernel consists of the
+polynomials vanishing on the diagonal `xᵢ = xⱼ`. -/
+noncomputable def diagSubst (i j : σ) : MvPolynomial σ R →ₐ[R] MvPolynomial σ R :=
+  aeval (Function.update X i (X j))
+
+/-- The substitution `xᵢ ↦ xⱼ` is evaluation at `Function.update X i (X j)`. -/
+theorem diagSubst_def (i j : σ) :
+    diagSubst R i j = aeval (Function.update X i (X j)) :=
+  (rfl)
+
+/-- The substitution `xᵢ ↦ xⱼ` on a variable. -/
+theorem diagSubst_X (i j k : σ) :
+    diagSubst R i j (X k) = if k = i then X j else X k := by
+  rw [diagSubst, aeval_X, Function.update_apply]
+
+/-- `xᵢ - xⱼ` divides `f - f|_{xᵢ = xⱼ}`. -/
+theorem X_sub_X_dvd_sub_diagSubst (i j : σ) (f : MvPolynomial σ R) :
+    X i - X j ∣ f - diagSubst R i j f := by
+  induction f using MvPolynomial.induction_on with
+  | C a => simp [diagSubst]
+  | add p q hp hq =>
+    rw [map_add, add_sub_add_comm]
+    exact dvd_add hp hq
+  | mul_X p k hp =>
+    have hk : X i - X j ∣ X k - diagSubst R i j (X k) := by
+      rw [diagSubst_X]
+      split_ifs with h
+      · rw [h]
+      · simp
+    rw [map_mul, show p * X k - diagSubst R i j p * diagSubst R i j (X k) =
+      (p - diagSubst R i j p) * X k + diagSubst R i j p * (X k - diagSubst R i j (X k)) by ring]
+    exact dvd_add (dvd_mul_of_dvd_left hp _) (dvd_mul_of_dvd_right hk _)
+
+/-- A polynomial vanishing on the diagonal `xᵢ = xⱼ` is divisible by `xᵢ - xⱼ`. -/
+theorem X_sub_X_dvd_of_diagSubst_eq_zero {i j : σ} {f : MvPolynomial σ R}
+    (hf : diagSubst R i j f = 0) : X i - X j ∣ f := by
+  simpa [hf] using X_sub_X_dvd_sub_diagSubst i j f
+
+/-- Swapping `xᵢ` and `xⱼ` before setting `xᵢ = xⱼ` changes nothing. -/
+theorem diagSubst_rename_swap {i j : σ} (f : MvPolynomial σ R) :
+    diagSubst R i j (rename (Equiv.swap i j) f) = diagSubst R i j f := by
+  rw [← AlgHom.comp_apply (diagSubst R i j) (rename (Equiv.swap i j))]
+  refine congrArg (· f) (MvPolynomial.algHom_ext (A := MvPolynomial σ R) fun k ↦ ?_)
+  rw [AlgHom.comp_apply, rename_X, diagSubst_X, diagSubst_X, Equiv.swap_apply_def]
+  split_ifs <;> simp_all
+
+/-- Over a domain with `2 ≠ 0`, an alternating polynomial vanishes on every diagonal
+`xᵢ = xⱼ`, `i ≠ j`. -/
+theorem IsAlternating.diagSubst_eq_zero [Fintype σ] {D : Type*} [CommRing D] [IsDomain D]
+    (h2 : (2 : D) ≠ 0) {f : MvPolynomial σ D} (hf : IsAlternating f) {i j : σ} (hij : i ≠ j) :
+    diagSubst D i j f = 0 := by
+  have h := congrArg (diagSubst D i j) (hf (Equiv.swap i j))
+  rw [diagSubst_rename_swap, Perm.sign_swap hij, Units.neg_smul, one_smul, map_neg,
+    eq_neg_iff_add_eq_zero, ← two_mul] at h
+  have h2' : (2 : MvPolynomial σ D) ≠ 0 := by
+    rw [← map_ofNat C 2]
+    exact (map_ne_zero_iff _ (C_injective σ D)).mpr h2
+  exact (mul_eq_zero.mp h).resolve_left h2'
+
+/-- Over a domain with `2 ≠ 0`, a polynomial in at least two variables that is both
+alternating and symmetric is zero. -/
+theorem IsAlternating.eq_zero_of_isSymmetric [Fintype σ] {D : Type*} [CommRing D] [IsDomain D]
+    {f : MvPolynomial σ D} (hf : IsAlternating f) (h2 : (2 : D) ≠ 0) {i j : σ} (hij : i ≠ j)
+    (hs : f.IsSymmetric) : f = 0 := by
+  have h := hf (Equiv.swap i j)
+  rw [hs, Perm.sign_swap hij, Units.neg_smul, one_smul, eq_neg_iff_add_eq_zero, ← two_mul] at h
+  have h2' : (2 : MvPolynomial σ D) ≠ 0 := by
+    rw [← map_ofNat C 2]
+    exact (map_ne_zero_iff _ (C_injective σ D)).mpr h2
+  exact (mul_eq_zero.mp h).resolve_left h2'
+
+/-- For pairs `i < j` and `k < l` with `(i, j) ≠ (k, l)`, setting `xₖ = xₗ` does not kill
+`xᵢ - xⱼ`. -/
+theorem diagSubst_X_sub_X_ne_zero [LinearOrder σ] [Nontrivial R] {i j k l : σ} (hij : i < j)
+    (hkl : k < l) (hne : (i, j) ≠ (k, l)) : diagSubst R k l (X i - X j) ≠ 0 := by
+  rw [map_sub, diagSubst_X, diagSubst_X, sub_ne_zero]
+  intro h
+  split_ifs at h with hi hj hj <;>
+    simp only [X_injective.eq_iff] at h <;> grind
+
+/-- If `f` vanishes on the diagonals `x_{a p} = x_{b p}` for distinct pairs `a p < b p`, then
+`f` is divisible by `∏ₚ (x_{a p} - x_{b p})`. -/
+theorem prod_X_sub_X_dvd [LinearOrder σ] {D : Type*} [CommRing D] [IsDomain D] {ι : Type*}
+    (P : Finset ι) (a b : ι → σ) (hab : ∀ p ∈ P, a p < b p)
+    (hinj : Set.InjOn (fun p ↦ (a p, b p)) P) {f : MvPolynomial σ D}
+    (hf : ∀ p ∈ P, diagSubst D (a p) (b p) f = 0) :
+    ∏ p ∈ P, (X (a p) - X (b p)) ∣ f := by
+  classical
+  induction P using Finset.induction_on generalizing f with
+  | empty => simp
+  | insert p P hp ih =>
+    obtain ⟨g, rfl⟩ := X_sub_X_dvd_of_diagSubst_eq_zero (hf p (Finset.mem_insert_self p P))
+    rw [Finset.prod_insert hp]
+    refine mul_dvd_mul_left _ (ih (fun q hq ↦ hab q (Finset.mem_insert_of_mem hq))
+      (hinj.mono (by simp)) fun q hqP ↦ ?_)
+    have hq := hf q (Finset.mem_insert_of_mem hqP)
+    rw [map_mul] at hq
+    refine (mul_eq_zero.mp hq).resolve_left (diagSubst_X_sub_X_ne_zero
+      (hab p (Finset.mem_insert_self p P)) (hab q (Finset.mem_insert_of_mem hqP)) fun h ↦ ?_)
+    rw [hinj (Finset.mem_insert_self p P) (Finset.mem_insert_of_mem hqP) h] at hp
+    exact hp hqP
+
+end Diagonal
+
 /-- **Alternating polynomials are divisible by the Vandermonde polynomial**: over an integral
 domain `D` with `2 ≠ 0`, every alternating polynomial `f` in `x₀, …, x_{n-1}` is `Δ g` for a
 unique symmetric polynomial `g`. Prasolov, Theorem 3.1.2, p. 81. -/
 theorem IsAlternating.exists_unique_eq_vandermonde_mul {D : Type*} [CommRing D] [IsDomain D]
     (h2 : (2 : D) ≠ 0) {f : MvPolynomial (Fin n) D} (hf : IsAlternating f) :
     ∃! g : MvPolynomial (Fin n) D, g.IsSymmetric ∧ f = vandermonde n D * g := by
-  sorry
+  have hdvd : vandermonde n D ∣ f := by
+    have hP (p : Σ _ : Fin n, Fin n) (hp : p ∈ Finset.univ.sigma fun i ↦ Finset.Ioi i) :
+        p.1 < p.2 := by
+      simpa using (Finset.mem_sigma.mp hp).2
+    have hinj : Set.InjOn (fun p : Σ _ : Fin n, Fin n ↦ (p.1, p.2))
+        ↑(Finset.univ.sigma fun i : Fin n ↦ Finset.Ioi i) := fun p _ q _ h ↦
+      Sigma.ext (congrArg Prod.fst h) (heq_of_eq (congrArg Prod.snd h))
+    have := prod_X_sub_X_dvd (D := D) (Finset.univ.sigma fun i ↦ Finset.Ioi i) (fun p ↦ p.1)
+      (fun p ↦ p.2) hP hinj fun p hp ↦ hf.diagSubst_eq_zero h2 (hP p hp).ne
+    rwa [vandermonde_eq_prod, Finset.prod_sigma']
+  obtain ⟨g, hg⟩ := hdvd
+  refine ⟨g, ⟨fun π ↦ ?_, hg⟩, fun g' hg' ↦
+    mul_left_cancel₀ vandermonde_ne_zero (hg'.2.symm.trans hg)⟩
+  have h := hf π
+  rw [hg, map_mul, isAlternating_vandermonde π, smul_mul_assoc] at h
+  exact mul_left_cancel₀ vandermonde_ne_zero (MulAction.injective (Perm.sign π) h)
 
 /-- **Invariants of the alternating group**: over an integral domain `D` in which `2` is
 invertible, every polynomial in `x₀, …, x_{n-1}` invariant under the alternating group `Aₙ` is
@@ -178,7 +310,47 @@ theorem exists_eq_add_mul_vandermonde {D : Type*} [CommRing D] [IsDomain D]
     (hf : ∀ π ∈ alternatingGroup (Fin n), rename π f = f) :
     ∃ g h : MvPolynomial (Fin n) D, g.IsSymmetric ∧ h.IsSymmetric ∧
       f = g + h * vandermonde n D := by
-  sorry
+  rcases lt_or_ge n 2 with hn | hn
+  · -- For `n ≤ 1` every permutation is the identity, so `f` is symmetric.
+    have : Subsingleton (Fin n) := Fin.subsingleton_iff_le_one.mpr (by omega)
+    refine ⟨f, 0, fun π ↦ ?_, .zero, by simp⟩
+    rw [show π = 1 from Equiv.ext fun i ↦ Subsingleton.elim _ _]
+    exact hf 1 (one_mem _)
+  set τ := Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨1, by omega⟩
+  have hτ : Perm.sign τ = -1 := Perm.sign_swap (by simp [Fin.ext_iff])
+  -- Every permutation acts on `f` as the identity or as `τ`, according to its sign.
+  have hgen (π : Perm (Fin n)) :
+      rename π f = if Perm.sign π = 1 then f else rename τ f := by
+    split_ifs with hπ
+    · exact hf π (Perm.mem_alternatingGroup.mpr hπ)
+    · have hπ' : Perm.sign π = -1 := (Int.units_eq_one_or _).resolve_left hπ
+      have hmem : τ * π ∈ alternatingGroup (Fin n) := by
+        rw [Perm.mem_alternatingGroup, Perm.sign_mul, hτ, hπ', neg_mul_neg, one_mul]
+      have hττ : τ * τ = 1 := Equiv.swap_mul_self _ _
+      calc rename π f = rename τ (rename (τ * π) f) := by
+            rw [rename_rename, ← Perm.coe_mul, ← mul_assoc, hττ, one_mul]
+        _ = rename τ f := by rw [hf _ hmem]
+  have hτf (π : Perm (Fin n)) :
+      rename π (rename τ f) = if Perm.sign π = 1 then rename τ f else f := by
+    rw [rename_rename, ← Perm.coe_mul, hgen, Perm.sign_mul, hτ]
+    rcases Int.units_eq_one_or (Perm.sign π) with h | h <;> simp [h]
+  obtain ⟨u, hu⟩ := h2.exists_left_inv
+  have h2' : (2 : D) ≠ 0 := fun h ↦ by simp [h] at hu
+  set b := C u * (f - rename τ f)
+  have hb : IsAlternating b := fun π ↦ by
+    rw [map_mul, algHom_C, algebraMap_eq, map_sub, hgen, hτf]
+    rcases Int.units_eq_one_or (Perm.sign π) with h | h
+    · simp [h, b]
+    · simp only [h, Units.neg_smul, one_smul, b, neg_units_ne_self, ↓reduceIte]
+      ring
+  obtain ⟨h, ⟨hh, hbh⟩, -⟩ := hb.exists_unique_eq_vandermonde_mul h2'
+  refine ⟨C u * (f + rename τ f), h, fun π ↦ ?_, hh, ?_⟩
+  · rw [map_mul, algHom_C, algebraMap_eq, map_add, hgen, hτf]
+    split_ifs <;> ring
+  · rw [mul_comm h, ← hbh]
+    have hu' : C u * 2 = (1 : MvPolynomial (Fin n) D) := by
+      rw [← map_ofNat C 2, ← C_mul, hu, C_1]
+    linear_combination (-f) * hu'
 
 /-- **Uniqueness of the decomposition of `Aₙ`-invariants**: over an integral domain `D` with
 `2 ≠ 0` and for `n ≥ 2`, if `g + h Δ = g' + h' Δ` with `g, h, g', h'` symmetric, then `g = g'`
@@ -187,7 +359,13 @@ theorem eq_and_eq_of_add_mul_vandermonde_eq {D : Type*} [CommRing D] [IsDomain D
     (h2 : (2 : D) ≠ 0) (hn : 2 ≤ n) {g h g' h' : MvPolynomial (Fin n) D} (hg : g.IsSymmetric)
     (hh : h.IsSymmetric) (hg' : g'.IsSymmetric) (hh' : h'.IsSymmetric)
     (heq : g + h * vandermonde n D = g' + h' * vandermonde n D) : g = g' ∧ h = h' := by
-  sorry
+  have hx : vandermonde n D * (h - h') = g' - g := by linear_combination heq
+  have h0 : vandermonde n D * (h - h') = 0 :=
+    (isAlternating_vandermonde.mul_isSymmetric (hh.sub hh')).eq_zero_of_isSymmetric h2
+      (i := ⟨0, by omega⟩) (j := ⟨1, by omega⟩) (by simp [Fin.ext_iff]) (hx ▸ hg'.sub hg)
+  have hhh : h = h' := sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left vandermonde_ne_zero)
+  subst hhh
+  exact ⟨add_right_cancel heq, rfl⟩
 
 /-- For two variables, `Δ² = e₁² - 4 e₂`. Lang, Exercise IV.12, p. 215. -/
 theorem vandermonde_two_sq :

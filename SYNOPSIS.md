@@ -681,8 +681,8 @@ P_j)$, stopped at the last nonzero term, which is a greatest common divisor of $
   the coefficients of $f$ in the Bernstein basis $\binom ni(x-a)^i(b-x)^{n-i}/(b-a)^n$ of $[a,b]$.
   Then $V_{a,b}(f)$ is at least the number of roots of $f$ in $(a,b)$, counted with multiplicity,
   and the difference is even. Let $f$ be squarefree. (**Theorem of three circles.**) If $f$ has no
-  root in the closed disc with diameter $[a,b]$, then $V_{a,b}(f)=0$; if $f$ has exactly one root in
-  the union of the two closed discs of radius $(b-a)/\sqrt3$ centred at
+  root in the closed disc with diameter $[a,b]$, then $V_{a,b}(f)=0$; if $f(a)f(b)\ne0$ and $f$ has
+  exactly one root in the union of the two closed discs of radius $(b-a)/\sqrt3$ centred at
   $\frac{a+b}2\pm\frac{b-a}{2\sqrt3}\,i$ (the discs whose boundary circles circumscribe the two
   equilateral triangles on $[a,b]$), then $V_{a,b}(f)=1$. Consequently, if $f(a)f(b)\ne0$ and
   $2(b-a)$ is smaller than the minimal distance between two roots of $f$ in $C$, then

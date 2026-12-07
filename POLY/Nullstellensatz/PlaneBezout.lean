@@ -7,6 +7,12 @@ module
 
 public import POLY.Groebner.HilbertPolynomial
 public import POLY.Nullstellensatz.Multiplicity
+import POLY.Nullstellensatz.Chart
+import Mathlib.Algebra.MvPolynomial.Funext
+import POLY.Nullstellensatz.BezoutCount
+import POLY.Nullstellensatz.CoprimeCurves
+import POLY.Nullstellensatz.Finiteness
+import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 /-!
 # Bézout's theorem for plane curves
@@ -22,9 +28,20 @@ The multiplicity at a projective point `p` is computed in the chart `xᵢ = 1` f
 `i` with `pᵢ ≠ 0`: it is the multiplicity, in the sense of `POLY.MvPolynomial.localMultiplicity`,
 of the affine point `pᵢ⁻¹ p` as a zero of `I + ⟨xᵢ - 1⟩`; adjoining `xᵢ - 1` instead of
 substituting `xᵢ = 1` keeps all variables. The chart is chosen once and for all; the value does
-not depend on the choice for a homogeneous ideal. The sources state the degree hypotheses
-`m, n ≥ 1`; they are not needed, since a polynomial of degree `0` is a constant. Cardinalities are
-`Set.encard`, so that an infinite zero set is not counted as `0`.
+not depend on the choice for a homogeneous ideal
+(`POLY.MvPolynomial.localMultiplicity_sup_span_X_sub_one_eq`). The sources state the degree
+hypotheses `m, n ≥ 1`; they are not needed, since a polynomial of degree `0` is a constant.
+Cardinalities are `Set.encard`, so that an infinite zero set is not counted as `0`.
+
+The affine bound and the finiteness statements rest on the dimension count of
+`POLY.Nullstellensatz.CoprimeCurves`: the quotient of `F[x, y]` by two curves without a common
+component, and its analogue in each affine chart of the projective plane, has dimension at most
+the product of the degrees; the number of zeros is at most this dimension
+(`POLY.MvPolynomial.encard_zeroLocus_le_finrank`). For Bézout's theorem a linear form `ℓ`
+vanishing at none of the finitely many common zeros is chosen; all zeros lie in the affine chart
+`ℓ = 1`, where the multiplicities agree with those of the coordinate charts
+(`POLY.MvPolynomial.localMultiplicity_sup_span_sub_one_eq`), and their sum is the dimension of the
+quotient of that chart, which is `m n` (`POLY.MvPolynomial.finrank_quotient_sup_span_sub_one`).
 
 ## Main definitions
 
@@ -35,6 +52,10 @@ not depend on the choice for a homogeneous ideal. The sources state the degree h
 ## Main results
 
 * `POLY.MvPolynomial.projectiveLocalMultiplicity_eq`: independence of the chart.
+* `POLY.MvPolynomial.finite_projectiveZeroLocus_span_pair`: two curves without a common
+  component meet in finitely many points.
+* `POLY.MvPolynomial.exists_isHomogeneous_one_eval_rep_ne_zero`: a linear form avoiding finitely
+  many points.
 * `POLY.MvPolynomial.bezout_plane`: Bézout's theorem for projective plane curves.
 * `POLY.MvPolynomial.one_le_projectiveLocalMultiplicity`: the multiplicities at common zeros are
   positive.
@@ -44,6 +65,7 @@ not depend on the choice for a homogeneous ideal. The sources state the degree h
 
 * D. Cox, J. Little and D. O'Shea, *Ideals, Varieties, and Algorithms*, §8.7, Theorem 7, p. 456,
   Definition 8, p. 458, and Theorem 10, p. 459.
+* W. Fulton, *Algebraic Curves*, §5.3, Bézout's theorem and its proof, pp. 57–58.
 -/
 
 public section
@@ -89,7 +111,95 @@ theorem projectiveLocalMultiplicity_eq {I : Ideal (MvPolynomial σ F)}
     (hi : p.rep i ≠ 0) :
     projectiveLocalMultiplicity I p =
       localMultiplicity (I ⊔ Ideal.span {X i - 1}) ((p.rep i)⁻¹ • p.rep) := by
-  sorry
+  have hc := rep_chartIndex_ne_zero p
+  rw [projectiveLocalMultiplicity_def]
+  refine localMultiplicity_sup_span_X_sub_one_eq hI ?_ (fun k ↦ ?_) ?_ (fun k ↦ ?_)
+  · simp [hc, hi]
+  · simp only [Pi.smul_apply, smul_eq_mul]
+    field_simp
+  · simp [hc, hi]
+  · simp only [Pi.smul_apply, smul_eq_mul]
+    field_simp
+
+/-- A linear form scales linearly. -/
+theorem eval_smul_of_isHomogeneous_one {u : MvPolynomial σ F} (hu : u.IsHomogeneous 1) (c : F)
+    (x : σ → F) : eval (c • x) u = c * eval x u := by
+  rw [← aeval_eq_eval, hu.aeval_smul_of_algebra, pow_one, smul_eq_mul, aeval_eq_eval]
+
+attribute [local instance] _root_.MvPolynomial.gradedAlgebra in
+/-- A projective zero `p` of a homogeneous ideal `I` at which the linear form `u` does not vanish
+gives the zero `u(p)⁻¹ p` of `I + ⟨u - 1⟩`. -/
+theorem inv_smul_rep_mem_zeroLocus_sup {I : Ideal (MvPolynomial σ F)}
+    (hI : I.IsHomogeneous (homogeneousSubmodule σ F)) {u : MvPolynomial σ F}
+    (hu : u.IsHomogeneous 1) {p : ℙ F (σ → F)} (hp : p ∈ projectiveZeroLocus I)
+    (hi : eval p.rep u ≠ 0) :
+    (eval p.rep u)⁻¹ • p.rep ∈ zeroLocus F (I ⊔ Ideal.span {u - 1}) := by
+  have hrep : p.rep ∈ zeroLocus F I := fun f hf ↦ by
+    have := mem_projectiveZeroLocus.mp hp f hf
+    rwa [← coe_aeval_eq_eval] at this
+  intro h hh
+  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hh
+  obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton'.mp hb
+  rw [map_add, map_mul, smul_mem_zeroLocus hI hrep _ a ha, map_sub, map_one, aeval_eq_eval,
+    eval_smul_of_isHomogeneous_one hu, inv_mul_cancel₀ hi, sub_self, mul_zero, add_zero]
+
+attribute [local instance] _root_.MvPolynomial.gradedAlgebra in
+/-- A projective zero `p` of a homogeneous ideal `I` with `pᵢ ≠ 0` gives the zero `pᵢ⁻¹ p` of
+`I + ⟨xᵢ - 1⟩`. -/
+theorem inv_smul_rep_mem_zeroLocus {I : Ideal (MvPolynomial σ F)}
+    (hI : I.IsHomogeneous (homogeneousSubmodule σ F)) {p : ℙ F (σ → F)}
+    (hp : p ∈ projectiveZeroLocus I) {i : σ} (hi : p.rep i ≠ 0) :
+    (p.rep i)⁻¹ • p.rep ∈ zeroLocus F (I ⊔ Ideal.span {X i - 1}) := by
+  simpa only [eval_X] using
+    inv_smul_rep_mem_zeroLocus_sup hI (isHomogeneous_X F i) hp (by rwa [eval_X])
+
+/-- Two projective points whose representatives agree after rescaling are equal. -/
+theorem eq_of_inv_smul_rep_eq {p q : ℙ F (σ → F)} {a b : F} (ha : a ≠ 0)
+    (h : a⁻¹ • p.rep = b⁻¹ • q.rep) : p = q := by
+  rw [← p.mk_rep, ← q.mk_rep, Projectivization.mk_eq_mk_iff']
+  refine ⟨a * b⁻¹, ?_⟩
+  rw [mul_smul, ← h, smul_smul, mul_inv_cancel₀ ha, one_smul]
+
+/-- Over an infinite field, for finitely many projective points there is a linear form
+vanishing at none of them: a product of nonzero linear forms in the coefficients does not vanish
+identically. -/
+theorem exists_isHomogeneous_one_eval_rep_ne_zero [Infinite F] [Fintype σ]
+    {Z : Set (ℙ F (σ → F))} (hZ : Z.Finite) :
+    ∃ ℓ : MvPolynomial σ F, ℓ.IsHomogeneous 1 ∧ ∀ p ∈ Z, eval p.rep ℓ ≠ 0 := by
+  classical
+  let L : (σ → F) → MvPolynomial σ F := fun a ↦ ∑ k, C (a k) * X k
+  have hL (a x : σ → F) : eval x (L a) = ∑ k, a k * x k := by simp [L]
+  have hL0 (x : σ → F) (hx : x ≠ 0) : L x ≠ 0 := fun h0 ↦ by
+    obtain ⟨k, hk⟩ := Function.ne_iff.mp hx
+    have := hL x (Pi.single k 1)
+    simp [h0, Pi.single_apply] at this
+    exact hk this.symm
+  obtain ⟨a, ha⟩ : ∃ a, eval a (∏ p ∈ hZ.toFinset, L p.rep) ≠ 0 := by
+    by_contra! h
+    exact (Finset.prod_ne_zero_iff.mpr fun (p : ℙ F (σ → F)) _ ↦ hL0 _ p.rep_ne_zero)
+      (MvPolynomial.funext fun x ↦ by rw [h x, map_zero])
+  refine ⟨L a, IsHomogeneous.sum _ _ _ fun k _ ↦ isHomogeneous_C_mul_X _ _, fun p hp ↦ ?_⟩
+  rw [map_prod, Finset.prod_ne_zero_iff] at ha
+  have := ha p (hZ.mem_toFinset.mpr hp)
+  rw [hL] at this ⊢
+  simpa only [mul_comm] using this
+
+/-- Two forms in three variables without a common factor of positive degree have only finitely
+many common zeros in the projective plane over an algebraically closed field: in each chart
+`xᵢ = 1` the quotient by the two curves is finite-dimensional. -/
+theorem finite_projectiveZeroLocus_span_pair [IsAlgClosed F] {f g : MvPolynomial (Fin 3) F}
+    {m n : ℕ} (hf : f.IsHomogeneous m) (hg : g.IsHomogeneous n)
+    (hfg : ∀ h, h ∣ f → h ∣ g → h.totalDegree = 0) :
+    (projectiveZeroLocus (Ideal.span {f, g})).Finite := by
+  have hU : (⋃ i : Fin 3, zeroLocus F (Ideal.span {f, g} ⊔ Ideal.span {X i - 1})).Finite :=
+    Set.finite_iUnion fun i ↦
+      have := (finite_quotient_sup_span_X_sub_one_and_finrank_le hf hg hfg i).1
+      finite_zeroLocus _
+  refine Set.Finite.of_finite_image (f := fun p ↦ (p.rep (chartIndex p))⁻¹ • p.rep)
+    (hU.subset ?_) fun p _ q _ h ↦ eq_of_inv_smul_rep_eq (rep_chartIndex_ne_zero p) h
+  rintro _ ⟨p, hp, rfl⟩
+  exact Set.mem_iUnion.mpr ⟨chartIndex p, inv_smul_rep_mem_zeroLocus
+    (isHomogeneous_span_pair hf hg) hp (rep_chartIndex_ne_zero p)⟩
 
 /-- **Bézout's theorem for plane curves.** Over an algebraically closed field, let `f` and `g` be
 forms in three variables, of degrees `m` and `n`, without a common factor of positive degree.
@@ -102,7 +212,41 @@ theorem bezout_plane [IsAlgClosed F] {f g : MvPolynomial (Fin 3) F} {m n : ℕ}
     (projectiveZeroLocus (Ideal.span {f, g})).Finite ∧
       ∑ᶠ p ∈ projectiveZeroLocus (Ideal.span {f, g}),
         projectiveLocalMultiplicity (Ideal.span {f, g}) p = m * n := by
-  sorry
+  have hfin := finite_projectiveZeroLocus_span_pair hf hg hfg
+  refine ⟨hfin, ?_⟩
+  obtain ⟨ℓ, hℓ, hℓZ⟩ := exists_isHomogeneous_one_eval_rep_ne_zero hfin
+  have hI := isHomogeneous_span_pair hf hg
+  have := (finite_quotient_sup_span_sub_one_and_finrank_le hf hg hfg hℓ).1
+  rw [← finrank_quotient_sup_span_sub_one hf hg hfg hℓ hℓZ,
+    finrank_quotient_eq_finsum_localMultiplicity]
+  refine finsum_mem_eq_of_bijOn (fun p ↦ (eval p.rep ℓ)⁻¹ • p.rep)
+    ⟨fun p hp ↦ inv_smul_rep_mem_zeroLocus_sup hI hℓ hp (hℓZ p hp),
+      fun p hp q _ h ↦ eq_of_inv_smul_rep_eq (hℓZ p hp) h, fun x hx ↦ ?_⟩ fun p hp ↦ ?_
+  · have h1 : eval x ℓ = 1 := by
+      have := hx (ℓ - 1) (Ideal.mem_sup_right (Ideal.subset_span rfl))
+      rwa [map_sub, map_one, aeval_eq_eval, sub_eq_zero] at this
+    have hx0 : x ≠ 0 := by
+      rintro rfl
+      have := eval_smul_of_isHomogeneous_one hℓ 0 0
+      rw [zero_smul, zero_mul, h1] at this
+      exact one_ne_zero this
+    refine ⟨Projectivization.mk F x hx0,
+      mk_mem_projectiveZeroLocus hI hx0 (zeroLocus_anti_mono le_sup_left hx), ?_⟩
+    obtain ⟨c, hc⟩ := Projectivization.exists_smul_eq_mk_rep F x hx0
+    simp only
+    rw [← hc, Units.smul_def, eval_smul_of_isHomogeneous_one hℓ, h1, mul_one, smul_smul,
+      inv_mul_cancel₀ c.ne_zero, one_smul]
+  · have hc := rep_chartIndex_ne_zero p
+    have hℓp := hℓZ p hp
+    rw [projectiveLocalMultiplicity_def]
+    refine localMultiplicity_sup_span_sub_one_eq hI (isHomogeneous_X F _) hℓ ?_ (fun k ↦ ?_) ?_
+      (fun k ↦ ?_)
+    · simp [hc, hℓp]
+    · simp only [eval_X, Pi.smul_apply, smul_eq_mul]
+      field_simp
+    · simp [eval_smul_of_isHomogeneous_one hℓ, hc, hℓp]
+    · simp only [Pi.smul_apply, smul_eq_mul, eval_smul_of_isHomogeneous_one hℓ]
+      field_simp
 
 /-- Under the hypotheses of Bézout's theorem, every common projective zero of two plane curves
 has intersection multiplicity at least `1`. Cox–Little–O'Shea, *Ideals, Varieties, and
@@ -112,7 +256,10 @@ theorem one_le_projectiveLocalMultiplicity [IsAlgClosed F] {f g : MvPolynomial (
     (hfg : ∀ h, h ∣ f → h ∣ g → h.totalDegree = 0) {p : ℙ F (Fin 3 → F)}
     (hp : p ∈ projectiveZeroLocus (Ideal.span {f, g})) :
     1 ≤ projectiveLocalMultiplicity (Ideal.span {f, g}) p := by
-  sorry
+  have := (finite_quotient_sup_span_X_sub_one_and_finrank_le hf hg hfg (chartIndex p)).1
+  rw [projectiveLocalMultiplicity_def]
+  exact one_le_localMultiplicity
+    (inv_smul_rep_mem_zeroLocus (isHomogeneous_span_pair hf hg) hp (rep_chartIndex_ne_zero p))
 
 /-- **The affine Bézout bound.** Over any field `F`, two polynomials in two variables without a
 common factor of positive degree have at most `deg f · deg g` common zeros in `K²`, for every
@@ -121,7 +268,8 @@ Algorithms*, §8.7, Theorem 7, p. 456. -/
 theorem encard_zeroLocus_le_totalDegree_mul (K : Type*) [Field K] [IsAlgClosed K] [Algebra F K]
     {f g : MvPolynomial (Fin 2) F} (hfg : ∀ h, h ∣ f → h ∣ g → h.totalDegree = 0) :
     (zeroLocus K (Ideal.span {f, g})).encard ≤ f.totalDegree * g.totalDegree := by
-  sorry
+  obtain ⟨hfin, hle⟩ := finite_quotient_span_pair_and_finrank_le hfg
+  exact (encard_zeroLocus_le_finrank K _).trans (by exact_mod_cast hle)
 
 end MvPolynomial
 

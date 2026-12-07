@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
 
+import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Tactic.Ring
 
 /-!
@@ -136,12 +137,33 @@ theorem C_leadingCoeff_pow_mul_eq (f g : R[X]) :
   rw [pseudoQuo_def, pseudoRem_def, pseudoDivMod_def]
   exact C_leadingCoeff_pow_mul_eq_aux f g _
 
+/-- The degree invariant of the pseudo-division loop: after `k ≤ δ` steps, the coefficients of
+the current remainder vanish from the index `deg g + (δ - k)` on. -/
+theorem coeff_pseudoDivModAux_eq_zero (f g : R[X]) {k d : ℕ} (hk : k ≤ pseudoDivExponent f g)
+    (hd : g.natDegree + (pseudoDivExponent f g - k) ≤ d) :
+    (pseudoDivModAux f g k).2.coeff d = 0 := by
+  induction k generalizing d with
+  | zero =>
+    rw [Nat.sub_zero, pseudoDivExponent_def] at hd
+    simp only [pseudoDivModAux_zero]
+    exact coeff_eq_zero_of_natDegree_lt (by omega)
+  | succ k ih =>
+    rw [pseudoDivModAux_succ, pseudoDivStep, coeff_sub, coeff_C_mul, mul_assoc, coeff_C_mul,
+      coeff_X_pow_mul', ite_eq_left (by omega)]
+    rcases hd.lt_or_eq with hd | rfl
+    · rw [ih (by omega) (by omega), coeff_eq_zero_of_natDegree_lt (p := g) (by omega)]
+      ring
+    · rw [Nat.add_sub_cancel]
+      exact sub_eq_zero.mpr (mul_comm _ _)
+
 /-- **Pseudo-division: degree of the remainder.** If `g ≠ 0`, the pseudo-remainder of `f` by `g`
 has degree less than `deg g`. (Bourbaki, Ch. IV, §1, Proposition 10, p. A.IV.10; Mishra,
 Theorem 5.2.1, p. 168.) -/
 theorem degree_pseudoRem_lt (f : R[X]) {g : R[X]} (hg : g ≠ 0) :
     (pseudoRem f g).degree < g.degree := by
-  sorry
+  rw [degree_eq_natDegree hg, degree_lt_iff_coeff_zero, pseudoRem_def, pseudoDivMod_def]
+  intro d hd
+  exact coeff_pseudoDivModAux_eq_zero f g le_rfl (by omega)
 
 /-- **Uniqueness of pseudo-division.** If the leading coefficient of `g` is not a zero divisor
 (so that `g ≠ 0` unless `R` is trivial) and `lc(g)^δ f = q g + r` with `deg r < deg g`, then `q`
@@ -149,7 +171,25 @@ and `r` are the pseudo-quotient and pseudo-remainder. (Mishra, Theorem 5.2.1, p.
 theorem eq_pseudoQuo_of_eq {f g q r : R[X]} (hb : g.leadingCoeff ∈ nonZeroDivisors R)
     (h : C g.leadingCoeff ^ pseudoDivExponent f g * f = q * g + r) (hr : r.degree < g.degree) :
     q = pseudoQuo f g ∧ r = pseudoRem f g := by
-  sorry
+  nontriviality R
+  have hg : g ≠ 0 := fun h ↦ nonZeroDivisors.ne_zero hb (by rw [h, leadingCoeff_zero])
+  have h' := C_leadingCoeff_pow_mul_eq f g
+  have hq : q = pseudoQuo f g := by
+    by_contra hne
+    have hsub : (q - pseudoQuo f g) * g = pseudoRem f g - r := by
+      rw [sub_mul, sub_eq_sub_iff_add_eq_add, ← h, h', add_comm]
+    have hlc : (q - pseudoQuo f g).leadingCoeff * g.leadingCoeff ≠ 0 := by
+      rw [Ne, mul_right_mem_nonZeroDivisors_eq_zero_iff hb, leadingCoeff_eq_zero]
+      exact sub_ne_zero.mpr hne
+    have hdeg := degree_mul' hlc
+    rw [hsub] at hdeg
+    have hlt : (pseudoRem f g - r).degree < g.degree :=
+      (degree_sub_le _ _).trans_lt (max_lt (degree_pseudoRem_lt f hg) hr)
+    rw [hdeg, degree_eq_natDegree (sub_ne_zero.mpr hne), degree_eq_natDegree hg] at hlt
+    exact absurd hlt (by exact_mod_cast Nat.not_lt.mpr (Nat.le_add_left _ _))
+  refine ⟨hq, ?_⟩
+  rw [hq] at h
+  exact add_left_cancel (h.symm.trans h')
 
 /-- A common divisor of `f` and `g` divides the pseudo-remainder of `f` by `g`, since
 `r = lc(g)^δ f - q g`. This holds over every commutative ring. (Mishra, Theorem 5.2.1,

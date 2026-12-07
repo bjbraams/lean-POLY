@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.RingTheory.MvPolynomial.Groebner.Reduced
+import POLY.Groebner.LinearSystem
+import POLY.Groebner.Homogenize
+import POLY.Groebner.ReducedDegree
+import POLY.Groebner.HomogeneousDegree
 
 /-!
 # Degree bounds for ideal membership and Gröbner bases
@@ -27,15 +31,39 @@ and is not stated here; nor is the complexity of computing Gröbner bases.
 
 The generating set `S` may be infinite: its span in degrees at most `d` is finite-dimensional.
 
+Hermann's bound is the case of a single equation of the degree bound for linear systems over
+polynomial rings, `POLY.MvPolynomial.exists_mulVec_eq_totalDegree_le`; it holds with `c = 8`.
+
 ## Main results
 
 * `POLY.MvPolynomial.exists_hermann_bound`: degree bounds for the cofactors of ideal membership.
+* `POLY.MonomialOrder.exists_totalDegree_le_of_isReducedGroebnerBasis_of_isHomogeneous`: the
+  degree bound for reduced Gröbner bases of homogeneous ideals (Dubé), with `c = 3`. The leading
+  exponents of the reduced basis are the minimal exponents of the monomial ideal of leading
+  exponents, bounded by `POLY.MonomialOrder.degree_le_pow_of_minimal_of_isHomogeneous`; the
+  members are homogeneous by TauCeti's
+  `MonomialOrder.IsReducedGroebnerBasis.isWeightedHomogeneous`.
+* `POLY.MonomialOrder.exists_degree_le_degree_totalDegree_le`: every ideal has a Gröbner basis of
+  bounded degree, for every monomial order, by homogenization.
 * `POLY.MonomialOrder.exists_totalDegree_le_of_isReducedGroebnerBasis`: the degree bound for
   reduced Gröbner bases.
+
+The published bounds for an arbitrary ideal and an arbitrary monomial order are proved for the
+Gröbner basis obtained by dehomogenizing the reduced Gröbner basis of the homogenized generators.
+For an order that is not degree-compatible, interreducing that basis can raise degrees; the
+passage to the reduced basis
+(`POLY.MonomialOrder.IsReducedGroebnerBasis.totalDegree_le_of_forall_exists_totalDegree_le`)
+replaces `B` by `B + B · (B · n! (B + 1) ^ n)` and keeps the doubly exponential form.
 
 ## References
 
 * J. von zur Gathen and J. Gerhard, *Modern Computer Algebra*, Notes 21.7, pp. 616–617.
+* T. W. Dubé, *The structure of polynomial ideals and Gröbner bases*, SIAM J. Comput. 19 (1990),
+  750–773.
+* E. W. Mayr and S. Ritscher, *Dimension-dependent bounds for Gröbner bases of polynomial
+  ideals*, J. Symbolic Comput. 49 (2013), 78–94.
+* Y. Liang, *Degree bounds for Gröbner bases of modules*, arXiv:1905.07517 (2020), Lemma 9,
+  Theorem 40 and Corollary 42.
 * B. Mishra, *Algorithmic Algebra*, Bibliographic Notes, pp. 131–132.
 -/
 
@@ -44,6 +72,8 @@ public section
 namespace POLY
 
 open _root_.MvPolynomial
+
+attribute [local instance] _root_.MvPolynomial.weightedGradedAlgebra
 
 universe u
 
@@ -60,23 +90,188 @@ theorem exists_hermann_bound :
         ∃ q : S →₀ MvPolynomial (Fin n) F,
           f = Finsupp.linearCombination _ (fun b : S ↦ (b : MvPolynomial (Fin n) F)) q ∧
             ∀ b, (q b).totalDegree ≤ f.totalDegree + (d + 2) ^ (c ^ n) := by
-  sorry
+  classical
+  refine ⟨8, fun F _ n d S hS f hf ↦ ?_⟩
+  obtain ⟨T, hTS, hfT⟩ := Submodule.mem_span_finite_of_mem_span hf
+  have hfT' : f ∈ Submodule.span (MvPolynomial (Fin n) F)
+      (Set.range (Subtype.val : T → MvPolynomial (Fin n) F)) := by simpa using hfT
+  obtain ⟨q₀, hq₀⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hfT'
+  obtain ⟨y, hy, hydeg⟩ := exists_mulVec_eq_totalDegree_le n (ι := Fin 1)
+    (Matrix.of fun _ (t : T) ↦ (t : MvPolynomial (Fin n) F)) (fun _ ↦ f) (m := 1) (d := d)
+    (D := f.totalDegree) (by simp) (fun _ t ↦ hS _ (hTS (Finset.mem_coe.mpr t.2)))
+    (fun _ ↦ le_rfl)
+    ⟨q₀, funext fun _ ↦ by simpa [Matrix.mulVec, dotProduct, mul_comm] using hq₀⟩
+  refine ⟨∑ t : T, Finsupp.single ⟨t, hTS (Finset.mem_coe.mpr t.2)⟩ (y t), ?_, fun b ↦ ?_⟩
+  · have := congrFun hy 0
+    simp only [Matrix.mulVec, dotProduct, Matrix.of_apply] at this
+    simp [map_sum, Finsupp.linearCombination_single, ← this, mul_comm]
+  · rw [Finsupp.finsetSum_apply]
+    refine totalDegree_finsetSum_le fun t _ ↦ ?_
+    rw [Finsupp.single_apply]
+    split_ifs
+    · exact (hydeg t).trans (by grw [hermannBound_one_le])
+    · simp
 
 end MvPolynomial
 
 namespace MonomialOrder
 
+/-- The numerical comparison behind the constant `c = 3`. -/
+private theorem pow_two_pow_add_one_le (d k : ℕ) (hk : k ≠ 0) :
+    (max d 1 + 1) ^ 2 ^ k + 1 ≤ (d + 2) ^ 3 ^ k := by
+  have h1 : (max d 1 + 1) ^ 2 ^ k ≤ (d + 2) ^ 2 ^ k := Nat.pow_le_pow_left (by omega) _
+  have h2 : 2 ^ k + 1 ≤ 3 ^ k := Nat.pow_lt_pow_left (by omega) hk
+  have h3 : (d + 2) ^ (2 ^ k + 1) ≤ (d + 2) ^ 3 ^ k := Nat.pow_le_pow_right (by omega) h2
+  have h4 : 1 ≤ (d + 2) ^ 2 ^ k := Nat.one_le_pow _ _ (by omega)
+  have h5 : (d + 2) ^ 2 ^ k * 2 ≤ (d + 2) ^ 2 ^ k * (d + 2) := Nat.mul_le_mul_left _ (by omega)
+  rw [pow_succ] at h3
+  omega
+
+/-- **Degree bound for reduced Gröbner bases of homogeneous ideals.** There is an absolute
+constant `c` such that, for every field `F`, every `N` and `d`, every monomial order on
+`F[x₁, …, x_N]` and every set `S` of homogeneous polynomials of degree at most `d`, the members of
+the reduced Gröbner basis of the ideal generated by `S` have total degree at most
+`(d + 2) ^ (c ^ N)`, here with `c = 3`. Dubé (1990), via cone decompositions, with the bound
+`2 (d ^ 2 / 2 + d) ^ (2 ^ (N - 1))`; Liang, arXiv:1905.07517, Corollary 38, with the bound
+`2 d ^ (2 ^ (N - 1))`. -/
+theorem exists_totalDegree_le_of_isReducedGroebnerBasis_of_isHomogeneous :
+    ∃ c : ℕ, ∀ (F : Type u) [Field F] (N d : ℕ) (m : _root_.MonomialOrder (Fin N))
+      (S : Set (MvPolynomial (Fin N) F)), (∀ q ∈ S, ∃ e ≤ d, q.IsHomogeneous e) →
+        ∀ G, m.IsReducedGroebnerBasis G (Ideal.span S) → ∀ g ∈ G,
+          g.totalDegree ≤ (d + 2) ^ (c ^ N) := by
+  refine ⟨3, fun F _ N d m S hS G hG g hg ↦ ?_⟩
+  -- A finite list of nonzero generators.
+  obtain ⟨s, hsS, hspan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (S \ {0})).1
+    (Ideal.fg_of_isNoetherianRing (Ideal.span (S \ {0})))
+  have hfs : {x | x ∈ s.toList} = (s : Set (MvPolynomial (Fin N) F)) := by ext; simp
+  have hI : Ideal.span S = Ideal.span {x | x ∈ s.toList} := by
+    rw [hfs, ← Ideal.span_sdiff_singleton_zero]
+    exact hspan
+  have hhom : (Ideal.span S).IsHomogeneous (weightedHomogeneousSubmodule F (1 : Fin N → ℕ)) :=
+    Ideal.homogeneous_span _ _ fun x hx ↦ (hS x hx).imp fun _ h ↦ h.2
+  have hg0 := hG.ne_zero g hg
+  have hgd : g.totalDegree = (m.degree g).degree := by
+    rw [IsHomogeneous.totalDegree (hG.isWeightedHomogeneous hhom hg) hg0,
+      Finsupp.degree_eq_weight_one]
+    rfl
+  rw [hgd]
+  by_cases ha0 : m.degree g = 0
+  · simp [ha0]
+  rcases N with _ | N
+  · exact absurd (Subsingleton.elim _ _) ha0
+  rw [hI] at hG
+  have ha : m.degree g ∉ m.standardMonomials (Ideal.span {x | x ∈ s.toList}) := fun h ↦
+    (_root_.MonomialOrder.mem_standardMonomials_iff.1 h) g (hG.isGroebnerBasis.subset hg) hg0 le_rfl
+  have hmin : ∀ b, b ∉ m.standardMonomials (Ideal.span {x | x ∈ s.toList}) → b ≤ m.degree g →
+      b = m.degree g := by
+    intro b hb hba
+    rw [_root_.MonomialOrder.mem_standardMonomials_iff] at hb
+    push Not at hb
+    obtain ⟨p, hp, hp0, hpb⟩ := hb
+    obtain ⟨g', hg', -, hg'p⟩ := hG.isGroebnerBasis.exists_degree_le_degree hp hp0
+    have := hG.eq_of_degree_le hg hg' ((hg'p.trans hpb).trans hba)
+    subst this
+    exact le_antisymm hba (hg'p.trans hpb)
+  have hlist : ∀ f ∈ s.toList, f ≠ 0 ∧ ∃ e ≤ max d 1, f.IsHomogeneous e := by
+    intro f hf
+    have hf' := hsS (Finset.mem_toList.1 hf)
+    obtain ⟨e, he, hfe⟩ := hS f hf'.1
+    exact ⟨hf'.2, e, he.trans (le_max_left _ _), hfe⟩
+  have := degree_le_pow_of_minimal_of_isHomogeneous m (le_max_right d 1) s.toList hlist ha hmin
+    ha0
+  rw [Fintype.card_fin] at this
+  exact this.trans (pow_two_pow_add_one_le d (N + 1) (Nat.succ_ne_zero N))
+
+/-- **Gröbner bases of bounded degree.** There is an absolute constant `c` such that, for every
+field `F`, every `n` and `d`, every monomial order on `F[x₁, …, xₙ]` and every set `S` of
+polynomials of total degree at most `d`, the ideal generated by `S` has a Gröbner basis of total
+degree at most `(d + 2) ^ (c ^ n)`: the leading monomial of every nonzero element of the ideal is
+divisible by the leading monomial of a nonzero element of total degree at most this bound.
+The dehomogenization of the reduced Gröbner basis of the ideal generated by the homogenized
+generators, for an extension of the order to `F[x₀, …, xₙ]` that is compatible with
+dehomogenization on homogeneous polynomials, is such a Gröbner basis (Liang, arXiv:1905.07517,
+Lemma 9). This is weaker than a bound on the reduced Gröbner basis when the order is not
+degree-compatible. -/
+theorem exists_degree_le_degree_totalDegree_le :
+    ∃ c : ℕ, ∀ (F : Type u) [Field F] (n d : ℕ) (m : _root_.MonomialOrder (Fin n))
+      (S : Set (MvPolynomial (Fin n) F)), (∀ b ∈ S, b.totalDegree ≤ d) →
+        ∀ f ∈ Ideal.span S, f ≠ 0 → ∃ g ∈ Ideal.span S, g ≠ 0 ∧
+          g.totalDegree ≤ (d + 2) ^ (c ^ n) ∧ m.degree g ≤ m.degree f := by
+  obtain ⟨c, hc⟩ := exists_totalDegree_le_of_isReducedGroebnerBasis_of_isHomogeneous.{u}
+  refine ⟨(c + 1) ^ 2, fun F _ n d m S hS f hf hf0 ↦ ?_⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · refine ⟨f, hf, hf0, ?_, le_rfl⟩
+    rw [MvPolynomial.totalDegree_eq_zero_of_isEmpty]
+    exact Nat.zero_le _
+  refine exists_degree_le_degree_totalDegree_le_of_isHomogeneous m
+    (fun S' hS' G hG g hg ↦ (hc F (n + 1) d (liftSucc m) S' hS' G hG g hg).trans ?_) hS hf hf0
+  refine Nat.pow_le_pow_right (by omega) ?_
+  calc c ^ (n + 1) ≤ (c + 1) ^ (n + 1) := Nat.pow_le_pow_left (by omega) _
+    _ ≤ (c + 1) ^ (2 * n) := Nat.pow_le_pow_right (by omega) (by omega)
+    _ = ((c + 1) ^ 2) ^ n := by rw [pow_mul]
+
+/-- The arithmetic behind the reduced Gröbner basis bound: with `B = x ^ (c ^ n)`, the bound
+`B + B · (B · n! (B + 1) ^ n)` of
+`POLY.MonomialOrder.IsReducedGroebnerBasis.totalDegree_le_of_forall_exists_totalDegree_le` is at
+most `x ^ ((6 c) ^ n)`. -/
+theorem reducedBound_le {x c n : ℕ} (hx : 2 ≤ x) (hc : 2 ≤ c) (hn : 1 ≤ n) :
+    x ^ c ^ n + x ^ c ^ n * (x ^ c ^ n * (n.factorial * (x ^ c ^ n + 1) ^ n)) ≤
+      x ^ (6 * c) ^ n := by
+  have h6 : 3 * n + 3 ≤ 6 ^ n := by
+    induction n, hn using Nat.le_induction with
+    | base => norm_num
+    | succ k hk ih => rw [pow_succ]; omega
+  set B := x ^ c ^ n
+  have hB : 2 ≤ B := hx.trans (le_self_pow₀ (by omega) (by positivity))
+  have hnB : n ≤ B := by
+    have h1 : n < 2 ^ n := Nat.lt_pow_self (by norm_num)
+    have h2 : 2 ^ n ≤ c ^ n := Nat.pow_le_pow_left hc n
+    have h3 : c ^ n < 2 ^ c ^ n := Nat.lt_pow_self (by norm_num)
+    have h4 : 2 ^ c ^ n ≤ B := Nat.pow_le_pow_left hx _
+    omega
+  have hfac : n.factorial ≤ B ^ n :=
+    (Nat.factorial_le_pow n).trans (Nat.pow_le_pow_left hnB n)
+  have hB1 : (B + 1) ^ n ≤ B ^ (2 * n) := by
+    rw [pow_mul]
+    exact Nat.pow_le_pow_left (by nlinarith) n
+  calc B + B * (B * (n.factorial * (B + 1) ^ n))
+      ≤ B + B * (B * (B ^ n * B ^ (2 * n))) := by gcongr
+    _ = B + B ^ (3 * n + 2) := by ring
+    _ ≤ B ^ (3 * n + 3) := by
+        have : B ≤ B ^ (3 * n + 2) := le_self_pow₀ (by omega) (by omega)
+        rw [pow_succ]
+        calc B + B ^ (3 * n + 2) ≤ B ^ (3 * n + 2) * 2 := by omega
+          _ ≤ B ^ (3 * n + 2) * B := Nat.mul_le_mul_left _ hB
+    _ = x ^ (c ^ n * (3 * n + 3)) := by rw [← pow_mul]
+    _ ≤ x ^ (6 * c) ^ n := by
+        rw [mul_pow, mul_comm (6 ^ n)]
+        exact Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left _ h6)
+
 /-- **Degree bound for reduced Gröbner bases.** There is an absolute constant `c` such that, for
 every field `F`, every `n` and `d`, every monomial order on `F[x₁, …, xₙ]` and every set `S` of
 polynomials of total degree at most `d`, the members of the reduced Gröbner basis of the ideal
 generated by `S` have total degree at most `(d + 2) ^ (c ^ n)`. von zur Gathen–Gerhard,
-Notes 21.7, pp. 616–617. -/
+Notes 21.7, pp. 616–617.
+
+The published arguments bound a Gröbner basis (`exists_degree_le_degree_totalDegree_le`); for an
+order that is not degree-compatible, the passage to the reduced basis is
+`IsReducedGroebnerBasis.totalDegree_le_of_forall_exists_totalDegree_le`. -/
 theorem exists_totalDegree_le_of_isReducedGroebnerBasis :
     ∃ c : ℕ, ∀ (F : Type u) [Field F] (n d : ℕ) (m : _root_.MonomialOrder (Fin n))
       (S : Set (MvPolynomial (Fin n) F)), (∀ b ∈ S, b.totalDegree ≤ d) →
         ∀ G, m.IsReducedGroebnerBasis G (Ideal.span S) → ∀ g ∈ G,
           g.totalDegree ≤ (d + 2) ^ (c ^ n) := by
-  sorry
+  obtain ⟨c, hc⟩ := exists_degree_le_degree_totalDegree_le.{u}
+  refine ⟨6 * (c + 2), fun F _ n d m S hS G hG g hg ↦ ?_⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [MvPolynomial.totalDegree_eq_zero_of_isEmpty]
+    exact Nat.zero_le _
+  refine le_trans ?_ (reducedBound_le (by omega) (by omega) hn)
+  refine IsReducedGroebnerBasis.totalDegree_le_of_forall_exists_totalDegree_le hG
+    (fun f hf hf0 ↦ ?_) hg
+  obtain ⟨g, hgI, hg0, hgdeg, hle⟩ := hc F n d m S hS f hf hf0
+  refine ⟨g, hgI, hg0, hgdeg.trans (Nat.pow_le_pow_right (by omega) ?_), hle⟩
+  exact Nat.pow_le_pow_left (by omega) n
 
 end MonomialOrder
 

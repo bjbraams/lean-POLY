@@ -3,7 +3,9 @@ module -- shake: keep-all
 public import POLY.Symmetric.Alternating
 public import POLY.Symmetric.ArtinBasis
 public import POLY.Symmetric.Complete
+public import POLY.Symmetric.PermSum
 public import POLY.Symmetric.PowerSum
+public import POLY.Symmetric.VarSeq
 
 /-!
 # Symmetric polynomials

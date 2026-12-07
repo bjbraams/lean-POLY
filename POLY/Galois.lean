@@ -2,12 +2,16 @@ module -- shake: keep-all
 
 public import POLY.Galois.Constructible
 public import POLY.Galois.Cubic
+public import POLY.Galois.FrobeniusDensity
 public import POLY.Galois.GeneralPolynomial
 public import POLY.Galois.Kummer
+public import POLY.Galois.QuadraticTower
 public import POLY.Galois.Quartic
+public import POLY.Galois.QuinticExamples
 public import POLY.Galois.Radical
 public import POLY.Galois.Reduction
 public import POLY.Galois.SplittingField
+public import POLY.Galois.Tower
 
 /-!
 # Galois theory of polynomial equations

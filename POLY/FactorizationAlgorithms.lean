@@ -1,12 +1,16 @@
 module -- shake: keep-all
 
+public import POLY.FactorizationAlgorithms.Basic
+public import POLY.FactorizationAlgorithms.ChineseRemainder
 public import POLY.FactorizationAlgorithms.DistinctDegree
 public import POLY.FactorizationAlgorithms.Berlekamp
 public import POLY.FactorizationAlgorithms.CantorZassenhaus
 public import POLY.FactorizationAlgorithms.Hensel
 public import POLY.FactorizationAlgorithms.FactorBound
+public import POLY.FactorizationAlgorithms.Recombination
 public import POLY.FactorizationAlgorithms.Zassenhaus
 public import POLY.FactorizationAlgorithms.LLL
+public import POLY.FactorizationAlgorithms.LLLExistence
 public import POLY.FactorizationAlgorithms.NormMethod
 
 /-!

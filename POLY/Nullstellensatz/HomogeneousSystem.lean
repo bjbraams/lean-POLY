@@ -1,0 +1,281 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.Regular.RegularSequence
+import Mathlib.RingTheory.Ideal.Height
+import Mathlib.RingTheory.Localization.Ideal
+import Mathlib.RingTheory.RegularLocalRing.Polynomial
+import Mathlib.Algebra.Polynomial.BigOperators
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.RingTheory.KrullDimension.Field
+import Mathlib.RingTheory.KrullDimension.Polynomial
+import TauCeti.RingTheory.KrullDimension.Integral
+import POLY.Invariants.GradedRegular
+import POLY.Invariants.HomogeneousRegular
+import TauCeti.RingTheory.GradedAlgebra.HilbertSeries
+import TauCeti.RingTheory.MvPolynomial.Finrank
+import TauCeti.RingTheory.CohenMacaulay.RegularSequence
+import TauCeti.RingTheory.KrullDimension.FiniteType
+import TauCeti.RingTheory.RegularLocalRing.CohenMacaulay
+
+/-!
+# Homogeneous systems of parameters in a polynomial ring
+
+Let `F` be a field and `θ₁, …, θₙ` homogeneous polynomials of positive degree in
+`F[x₁, …, xₙ]` generating an ideal of finite codimension. Then `θ₁, …, θₙ` is a regular sequence.
+
+The proof is that of `POLY.SymmetricAlgebra.isWeaklyRegular_of_finite` for symmetric algebras:
+the localization at the irrelevant ideal `𝔪 = (x₁, …, xₙ)` is a regular local ring (Mathlib's
+`MvPolynomial.isRegularRing_of_isRegularRing`), hence Cohen–Macaulay (TauCeti's
+`TauCeti.IsRegularLocalRing.isCohenMacaulay`), of dimension `n` (TauCeti's
+`MvPolynomial.height_eq_natCard_of_isMaximal`); the `θᵢ` generate an `𝔪`-primary ideal, so
+they are regular there, and regularity descends to the polynomial ring because elements outside
+`𝔪` have a nonzero constant term.
+
+## Main results
+
+* `POLY.MvPolynomial.irrelevant_eq_ker_constantCoeff`: the irrelevant ideal is the kernel of
+  the constant coefficient.
+* `POLY.MvPolynomial.isWeaklyRegular_of_finite`: homogeneous systems of parameters are regular.
+-/
+
+public section
+
+namespace POLY
+
+namespace MvPolynomial
+
+open _root_.MvPolynomial RingTheory.Sequence IsLocalRing
+
+attribute [local instance] _root_.MvPolynomial.gradedAlgebra
+
+variable {F σ : Type*} [Field F]
+
+/-- The components of the decomposition of a polynomial by total degree are its homogeneous
+components. -/
+theorem coe_decompose_homogeneousSubmodule (φ : MvPolynomial σ F) (i : ℕ) :
+    (DirectSum.decompose (homogeneousSubmodule σ F) φ i : MvPolynomial σ F) =
+      homogeneousComponent i φ :=
+  decomposition.decompose'_apply φ i
+
+/-- The irrelevant ideal of the grading by total degree is the ideal of polynomials without
+constant term. -/
+theorem irrelevant_eq_ker_constantCoeff :
+    (HomogeneousIdeal.irrelevant (homogeneousSubmodule σ F)).toIdeal =
+      RingHom.ker (constantCoeff (σ := σ) (R := F)) := by
+  ext φ
+  rw [HomogeneousIdeal.toIdeal, HomogeneousIdeal.mem_iff, HomogeneousIdeal.mem_irrelevant_iff,
+    GradedRing.proj_apply, coe_decompose_homogeneousSubmodule, homogeneousComponent_zero,
+    RingHom.mem_ker, C_eq_zero, constantCoeff_eq]
+
+/-- The irrelevant ideal of the grading by total degree is maximal. -/
+theorem isMaximal_irrelevant :
+    (HomogeneousIdeal.irrelevant (homogeneousSubmodule σ F)).toIdeal.IsMaximal := by
+  rw [irrelevant_eq_ker_constantCoeff]
+  exact RingHom.ker_isMaximal_of_surjective _ fun a ↦ ⟨C a, constantCoeff_C σ a⟩
+
+/-- A polynomial outside the irrelevant ideal has an invertible component of degree zero. -/
+theorem isUnit_decompose_zero_of_notMem {u : MvPolynomial σ F}
+    (hu : u ∉ (HomogeneousIdeal.irrelevant (homogeneousSubmodule σ F)).toIdeal) :
+    IsUnit (DirectSum.decompose (homogeneousSubmodule σ F) u 0 : MvPolynomial σ F) := by
+  rw [irrelevant_eq_ker_constantCoeff, RingHom.mem_ker, constantCoeff_eq] at hu
+  rw [coe_decompose_homogeneousSubmodule, homogeneousComponent_zero]
+  exact (IsUnit.mk0 _ hu).map C
+
+/-- **Homogeneous systems of parameters are regular.** If homogeneous polynomials `θ₁, …, θₙ`
+of positive degree in `n` variables generate an ideal of finite codimension, then they form a
+weakly regular sequence. -/
+theorem isWeaklyRegular_of_finite [Finite σ] {n : ℕ} (hn : n = Nat.card σ)
+    {θ : Fin n → MvPolynomial σ F}
+    (hθ : ∀ i, ∃ d, 0 < d ∧ θ i ∈ homogeneousSubmodule σ F d)
+    [Module.Finite F (MvPolynomial σ F ⧸ Ideal.ofList (List.ofFn θ))] :
+    IsWeaklyRegular (MvPolynomial σ F) (List.ofFn θ) := by
+  set 𝒮 := homogeneousSubmodule σ F
+  set m := (HomogeneousIdeal.irrelevant 𝒮).toIdeal
+  set I := Ideal.ofList (List.ofFn θ)
+  have hmax : m.IsMaximal := isMaximal_irrelevant
+  have hθm (i : Fin n) : θ i ∈ m := by
+    obtain ⟨d, hd, hθd⟩ := hθ i
+    exact HomogeneousIdeal.mem_irrelevant_of_mem 𝒮 hd hθd
+  -- The ideal generated by any part of the sequence is homogeneous.
+  have hhom (l : List (MvPolynomial σ F)) (hl : ∀ r ∈ l, r ∈ List.ofFn θ) :
+      (Ideal.ofList l).IsHomogeneous 𝒮 := by
+    refine Ideal.homogeneous_span _ _ fun x hx ↦ ?_
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 (hl x hx)
+    obtain ⟨d, -, hθd⟩ := hθ i
+    exact ⟨d, hθd⟩
+  have hrad : m ≤ I.radical := POLY.GradedAlgebra.irrelevant_le_radical 𝒮 (hhom _ fun _ h ↦ h)
+  -- In the regular, hence Cohen–Macaulay, local ring at `𝔪`, the sequence is regular.
+  let Sm := Localization.AtPrime m
+  have hCM : Module.IsCohenMacaulay Sm Sm := TauCeti.IsRegularLocalRing.isCohenMacaulay
+  have hreg : IsRegular Sm ((List.ofFn θ).map (algebraMap (MvPolynomial σ F) Sm)) := by
+    refine hCM.isRegular_of_le_radical (fun r hr ↦ ?_) ?_ ?_
+    · obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hr
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
+      exact (IsLocalization.AtPrime.to_map_mem_maximal_iff Sm m _).2 (hθm i)
+    · rw [← Localization.AtPrime.map_eq_maximalIdeal, ← Ideal.map_ofList]
+      exact (Ideal.map_mono hrad).trans ((Ideal.map_radical_le _).trans
+        (Ideal.radical_mono le_sup_left))
+    · rw [Module.supportDim_self_eq_ringKrullDim,
+        IsLocalization.AtPrime.ringKrullDim_eq_height m Sm,
+        MvPolynomial.height_eq_natCard_of_isMaximal, List.length_map, List.length_ofFn, hn]
+      rfl
+  -- Regularity descends from the localization to the polynomial ring.
+  refine (isWeaklyRegular_iff _ _).2 fun i hi ↦ ?_
+  have h := hreg.regular_mod_prev i (by simpa using hi)
+  rw [isSMulRegular_quotient_iff_mem_of_smul_mem] at h ⊢
+  intro x hx
+  simp only [smul_eq_mul, Ideal.mul_top] at h hx ⊢
+  rw [← List.map_take, ← Ideal.map_ofList, List.getElem_map] at h
+  have hx' := h _ (by rw [← map_mul]; exact Ideal.mem_map_of_mem _ hx)
+  obtain ⟨u, hu, hux⟩ :=
+    (IsLocalization.algebraMap_mem_map_algebraMap_iff m.primeCompl Sm _ x).1 hx'
+  exact POLY.GradedAlgebra.mem_of_mul_mem_of_isUnit 𝒮
+    (hhom _ fun r hr ↦ List.mem_of_mem_take hr) (isUnit_decompose_zero_of_notMem hu) hux
+
+/-- The forms of degree zero are constants. -/
+theorem mem_bot_of_mem_homogeneousSubmodule_zero {x : MvPolynomial σ F}
+    (hx : x ∈ homogeneousSubmodule σ F 0) : x ∈ (⊥ : Subalgebra F (MvPolynomial σ F)) := by
+  exact Algebra.mem_bot.2
+    ⟨_, (totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 hx.totalDegree_le)).symm⟩
+
+/-- If a power series `H` satisfies `H (1 - t) ^ n = 1`, that is, `H` is the Hilbert series of a
+polynomial ring in `n` variables, and `H ∏ᵢ (1 - t ^ dᵢ) = ∑ⱼ t ^ eⱼ`, then the sum has
+`∏ᵢ dᵢ` terms. -/
+theorem card_eq_prod_of_mul_prod_eq_sum {n : ℕ} {H : PowerSeries ℤ}
+    (hH : H * (1 - PowerSeries.X) ^ n = 1) {d : Fin n → ℕ} {J : Type*} [Fintype J] {e : J → ℕ}
+    (h : H * ∏ i, (1 - PowerSeries.X ^ d i) = ∑ j, PowerSeries.X ^ e j) :
+    Fintype.card J = ∏ i, d i := by
+  -- Both sides of `∑ⱼ tᵉʲ = ∏ᵢ (1 + ⋯ + t ^ (dᵢ - 1))` are polynomials; evaluate at `1`.
+  set c := (Polynomial.coeToPowerSeries.ringHom : Polynomial ℤ →+* PowerSeries ℤ)
+  have hc : c Polynomial.X = PowerSeries.X := Polynomial.coe_X
+  have hgeom (i : Fin n) : (1 - (PowerSeries.X : PowerSeries ℤ) ^ d i) =
+      (∑ k ∈ Finset.range (d i), PowerSeries.X ^ k) * (1 - PowerSeries.X) :=
+    (geom_sum_mul_neg _ _).symm
+  have hpoly : c (∑ j, Polynomial.X ^ e j) =
+      c (∏ i, ∑ k ∈ Finset.range (d i), Polynomial.X ^ k) := by
+    simp only [map_sum, map_prod, map_pow, hc]
+    rw [← h]
+    simp_rw [hgeom, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+      Fintype.card_fin]
+    linear_combination (∏ i, ∑ k ∈ Finset.range (d i), (PowerSeries.X : PowerSeries ℤ) ^ k) * hH
+  have := congrArg (Polynomial.eval 1) (Polynomial.coe_injective ℤ hpoly)
+  simp only [Polynomial.eval_finsetSum, Polynomial.eval_pow, Polynomial.eval_X, one_pow,
+    Finset.sum_const, Finset.card_univ, Polynomial.eval_prod, Finset.card_range,
+    nsmul_eq_mul, mul_one] at this
+  exact_mod_cast this
+
+/-- The Hilbert series of `F[x₁, …, xₙ]` is `(1 - t)⁻ⁿ`. -/
+theorem mk_finrank_homogeneousSubmodule_mul_one_sub_X_pow (n : ℕ) :
+    PowerSeries.mk (fun k ↦ (Module.finrank F (homogeneousSubmodule (Fin n) F k) : ℤ)) *
+      (1 - PowerSeries.X) ^ n = 1 := by
+  have h := TauCeti.GradedAlgebra.mk_finrank_mul_prod_one_sub_X_pow
+    (homogeneousSubmodule (Fin n) F) ℤ (f := X) (d := fun _ ↦ 1) (fun i ↦ isHomogeneous_X _ i)
+    (by rw [aeval_X_left]; exact Function.bijective_id) fun _ ↦ one_ne_zero
+  simpa only [pow_one, Finset.prod_const, Finset.card_univ, Fintype.card_fin] using h
+
+/-- `n` polynomials over which `F[x₁, …, xₙ]` is a finite module are algebraically independent:
+the subalgebra they generate has the Krull dimension `n` of `F[x₁, …, xₙ]` (TauCeti's
+`TauCeti.ringKrullDim_eq_of_isIntegral_of_faithfulSMul`), and a proper quotient of a polynomial
+ring in `n` variables has smaller dimension (TauCeti's
+`RingHom.injective_of_surjective_of_natCard_le_ringKrullDim_mvPolynomial`). -/
+theorem bijective_aeval_adjoin_of_finite {n : ℕ} {θ : Fin n → MvPolynomial (Fin n) F}
+    (hfin : Module.Finite (Algebra.adjoin F (Set.range θ)) (MvPolynomial (Fin n) F)) :
+    Function.Bijective (aeval (R := F)
+      fun i ↦ (⟨θ i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : Algebra.adjoin F (Set.range θ))) := by
+  set A := Algebra.adjoin F (Set.range θ)
+  set θ' : Fin n → A := fun i ↦ ⟨θ i, Algebra.subset_adjoin ⟨i, rfl⟩⟩
+  have hθ' : A.val ∘ θ' = θ := rfl
+  have htop : Algebra.adjoin F (Set.range θ') = ⊤ := by
+    refine Subalgebra.map_injective (f := A.val) Subtype.val_injective ?_
+    rw [AlgHom.map_adjoin, ← Set.range_comp, hθ', Algebra.map_top, Subalgebra.range_val]
+  have hsurj : Function.Surjective (aeval (R := F) θ') := by
+    rw [← AlgHom.range_eq_top, ← Algebra.adjoin_range_eq_range_aeval, htop]
+  -- `F[θ]` has the dimension `n` of `F[x]`, so the surjection from `F[y₁, …, yₙ]` is injective.
+  have hA : ringKrullDim A = ringKrullDim (MvPolynomial (Fin n) F) :=
+    (TauCeti.ringKrullDim_eq_of_isIntegral_of_faithfulSMul (R := A)
+      (S := MvPolynomial (Fin n) F)).symm
+  refine ⟨RingHom.injective_of_surjective_of_natCard_le_ringKrullDim_mvPolynomial
+    (aeval (R := F) θ').toRingHom hsurj ?_, hsurj⟩
+  rw [hA, MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field,
+    zero_add]
+
+/-- **A polynomial ring is free over a homogeneous system of parameters.** Let
+`θ₁, …, θₙ ∈ F[x₁, …, xₙ]` be forms of positive degrees `d₁, …, dₙ` generating an ideal of finite
+codimension. Then the `θᵢ` are algebraically independent, and there are `d₁ ⋯ dₙ` forms `ηⱼ`
+such that every polynomial is uniquely `∑ⱼ pⱼ(θ) ηⱼ`. -/
+theorem exists_basis_of_finite {n : ℕ} {θ : Fin n → MvPolynomial (Fin n) F} {d : Fin n → ℕ}
+    (hd : ∀ i, 0 < d i) (hθ : ∀ i, θ i ∈ homogeneousSubmodule (Fin n) F (d i))
+    [Module.Finite F (MvPolynomial (Fin n) F ⧸ Ideal.ofList (List.ofFn θ))] :
+    Function.Injective (aeval (R := F) θ) ∧
+    ∃ (J : Type) (_ : Fintype J) (η : J → MvPolynomial (Fin n) F) (e : J → ℕ),
+      (∀ j, η j ∈ homogeneousSubmodule (Fin n) F (e j)) ∧ Fintype.card J = ∏ i, d i ∧
+      (∀ p : J → MvPolynomial (Fin n) F, ∑ j, aeval θ (p j) * η j = 0 → p = 0) ∧
+      ∀ x, ∃ p : J → MvPolynomial (Fin n) F, x = ∑ j, aeval θ (p j) * η j := by
+  classical
+  set ℬ := homogeneousSubmodule (Fin n) F
+  set A := Algebra.adjoin F (Set.range θ)
+  have hθ' (i : Fin n) : ∃ k, 0 < k ∧ θ i ∈ ℬ k := ⟨d i, hd i, hθ i⟩
+  have h1 := POLY.GradedAlgebra.one_notMem_ofList ℬ (l := List.ofFn θ) fun r hr ↦ by
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hr
+    exact hθ' i
+  obtain ⟨s, η, e, -, hηe, hli, hspan⟩ := POLY.GradedAlgebra.exists_homogeneous_lift_basis ℬ h1
+  have hsp : Submodule.span A (Set.range η) = ⊤ := by
+    refine POLY.GradedAlgebra.span_eq_top_of_span_mk_eq_top ℬ (fun t ht ↦ ?_) hηe hspan
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 ht
+    exact ⟨Algebra.subset_adjoin ⟨i, rfl⟩, hθ' i⟩
+  have hfin : Module.Finite A (MvPolynomial (Fin n) F) :=
+    ⟨⟨Finset.univ.image η, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, hsp]⟩⟩
+  have hbij := bijective_aeval_adjoin_of_finite hfin
+  have hreg := isWeaklyRegular_of_finite (Nat.card_fin n).symm hθ'
+  obtain ⟨hliA, -⟩ := POLY.GradedAlgebra.linearIndependent_of_isWeaklyRegular ℬ hθ hbij
+    (fun _ ↦ mem_bot_of_mem_homogeneousSubmodule_zero) hreg hηe hli hspan
+  have hval : (aeval (R := F) θ) = A.val.comp (aeval (R := F)
+      fun i ↦ (⟨θ i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : A)) :=
+    MvPolynomial.algHom_ext fun i ↦ by simp
+  have hinj : Function.Injective (aeval (R := F) θ) := by
+    rw [hval]
+    exact Subtype.val_injective.comp hbij.1
+  have hA : A = (aeval θ).range := Algebra.adjoin_range_eq_range_aeval F θ
+  have hmem (p : MvPolynomial (Fin n) F) : aeval θ p ∈ A := hA ▸ ⟨p, rfl⟩
+  refine ⟨hinj, Fin (s + 1), inferInstance, η, e, hηe, ?_, fun p hp ↦ ?_, fun x ↦ ?_⟩
+  · -- Compare Hilbert series: `∑ⱼ t ^ eⱼ = H(t) ∏ᵢ (1 - t ^ dᵢ)`.
+    have hI : (Ideal.ofList (List.ofFn θ)).IsHomogeneous ℬ := by
+      refine Ideal.homogeneous_span _ _ fun x hx ↦ ?_
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
+      exact ⟨d i, hθ i⟩
+    have hHQ : PowerSeries.mk (fun k ↦ (Module.finrank F
+        (TauCeti.GradedAlgebra.quotientPiece ℬ (Ideal.ofList (List.ofFn θ)) k) : ℤ)) =
+          ∑ j, PowerSeries.X ^ e j := by
+      ext k
+      rw [PowerSeries.coeff_mk, POLY.GradedAlgebra.finrank_quotientPiece_eq_card ℬ hI hηe hli
+        hspan, map_sum, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
+      simp [PowerSeries.coeff_X_pow, eq_comm]
+    refine card_eq_prod_of_mul_prod_eq_sum (e := e)
+      (mk_finrank_homogeneousSubmodule_mul_one_sub_X_pow (F := F) n) ?_
+    rw [← hHQ, POLY.GradedAlgebra.mk_finrank_quotientPiece_ofFn ℬ hθ hreg]
+  · funext j
+    have h := Fintype.linearIndependent_iff.1 hliA (fun j ↦ (⟨aeval θ (p j), hmem (p j)⟩ : A))
+      (by simpa only [Subalgebra.smul_def, smul_eq_mul] using hp) j
+    exact hinj (by simpa using congrArg Subtype.val h)
+  · obtain ⟨c, hc⟩ :=
+      (Submodule.mem_span_range_iff_exists_fun A).1 (hsp ▸ Submodule.mem_top (x := x))
+    have hc' (j : Fin (s + 1)) : (c j : MvPolynomial (Fin n) F) ∈ (aeval (R := F) θ).range := by
+      rw [← hA]
+      exact (c j).2
+    choose p hp using hc'
+    refine ⟨p, ?_⟩
+    rw [← hc]
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [Subalgebra.smul_def, smul_eq_mul, ← hp j]; rfl
+
+end MvPolynomial
+
+end POLY

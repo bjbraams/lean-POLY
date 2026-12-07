@@ -6,6 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Polynomial.Radical
+
+import Mathlib.NumberTheory.FLT.Polynomial
 
 /-!
 # The Mason–Stothers theorem with distinct roots, and Davenport's inequality
@@ -43,13 +46,39 @@ equivalent to pairwise coprimality.
 
 public section
 
-open Polynomial
+open Polynomial UniqueFactorizationMonoid
 
 namespace POLY
 
 namespace Polynomial
 
 variable {F : Type*} [Field F]
+
+/-- Over an algebraically closed field, the degree of the radical of `q` is the number of
+distinct roots of `q`. -/
+theorem natDegree_radical_eq_card_roots_toFinset {K : Type*} [Field K] [IsAlgClosed K]
+    [DecidableEq K] (q : K[X]) : (radical q).natDegree = q.roots.toFinset.card := by
+  rcases eq_or_ne q 0 with rfl | hq
+  · simp
+  have hmem : ∀ p, p ∈ primeFactors q ↔ Irreducible p ∧ p.Monic ∧ p ∣ q := fun p ↦ by
+    rw [mem_primeFactors, Polynomial.mem_normalizedFactors_iff hq]
+  have hdeg : ∀ p ∈ primeFactors q, p.natDegree = 1 := fun p hp ↦
+    natDegree_eq_of_degree_eq_some (IsAlgClosed.degree_eq_one_of_irreducible K ((hmem p).mp hp).1)
+  rw [radical, natDegree_prod_of_monic _ id fun p hp ↦ ((hmem p).mp hp).2.1,
+    Finset.sum_congr rfl fun p hp ↦ (by rw [id, hdeg p hp] : (id p).natDegree = 1),
+    Finset.sum_const, smul_eq_mul, mul_one]
+  symm
+  refine Finset.card_nbij' (fun r ↦ X - C r) (fun p ↦ -p.coeff 0) (fun r hr ↦ ?_) (fun p hp ↦ ?_)
+    (fun r _ ↦ by simp) (fun p hp ↦ ?_)
+  · rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hq] at hr
+    exact (hmem _).mpr ⟨irreducible_X_sub_C r, monic_X_sub_C r, dvd_iff_isRoot.mpr hr⟩
+  · obtain ⟨-, hm, hdvd⟩ := (hmem p).mp hp
+    rw [hm.eq_X_add_C (hdeg p hp), ← sub_neg_eq_add, ← map_neg C] at hdvd
+    rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hq]
+    exact dvd_iff_isRoot.mp hdvd
+  · have := ((hmem p).mp hp).2.1.eq_X_add_C (hdeg p hp)
+    simp only [map_neg, sub_neg_eq_add]
+    exact this.symm
 
 /-- **Mason–Stothers theorem.** Let `a, b, c` be polynomials over a field `F` with
 `a + b + c = 0`, `a` and `b` coprime, and `a', b', c'` not all zero. Then
@@ -60,7 +89,38 @@ theorem mason_stothers (K : Type*) [Field K] [IsAlgClosed K] [Algebra F K] {a b 
     (hab : IsCoprime a b) (habc : a + b + c = 0)
     (hder : derivative a ≠ 0 ∨ derivative b ≠ 0 ∨ derivative c ≠ 0) :
     max a.natDegree (max b.natDegree c.natDegree) + 1 ≤ ((a * b * c).rootSet K).ncard := by
-  sorry
+  classical
+  have ha : a ≠ 0 := fun h ↦ by
+    subst h
+    have hb := isCoprime_zero_left.mp hab
+    obtain ⟨x, rfl⟩ := Polynomial.isUnit_iff.mp hb |>.imp fun x hx ↦ hx.2.symm
+    rw [zero_add, add_eq_zero_iff_eq_neg'] at habc
+    simp [habc] at hder
+  have hb : b ≠ 0 := fun h ↦ by
+    subst h
+    obtain ⟨x, rfl⟩ := Polynomial.isUnit_iff.mp (isCoprime_zero_right.mp hab) |>.imp
+      fun x hx ↦ hx.2.symm
+    rw [add_zero, add_eq_zero_iff_eq_neg'] at habc
+    simp [habc] at hder
+  have hc : c ≠ 0 := fun h ↦ by
+    subst h
+    rw [add_zero, add_eq_zero_iff_eq_neg] at habc
+    subst habc
+    obtain ⟨x, rfl⟩ := Polynomial.isUnit_iff.mp (hab.isUnit_of_dvd' (dvd_neg.mpr dvd_rfl)
+      dvd_rfl) |>.imp fun x hx ↦ hx.2.symm
+    simp at hder
+  have hinj := (algebraMap F K).injective
+  have hsum : a.map (algebraMap F K) + b.map (algebraMap F K) + c.map (algebraMap F K) = 0 := by
+    rw [← Polynomial.map_add, ← Polynomial.map_add, habc, Polynomial.map_zero]
+  have key := Polynomial.abc ((Polynomial.map_ne_zero_iff hinj).mpr ha)
+    ((Polynomial.map_ne_zero_iff hinj).mpr hb) ((Polynomial.map_ne_zero_iff hinj).mpr hc)
+    (hab.map (mapRingHom (algebraMap F K))) hsum
+  simp only [derivative_map, Polynomial.map_eq_zero_iff hinj, natDegree_map] at key
+  rw [rootSet_def, Set.ncard_coe_finset, aroots_def, ← natDegree_radical_eq_card_roots_toFinset,
+    Polynomial.map_mul, Polynomial.map_mul]
+  rcases key with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
+  · omega
+  · tauto
 
 /-- **Fermat's equation for polynomials.** Over a field of characteristic `0`, if `u` and `v` are
 coprime, `u, v, w` are not all constant and `uⁿ + vⁿ = wⁿ`, then `n ≤ 2`. (Lang, p. 195;
@@ -68,14 +128,72 @@ Prasolov, Theorem 4.3.3, p. 156.) -/
 theorem fermat_le_two [CharZero F] {u v w : F[X]} {n : ℕ} (huv : IsCoprime u v)
     (hconst : 0 < u.natDegree ∨ 0 < v.natDegree ∨ 0 < w.natDegree)
     (h : u ^ n + v ^ n = w ^ n) : n ≤ 2 := by
-  sorry
+  classical
+  by_contra! hn
+  have hn0 : n ≠ 0 := by omega
+  have hunit : ∀ {p : F[X]}, IsUnit p → p.natDegree = 0 := natDegree_eq_zero_of_isUnit
+  rcases eq_or_ne u 0 with rfl | hu
+  · have hv := isCoprime_zero_left.mp huv
+    rw [zero_pow hn0, zero_add] at h
+    have hw : IsUnit w := (isUnit_pow_iff hn0).mp (h ▸ hv.pow n)
+    simp [hunit hv, hunit hw] at hconst
+  rcases eq_or_ne v 0 with rfl | hv
+  · have hu' := isCoprime_zero_right.mp huv
+    rw [zero_pow hn0, add_zero] at h
+    have hw : IsUnit w := (isUnit_pow_iff hn0).mp (h ▸ hu'.pow n)
+    simp [hunit hu', hunit hw] at hconst
+  rcases eq_or_ne w 0 with rfl | hw
+  · rw [zero_pow hn0, add_eq_zero_iff_eq_neg] at h
+    have hcop := huv.pow (m := n) (n := n)
+    have hu' : IsUnit u := (isUnit_pow_iff hn0).mp
+      (hcop.isUnit_of_dvd' dvd_rfl ⟨-1, by rw [h]; ring⟩)
+    have hv' : IsUnit v := (isUnit_pow_iff hn0).mp
+      (hcop.isUnit_of_dvd' ⟨-1, by rw [h]; ring⟩ dvd_rfl)
+    simp [hunit hu', hunit hv'] at hconst
+  obtain ⟨h1, h2, h3⟩ := Polynomial.flt hn (by exact_mod_cast hn0) hu hv hw huv h
+  omega
 
 /-- **Davenport's inequality.** Over a field of characteristic `0`, if `f` and `g` are coprime
 and nonconstant, then `deg(f³ - g²) ≥ deg f / 2 + 1`. (Lang, p. 195; Prasolov, Theorem 4.3.2,
 p. 155.) -/
 theorem davenport [CharZero F] {f g : F[X]} (hfg : IsCoprime f g) (hf : 0 < f.natDegree)
     (hg : 0 < g.natDegree) : f.natDegree + 2 ≤ 2 * (f ^ 3 - g ^ 2).natDegree := by
-  sorry
+  classical
+  have hf0 : f ≠ 0 := fun h ↦ by simp [h] at hf
+  have hg0 : g ≠ 0 := fun h ↦ by simp [h] at hg
+  have hf3 : (f ^ 3).natDegree = 3 * f.natDegree := by rw [natDegree_pow]
+  have hg2 : (g ^ 2).natDegree = 2 * g.natDegree := by rw [natDegree_pow]
+  rcases lt_trichotomy (3 * f.natDegree) (2 * g.natDegree) with hlt | heq | hlt
+  · rw [natDegree_sub_eq_right_of_natDegree_lt (by omega)]
+    omega
+  swap
+  · rw [natDegree_sub_eq_left_of_natDegree_lt (by omega)]
+    omega
+  set h := f ^ 3 - g ^ 2 with hh
+  have hh0 : h ≠ 0 := fun h0 ↦ by
+    rw [h0, eq_comm, sub_eq_zero] at hh
+    have hu := (hfg.pow (m := 3) (n := 2)).isUnit_of_dvd' (dvd_pow_self f three_ne_zero)
+      (hh ▸ dvd_pow_self f three_ne_zero)
+    have := natDegree_eq_zero_of_isUnit hu
+    omega
+  have key := Polynomial.abc (pow_ne_zero 3 hf0) (neg_ne_zero.mpr (pow_ne_zero 2 hg0))
+    (neg_ne_zero.mpr hh0) (hfg.pow.neg_right) (by rw [hh]; ring)
+  rcases key with ⟨h1, -, -⟩ | ⟨h1, -, -⟩
+  · have hdvd : radical (f ^ 3 * -g ^ 2 * -h) ∣ f * g * h := by
+      refine radical_mul_dvd.trans (mul_dvd_mul (radical_mul_dvd.trans (mul_dvd_mul ?_ ?_))
+        (by rw [UniqueFactorizationDomain.radical_neg]; exact radical_dvd_self))
+      · rw [radical_pow _ three_ne_zero]
+        exact radical_dvd_self
+      · rw [UniqueFactorizationDomain.radical_neg, radical_pow _ two_ne_zero]
+        exact radical_dvd_self
+    have hle := natDegree_le_of_dvd hdvd (mul_ne_zero (mul_ne_zero hf0 hg0) hh0)
+    rw [natDegree_mul (mul_ne_zero hf0 hg0) hh0, natDegree_mul hf0 hg0] at hle
+    omega
+  · rw [derivative_pow, mul_eq_zero, mul_eq_zero, C_eq_zero, pow_eq_zero_iff two_ne_zero] at h1
+    simp only [Nat.cast_ofNat, OfNat.ofNat_ne_zero, false_or] at h1
+    rcases h1 with h1 | h1
+    · exact absurd h1 hf0
+    · exact absurd (derivative_eq_zero.mp h1) (by omega)
 
 /-- The identity `(X² + 2)³ - (X³ + 3X)² = 3X² + 8`, over any commutative ring. -/
 theorem davenport_example {R : Type*} [CommRing R] :

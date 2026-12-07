@@ -4,6 +4,7 @@ public import POLY.RealRoots.RealClosed
 public import POLY.RealRoots.Descartes
 public import POLY.RealRoots.Hermite
 public import POLY.RealRoots.Isolation
+public import POLY.RealRoots.Normal
 
 /-!
 # Real roots: counting and isolation

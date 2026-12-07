@@ -8,6 +8,8 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.RingTheory.Polynomial.Basic
 public import Mathlib.RingTheory.Polynomial.UniqueFactorization
+import POLY.FactorizationAlgorithms.Basic
+public import POLY.FactorizationAlgorithms.ChineseRemainder
 
 /-!
 # Equal-degree splitting (Cantor–Zassenhaus)
@@ -35,6 +37,10 @@ that is not formalized here.
 
 * `POLY.Polynomial.dvd_pow_sub_one_or_dvd_pow_add_one`: each `εᵢ` is `1` or `-1`.
 * `POLY.Polynomial.gcd_pow_sub_one_eq_prod`: `gcd(a^e - 1, f) = ∏_{εᵢ = 1} fᵢ`.
+* `POLY.Polynomial.natCard_pow_half_eq_one`: in a finite field of odd order `Q`, exactly
+  `(Q-1)/2` nonzero elements satisfy `y^{(Q-1)/2} = 1`.
+* `POLY.Polynomial.card_residues_filter_crtAlgHom`: counting residues through the Chinese
+  remainder isomorphism.
 * `POLY.Polynomial.card_residues_filter_signs_mul_two_pow`: each sign vector occurs for the
   same number of residue classes coprime to `f`.
 * `POLY.Polynomial.card_residues_filter_proper_mul_two_pow`: the gcd is a proper factor of `f`
@@ -74,41 +80,235 @@ theorem mem_residues {n : ℕ} {a : K[X]} : a ∈ residues K n ↔ a.degree < n 
 
 variable [DecidableEq K]
 
-/-- **The signs are `±1`**: let `q` be odd and `f` monic squarefree with all irreducible factors
-of degree `d`. If `a` is coprime to `f`, every irreducible factor `g` of `f` divides
-`a^{(q^d - 1)/2} - 1` or `a^{(q^d - 1)/2} + 1`. See von zur Gathen–Gerhard,
-*Modern Computer Algebra*, Lemma 14.7, p. 384. -/
+/-- **The signs are `±1`**: let `q` be odd and `f` with all irreducible factors of degree `d`.
+If `a` is coprime to `f`, every irreducible factor `g` of `f` divides `a^{(q^d - 1)/2} - 1` or
+`a^{(q^d - 1)/2} + 1`. (The source assumes `f` monic and squarefree; this is not needed.)
+See von zur Gathen–Gerhard, *Modern Computer Algebra*, Lemma 14.7, p. 384. -/
 theorem dvd_pow_sub_one_or_dvd_pow_add_one (hq : Odd (Fintype.card K)) {f a : K[X]} {d : ℕ}
-    (hsq : Squarefree f) (hdeg : ∀ g ∈ normalizedFactors f, g.natDegree = d)
+    (hdeg : ∀ g ∈ normalizedFactors f, g.natDegree = d)
     (ha : IsCoprime a f) {g : K[X]} (hg : g ∈ normalizedFactors f) :
     g ∣ a ^ ((Fintype.card K ^ d - 1) / 2) - 1 ∨ g ∣ a ^ ((Fintype.card K ^ d - 1) / 2) + 1 := by
-  sorry
+  have hirr := irreducible_of_normalized_factor g hg
+  have hga : ¬ g ∣ a := fun h ↦ hirr.not_isUnit
+    (ha.isUnit_of_dvd' h (dvd_of_mem_normalizedFactors hg))
+  have h1 := dvd_pow_card_pow_natDegree_sub_one_sub_one hirr hga
+  rw [hdeg g hg] at h1
+  have hodd : Odd (Fintype.card K ^ d) := hq.pow
+  have h2 : Fintype.card K ^ d - 1 = 2 * ((Fintype.card K ^ d - 1) / 2) := by
+    obtain ⟨k, hk⟩ := hodd
+    omega
+  have := Fact.mk hirr
+  simp only [← AdjoinRoot.mk_eq_zero, map_sub, map_add, map_pow, map_one] at h1 ⊢
+  rw [h2, pow_mul', sub_eq_zero, sq, mul_self_eq_one_iff] at h1
+  rcases h1 with h | h
+  · exact Or.inl (by rw [h, sub_self])
+  · exact Or.inr (by rw [h, neg_add_cancel])
 
 open scoped Classical in
-/-- **The splitting gcd**: under the same hypotheses, `gcd(a^{(q^d-1)/2} - 1, f)` is the product
-of the irreducible factors `g` of `f` with `a^{(q^d-1)/2} ≡ 1 (mod g)`. See von zur
-Gathen–Gerhard, *Modern Computer Algebra*, Lemma 14.7, p. 384. -/
-theorem gcd_pow_sub_one_eq_prod (hq : Odd (Fintype.card K)) {f a : K[X]} {d : ℕ}
-    (hm : f.Monic) (hsq : Squarefree f) (hdeg : ∀ g ∈ normalizedFactors f, g.natDegree = d)
-    (ha : IsCoprime a f) :
+/-- **The splitting gcd**: for squarefree `f`, `gcd(a^{(q^d-1)/2} - 1, f)` is the product of the
+irreducible factors `g` of `f` with `a^{(q^d-1)/2} ≡ 1 (mod g)`. (The source states this under
+the hypotheses of `POLY.Polynomial.dvd_pow_sub_one_or_dvd_pow_add_one`, with `f` monic and `a`
+coprime to `f`; only squarefreeness is needed.) See von zur Gathen–Gerhard,
+*Modern Computer Algebra*, Lemma 14.7, p. 384. -/
+theorem gcd_pow_sub_one_eq_prod {f : K[X]} (hsq : Squarefree f) (a : K[X]) (d : ℕ) :
     gcd (a ^ ((Fintype.card K ^ d - 1) / 2) - 1) f =
-      ((normalizedFactors f).filter (· ∣ a ^ ((Fintype.card K ^ d - 1) / 2) - 1)).prod := by
-  sorry
+      ((normalizedFactors f).filter (· ∣ a ^ ((Fintype.card K ^ d - 1) / 2) - 1)).prod :=
+  gcd_eq_prod_filter_normalizedFactors hsq _
+
+/-- In a finite field `L` of odd order `Q`, exactly `(Q - 1)/2` elements satisfy
+`y^{(Q-1)/2} = 1` and exactly `(Q - 1)/2` nonzero elements do not. -/
+theorem natCard_pow_half_eq_one {L : Type*} [Field L] [Finite L] (hQ : Odd (Nat.card L)) :
+    Nat.card {y : L // y ≠ 0 ∧ y ^ ((Nat.card L - 1) / 2) = 1} = (Nat.card L - 1) / 2 ∧
+      Nat.card {y : L // y ≠ 0 ∧ y ^ ((Nat.card L - 1) / 2) ≠ 1} = (Nat.card L - 1) / 2 := by
+  classical
+  let _ := Fintype.ofFinite L
+  set e := (Nat.card L - 1) / 2
+  have hQ1 : 1 < Nat.card L := Finite.one_lt_card
+  have he : Nat.card L - 1 = 2 * e := by
+    obtain ⟨m, hm⟩ := hQ
+    omega
+  have he0 : 0 < e := by
+    obtain ⟨m, hm⟩ := hQ
+    omega
+  have hchar : (-1 : L) ≠ 1 := by
+    rw [Ne, neg_one_eq_one_iff, FiniteField.even_card_iff_char_two, Fintype.card_eq_nat_card]
+    obtain ⟨m, hm⟩ := hQ
+    omega
+  have hsq : ∀ y : L, y ≠ 0 → y ^ e = 1 ∨ y ^ e = -1 := fun y hy ↦ by
+    have := FiniteField.pow_card_sub_one_eq_one y hy
+    rw [Fintype.card_eq_nat_card, he, pow_mul', sq] at this
+    exact mul_self_eq_one_iff.mp this
+  -- counts
+  set A := Finset.univ.filter fun y : L ↦ y ≠ 0 ∧ y ^ e = 1
+  set B := Finset.univ.filter fun y : L ↦ y ≠ 0 ∧ y ^ e ≠ 1
+  have hA : A.card ≤ e := by
+    refine (Finset.card_le_card fun y hy ↦ ?_).trans
+      ((Multiset.toFinset_card_le _).trans (card_nthRoots e (1 : L)))
+    rw [Multiset.mem_toFinset, mem_nthRoots he0]
+    exact (Finset.mem_filter.mp hy).2.2
+  have hB : B.card ≤ e := by
+    refine (Finset.card_le_card fun y hy ↦ ?_).trans
+      ((Multiset.toFinset_card_le _).trans (card_nthRoots e (-1 : L)))
+    rw [Multiset.mem_toFinset, mem_nthRoots he0]
+    obtain ⟨-, hy0, hy1⟩ := Finset.mem_filter.mp hy
+    exact (hsq y hy0).resolve_left hy1
+  have hAB : A.card + B.card = Nat.card L - 1 := by
+    rw [← Finset.card_union_of_disjoint (Finset.disjoint_filter.mpr fun y _ h₁ h₂ ↦ h₂.2 h₁.2)]
+    have : A ∪ B = Finset.univ.filter fun y : L ↦ y ≠ 0 := by
+      ext y
+      simp only [A, B, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+      tauto
+    rw [this, Finset.filter_ne' Finset.univ 0, Finset.card_erase_of_mem (Finset.mem_univ _),
+      Finset.card_univ, Fintype.card_eq_nat_card]
+  refine ⟨?_, ?_⟩
+  · rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    convert (by omega : A.card = e)
+  · rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    convert (by omega : B.card = e)
+
+omit [Fintype K] in
+/-- For `f ≠ 0`, `a` is coprime to `f` if and only if no irreducible factor of `f` divides `a`. -/
+theorem isCoprime_iff_forall_not_dvd {f : K[X]} (hf : f ≠ 0) (a : K[X]) :
+    IsCoprime a f ↔ ∀ g ∈ normalizedFactors f, ¬ g ∣ a := by
+  refine ⟨fun h g hg hga ↦ (irreducible_of_normalized_factor g hg).not_isUnit
+    (h.isUnit_of_dvd' hga (dvd_of_mem_normalizedFactors hg)), fun h ↦ ?_⟩
+  refine isCoprime_of_irreducible_dvd (fun h0 ↦ hf h0.2) fun z hz hza hzf ↦ ?_
+  obtain ⟨g, hg, hzg⟩ := exists_mem_normalizedFactors_of_dvd hf hz hzf
+  exact h g hg (hzg.symm.dvd.trans hza)
+
+/-- Counting residues through the Chinese remainder isomorphism: for monic squarefree `f`, the
+number of residues `a` of degree `< deg f` whose image in `∏ᵢ K[x]/(fᵢ)` satisfies `P` is the
+number of elements of `∏ᵢ K[x]/(fᵢ)` satisfying `P`. -/
+theorem card_residues_filter_crtAlgHom {f : K[X]} (hf : f.Monic) (hsq : Squarefree f)
+    (P : ((g : (normalizedFactors f).toFinset) → AdjoinRoot (g : K[X])) → Prop)
+    [DecidablePred P] :
+    {a ∈ residues K f.natDegree | P (crtAlgHom f (AdjoinRoot.mk f a))}.card =
+      Nat.card {x // P x} := by
+  have key : ∀ y, (crtAlgEquiv hf hsq).symm (crtAlgHom f y) = y := fun y ↦ by
+    rw [← coe_crtAlgEquiv hf hsq]
+    exact AlgEquiv.symm_apply_apply _ _
+  have key' : ∀ x, crtAlgHom f ((crtAlgEquiv hf hsq).symm x) = x := fun x ↦ by
+    rw [← coe_crtAlgEquiv hf hsq]
+    exact AlgEquiv.apply_symm_apply _ _
+  rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
+  refine Nat.card_congr
+    { toFun := fun a ↦ ⟨crtAlgHom f (AdjoinRoot.mk f a), (Finset.mem_filter.mp a.2).2⟩
+      invFun := fun x ↦ ⟨AdjoinRoot.modByMonicHom hf ((crtAlgEquiv hf hsq).symm x), ?_⟩
+      left_inv := fun a ↦ ?_
+      right_inv := fun x ↦ ?_ }
+  · rw [Finset.mem_filter, mem_residues, AdjoinRoot.mk_leftInverse hf, key']
+    refine ⟨?_, x.2⟩
+    obtain ⟨y, hy⟩ := AdjoinRoot.mk_surjective ((crtAlgEquiv hf hsq).symm x)
+    rw [← hy, AdjoinRoot.modByMonicHom_mk, ← degree_eq_natDegree hf.ne_zero]
+    exact degree_modByMonic_lt _ hf
+  · refine Subtype.ext ?_
+    simp only
+    rw [key, AdjoinRoot.modByMonicHom_mk, (modByMonic_eq_self_iff hf).mpr]
+    rw [degree_eq_natDegree hf.ne_zero]
+    exact mem_residues.mp (Finset.mem_filter.mp a.2).1
+  · refine Subtype.ext ?_
+    simp only
+    rw [AdjoinRoot.mk_leftInverse hf, key']
+
+/-- In a finite field `L`, `#{y ≠ 0} = |L| - 1`. -/
+theorem natCard_ne_zero_eq {L : Type*} [Field L] [Finite L] :
+    Nat.card {y : L // y ≠ 0} = Nat.card L - 1 := by
+  classical
+  let _ := Fintype.ofFinite L
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_ne' Finset.univ 0,
+    Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_eq_nat_card]
 
 open scoped Classical in
 /-- **Equidistribution of the signs**: let `q` be odd and `f` monic squarefree of degree `n`
-with `r` irreducible factors, all of degree `d`. For every set `S` of irreducible factors of
-`f`, the residues `a` modulo `f` coprime to `f` with `a^{(q^d-1)/2} ≡ 1` exactly modulo the
-factors in `S` make up the fraction `2^{-r}` of all residues coprime to `f`. See von zur
-Gathen–Gerhard, *Modern Computer Algebra*, Lemma 14.7, p. 384, and p. 385. -/
+with `r` irreducible factors, all of degree `d`. For every finite set `S` of polynomials (only
+the irreducible factors of `f` in `S` matter), the residues `a` modulo `f` coprime to `f` with
+`a^{(q^d-1)/2} ≡ 1` exactly modulo the factors in `S` make up the fraction `2^{-r}` of all
+residues coprime to `f`. See von zur Gathen–Gerhard, *Modern Computer Algebra*, Lemma 14.7,
+p. 384, and p. 385. -/
 theorem card_residues_filter_signs_mul_two_pow (hq : Odd (Fintype.card K)) {f : K[X]} {d : ℕ}
     (hm : f.Monic) (hsq : Squarefree f) (hdeg : ∀ g ∈ normalizedFactors f, g.natDegree = d)
-    {S : Finset K[X]} (hS : S ⊆ (normalizedFactors f).toFinset) :
+    (S : Finset K[X]) :
     {a ∈ residues K f.natDegree | IsCoprime a f ∧ ∀ g ∈ (normalizedFactors f).toFinset,
         (g ∈ S ↔ g ∣ a ^ ((Fintype.card K ^ d - 1) / 2) - 1)}.card *
         2 ^ (normalizedFactors f).card =
       {a ∈ residues K f.natDegree | IsCoprime a f}.card := by
-  sorry
+  set G := (normalizedFactors f).toFinset
+  set e := (Fintype.card K ^ d - 1) / 2
+  have hmem : ∀ γ : G, (γ : K[X]) ∈ normalizedFactors f := fun γ ↦ Multiset.mem_toFinset.mp γ.2
+  have hfact : ∀ γ : G, Fact (Irreducible (γ : K[X])) := fun γ ↦
+    ⟨irreducible_of_normalized_factor _ (hmem γ)⟩
+  have hfin : ∀ γ : G, Finite (AdjoinRoot (γ : K[X])) := fun γ ↦
+    have := finite_adjoinRoot_of_mem γ
+    Module.finite_of_finite K
+  have hcard : ∀ γ : G, Nat.card (AdjoinRoot (γ : K[X])) = Fintype.card K ^ d := fun γ ↦ by
+    rw [natCard_adjoinRoot (irreducible_of_normalized_factor _ (hmem γ)).ne_zero, hdeg _ (hmem γ)]
+  have hodd : Odd (Fintype.card K ^ d) := hq.pow
+  have hcop : ∀ a, IsCoprime a f ↔ ∀ γ : G, crtAlgHom f (AdjoinRoot.mk f a) γ ≠ 0 := fun a ↦ by
+    rw [isCoprime_iff_forall_not_dvd hm.ne_zero]
+    refine ⟨fun h γ ↦ ?_, fun h g hg ↦ ?_⟩
+    · rw [crtAlgHom_mk, Ne, AdjoinRoot.mk_eq_zero]
+      exact h γ (hmem γ)
+    · have := h ⟨g, Multiset.mem_toFinset.mpr hg⟩
+      rwa [crtAlgHom_mk, Ne, AdjoinRoot.mk_eq_zero] at this
+  have hdvd : ∀ a (γ : G), (γ : K[X]) ∣ a ^ e - 1 ↔
+      crtAlgHom f (AdjoinRoot.mk f a) γ ^ e = 1 := fun a γ ↦ by
+    rw [crtAlgHom_mk, ← map_pow, ← sub_eq_zero, ← map_one (AdjoinRoot.mk _), ← map_sub,
+      AdjoinRoot.mk_eq_zero]
+  have hL : {a ∈ residues K f.natDegree | IsCoprime a f ∧ ∀ g ∈ G, (g ∈ S ↔ g ∣ a ^ e - 1)} =
+      {a ∈ residues K f.natDegree | (fun x : (γ : G) → AdjoinRoot (γ : K[X]) ↦
+        ∀ γ, x γ ≠ 0 ∧ ((γ : K[X]) ∈ S ↔ x γ ^ e = 1)) (crtAlgHom f (AdjoinRoot.mk f a))} := by
+    refine Finset.filter_congr fun a _ ↦ ?_
+    simp only [hcop, ← hdvd, forall_and]
+    exact and_congr_right' ⟨fun h γ ↦ h γ γ.2, fun h g hg ↦ h ⟨g, hg⟩⟩
+  have hR : {a ∈ residues K f.natDegree | IsCoprime a f} =
+      {a ∈ residues K f.natDegree | (fun x : (γ : G) → AdjoinRoot (γ : K[X]) ↦
+        ∀ γ, x γ ≠ 0) (crtAlgHom f (AdjoinRoot.mk f a))} :=
+    Finset.filter_congr fun a _ ↦ hcop a
+  rw [hL, hR, card_residues_filter_crtAlgHom hm hsq (fun x : (γ : G) → AdjoinRoot (γ : K[X]) ↦
+      ∀ γ, x γ ≠ 0 ∧ ((γ : K[X]) ∈ S ↔ x γ ^ e = 1)),
+    card_residues_filter_crtAlgHom hm hsq (fun x : (γ : G) → AdjoinRoot (γ : K[X]) ↦
+      ∀ γ, x γ ≠ 0),
+    Nat.card_congr (Equiv.subtypePiEquivPi (β := fun γ : G ↦ AdjoinRoot (γ : K[X]))
+      (p := fun γ y ↦ y ≠ 0 ∧ ((γ : K[X]) ∈ S ↔ y ^ e = 1))),
+    Nat.card_congr (Equiv.subtypePiEquivPi (β := fun γ : G ↦ AdjoinRoot (γ : K[X]))
+      (p := fun _ y ↦ y ≠ 0)), Nat.card_pi, Nat.card_pi]
+  have h1 : ∀ γ : G, Nat.card {y : AdjoinRoot (γ : K[X]) //
+      y ≠ 0 ∧ ((γ : K[X]) ∈ S ↔ y ^ e = 1)} = e := fun γ ↦ by
+    have := natCard_pow_half_eq_one (L := AdjoinRoot (γ : K[X])) (by rw [hcard]; exact hodd)
+    rw [hcard] at this
+    by_cases hγ : (γ : K[X]) ∈ S
+    · simpa only [hγ, true_iff] using this.1
+    · simpa only [hγ, false_iff] using this.2
+  have h2 : ∀ γ : G, Nat.card {y : AdjoinRoot (γ : K[X]) // y ≠ 0} = 2 * e := fun γ ↦ by
+    rw [natCard_ne_zero_eq, hcard]
+    obtain ⟨m, hm⟩ := hodd
+    omega
+  rw [Finset.prod_congr rfl fun γ _ ↦ h1 γ, Finset.prod_congr rfl fun γ _ ↦ h2 γ,
+    Finset.prod_const, Finset.prod_const, Finset.card_univ, Fintype.card_coe,
+    Multiset.toFinset_card_of_nodup ((squarefree_iff_nodup_normalizedFactors hsq.ne_zero).mp hsq),
+    mul_pow, mul_comm]
+
+omit [Fintype K] in
+/-- For monic squarefree `f`, `gcd(P, f) = f` if and only if every irreducible factor of `f`
+divides `P`. -/
+theorem gcd_eq_self_iff {f : K[X]} (hm : f.Monic) (hsq : Squarefree f) (P : K[X]) :
+    gcd P f = f ↔ ∀ g ∈ normalizedFactors f, g ∣ P := by
+  refine ⟨fun h g hg ↦ (dvd_of_mem_normalizedFactors hg).trans (h ▸ gcd_dvd_left P f),
+    fun h ↦ ?_⟩
+  classical
+  have key := prod_filter_normalizedFactors_dvd hsq P
+  rw [Multiset.filter_eq_self.mpr h] at key
+  have hfP : f ∣ P := (prod_normalizedFactors hsq.ne_zero).symm.dvd.trans key
+  rw [gcd_eq_normalize (gcd_dvd_right P f) (dvd_gcd hfP dvd_rfl), hm.normalize_eq_self]
+
+omit [Fintype K] in
+/-- For squarefree `f`, `gcd(P, f) = 1` if and only if no irreducible factor of `f` divides `P`. -/
+theorem gcd_eq_one_iff {f : K[X]} (hsq : Squarefree f) (P : K[X]) :
+    gcd P f = 1 ↔ ∀ g ∈ normalizedFactors f, ¬ g ∣ P := by
+  classical
+  refine ⟨fun h g hg hgP ↦ (irreducible_of_normalized_factor g hg).not_isUnit
+    (isUnit_of_dvd_one (h ▸ dvd_gcd hgP (dvd_of_mem_normalizedFactors hg))), fun h ↦ ?_⟩
+  rw [gcd_eq_prod_filter_normalizedFactors hsq, Multiset.filter_eq_nil.mpr h, Multiset.prod_zero]
 
 open scoped Classical in
 /-- **Success probability**: let `q` be odd and `f` monic squarefree with `r ≥ 2` irreducible
@@ -124,7 +324,74 @@ theorem card_residues_filter_proper_mul_two_pow (hq : Odd (Fintype.card K)) {f :
         2 ^ ((normalizedFactors f).card - 1) =
       (2 ^ ((normalizedFactors f).card - 1) - 1) *
         {a ∈ residues K f.natDegree | IsCoprime a f}.card := by
-  sorry
+  set G := (normalizedFactors f).toFinset
+  set e := (Fintype.card K ^ d - 1) / 2
+  set r := (normalizedFactors f).card
+  set C := {a ∈ residues K f.natDegree | IsCoprime a f}
+  obtain ⟨g₀, hg₀⟩ : G.Nonempty := by
+    rw [Multiset.toFinset_nonempty, ← Multiset.card_pos]
+    omega
+  have hX : ∀ a, gcd (a ^ e - 1) f = f ↔ ∀ g ∈ G, g ∣ a ^ e - 1 := fun a ↦ by
+    simp only [G, Multiset.mem_toFinset]
+    exact gcd_eq_self_iff hm hsq _
+  have hY : ∀ a, gcd (a ^ e - 1) f = 1 ↔ ∀ g ∈ G, ¬ g ∣ a ^ e - 1 := fun a ↦ by
+    simp only [G, Multiset.mem_toFinset]
+    exact gcd_eq_one_iff hsq _
+  have hAG := card_residues_filter_signs_mul_two_pow hq hm hsq hdeg G
+  have hA0 := card_residues_filter_signs_mul_two_pow hq hm hsq hdeg ∅
+  have eG : {a ∈ residues K f.natDegree | IsCoprime a f ∧ ∀ g ∈ G, (g ∈ G ↔ g ∣ a ^ e - 1)} =
+      C.filter fun a ↦ gcd (a ^ e - 1) f = f := by
+    rw [Finset.filter_filter]
+    exact Finset.filter_congr fun a _ ↦ and_congr_right' (by
+      rw [hX]
+      exact forall₂_congr fun g hg ↦ by simp only [hg, true_iff])
+  have e0 : {a ∈ residues K f.natDegree | IsCoprime a f ∧
+      ∀ g ∈ G, (g ∈ (∅ : Finset K[X]) ↔ g ∣ a ^ e - 1)} =
+      C.filter fun a ↦ gcd (a ^ e - 1) f = 1 := by
+    rw [Finset.filter_filter]
+    exact Finset.filter_congr fun a _ ↦ and_congr_right' (by
+      rw [hY]
+      exact forall₂_congr fun g _ ↦ by simp only [Finset.notMem_empty, false_iff])
+  rw [eG] at hAG
+  rw [e0] at hA0
+  have hsplit₁ := Finset.card_filter_add_card_filter_not
+    (s := C) (fun a ↦ gcd (a ^ e - 1) f = f)
+  have hsplit₂ := Finset.card_filter_add_card_filter_not
+    (s := C.filter fun a ↦ ¬ gcd (a ^ e - 1) f = f) (fun a ↦ gcd (a ^ e - 1) f = 1)
+  have hYX : (C.filter fun a ↦ ¬ gcd (a ^ e - 1) f = f).filter (fun a ↦ gcd (a ^ e - 1) f = 1) =
+      C.filter fun a ↦ gcd (a ^ e - 1) f = 1 := by
+    rw [Finset.filter_filter]
+    refine Finset.filter_congr fun a _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨fun h' ↦ ?_, h⟩⟩
+    exact (hY a).mp h g₀ hg₀ ((hX a).mp h' g₀ hg₀)
+  have hP : (C.filter fun a ↦ ¬ gcd (a ^ e - 1) f = f).filter
+      (fun a ↦ ¬ gcd (a ^ e - 1) f = 1) =
+      {a ∈ residues K f.natDegree | IsCoprime a f ∧ gcd (a ^ e - 1) f ≠ 1 ∧
+        gcd (a ^ e - 1) f ≠ f} := by
+    rw [Finset.filter_filter, Finset.filter_filter]
+    exact Finset.filter_congr fun a _ ↦ by tauto
+  rw [hYX, hP] at hsplit₂
+  -- arithmetic
+  obtain ⟨t, ht⟩ : ∃ t, 2 ^ (r - 1) = t := ⟨_, rfl⟩
+  have h2r : 2 ^ r = 2 * t := by
+    rw [← ht, ← pow_succ']
+    congr 1
+    omega
+  have ht1 : 1 ≤ t := ht ▸ Nat.one_le_two_pow
+  rw [ht]
+  rw [h2r] at hAG hA0
+  set A := (C.filter fun a ↦ gcd (a ^ e - 1) f = f).card
+  set A' := (C.filter fun a ↦ gcd (a ^ e - 1) f = 1).card
+  have hAA : A' = A := by
+    have : A' * (2 * t) = A * (2 * t) := hA0.trans hAG.symm
+    exact Nat.eq_of_mul_eq_mul_right (by omega) this
+  rw [hAA] at hsplit₂
+  have hprop : {a ∈ residues K f.natDegree | IsCoprime a f ∧ gcd (a ^ e - 1) f ≠ 1 ∧
+      gcd (a ^ e - 1) f ≠ f}.card = 2 * A * (t - 1) := by
+    rw [Nat.mul_sub_one]
+    have h1 : C.card = 2 * A * t := by rw [← hAG]; ring
+    omega
+  rw [hprop, ← hAG]
+  ring
 
 end Polynomial
 
