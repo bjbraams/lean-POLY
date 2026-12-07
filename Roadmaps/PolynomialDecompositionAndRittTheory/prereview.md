@@ -373,3 +373,41 @@ For the five statements other than the Pell lemma no separate search by computat
 Lean reductions are complete proofs, and in each case the content of the dropped hypothesis is a
 degenerate case decided by the derivation above. `Suggested.lean` was recompiled unchanged at the
 roadmap pins: 44 `sorry` warnings, no other warning, no error, no line over 100 characters.
+
+## Sync with POLY
+
+The draft was compared, statement by statement, with `POLY/Composition` of lean-POLY at commit
+`41d413c` (the same files at `be3d095`).
+
+- **Changed statement.** `isRittSolution_of_map`: the hypotheses `hcop`, `hG`, `hA`, `hH` are
+  dropped, as in `POLY.Polynomial.isRittSolution_of_map`; the proof of `ritt_second` in
+  `Suggested.lean` is adjusted. README 5.1: the bullet states the remaining hypotheses and says
+  what is not assumed; the route says that coprimality does not enter and that the statement
+  goes beyond the source there; a Check at the non-coprime degrees `m = 4`, `n = 2` is added
+  (`notes/check_sync.py`). The hypothesis `hB` is kept, in agreement with lean-POLY, although a
+  normal form of the images with `G′ ≠ 0` gives `deg B = m` as well.
+- **Already in step.** `mem_adjoin_polynomial_iff`, `engstrom`,
+  `exists_eq_dickson_of_sub_C_mul_sub_C_eq`, `ritt_second_counterexample` and
+  `kozenLandau_eq_some_iff` had the weaker hypotheses before; lean-POLY now has the same
+  statements. The route of the Pell equation names the base change to `AlgebraicClosure F` with
+  `Polynomial.map_dickson`; `AlgebraicClosure` is added to the *Needs* lines of 4.3 and 5.2 and
+  to the Mathlib contracts.
+- **Sentences about lean-POLY.** *Prior formalization* cites `41d413c`. Removed from the list
+  of narrower forms: Engstrom's theorem, membership, correctness of the procedure, the Pell
+  equation and descent, which lean-POLY has as stated here. Added to it, because the earlier
+  text was incomplete or wrong: the cycle at infinity (algebraically closed field, stated by
+  powers of one element), the prime-degree case (with the fixed-point hypothesis) and
+  normalization (lean-POLY has it for monic `f`; the file list said it was absent). `body.md`
+  follows.
+- **Remaining differences**, all with the draft more general than lean-POLY or absent from it:
+  linear invariance (iff), the next coefficient (constant `A`), rigidity, the
+  characteristic-`2` identity, the cycle at infinity, the two monodromy criteria (iff), two
+  critical values, the prime-degree case, Ritt's classification (iff), Schur and Burnside
+  (any finite set), normalization (non-monic `f`), the irreducibility of `G(y) − H(x)` and the
+  quadratic uniqueness.
+- **Probe and compilation.** On the changed statement none of `rfl`, `simp`, `decide`, `omega`,
+  `ring1`, `exact?`, `simp_all`, `aesop` closes the goal. `Suggested.lean` compiles at the
+  roadmap pins: 44 `sorry` warnings, no other warning, no error; no line over 100 characters.
+  Counts unchanged: 48 theorems, 44 admitted, 3 proved API, `ritt_second` assembled, 16 owned
+  definitions, 8 `#check` lines.
+

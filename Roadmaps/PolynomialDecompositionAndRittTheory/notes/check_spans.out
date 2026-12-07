@@ -1,3 +1,3 @@
-['D_', 'D_d', 'T_N', '_', '_q', 'a_d']
+['D_', 'D_d', 'IntermediateField.adjoin', 'Polynomial.Chebyshev.C_comp_two_mul_X', 'Polynomial.Chebyshev.T', 'Polynomial.comp_eq_zero_iff', 'Polynomial.divByMonic', 'Polynomial.modByMonic', 'Polynomial.reverse', 'T_N', '_q', '_y', 'a_d', 'e_A', 'e_B', 'ord_', 'ord_y']
 long README lines: []
 long Lean lines: []

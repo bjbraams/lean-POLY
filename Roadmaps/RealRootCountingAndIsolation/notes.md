@@ -42,7 +42,8 @@ All six entries are covered; nothing assigned is left out.
   `Matrix.trace_aeval_eq_sum_roots_charpoly_of_splits`, which is after the pin (added
   2026-11-05). The route of 4.1 uses Mathlib's base change, CRT and nilpotent trace instead.
 - **Rank hypothesis.** `ringChar K = 0 ∨ deg f < ringChar K` (multiplicities nonzero in `K`);
-  POLY has `CharZero`. Controls: `x²` over `𝔽₂` and `x³` over `𝔽₃` give `Her = 0`.
+  POLY's `rank_hermiteMatrix` has the same hypothesis. Controls: `x²` over `𝔽₂` and `x³` over
+  `𝔽₃` give `Her = 0`.
 - **Three circles.** BPR Theorem 10.44 states the second part without `f(a) f(b) ≠ 0`; it is
   false for `x − 1` on `[0, 1]`. Kept the hypothesis (as GAPS does). The short-interval statement
   6.3 needs no endpoint condition (checked with 168 endpoint-root configurations), so it is
@@ -76,7 +77,8 @@ Exact arithmetic with sympy, `python3 -I`; outputs kept next to the scripts.
   bisection depth; convergents and determinant; Vincent examples and the double-root control.
 - `notes/check_form.py`: line lengths, backticks, tables, Lean-like README spans present in
   `Suggested.lean`; the link targets were checked on main.
-- Compilation: 42 `sorry` warnings, no errors; `pp.numericTypes` copy in the work directory
+- Compilation: 38 `sorry` warnings (42 theorems, 4 proved), no errors; `pp.numericTypes` copy in
+  the work directory
   (`SuggestedNumeric.lean`, `numeric.log`).
 
 ## Revision after the pre-review
@@ -87,3 +89,19 @@ Exact arithmetic with sympy, `python3 -I`; outputs kept next to the scripts.
   (`nums 0 = h`, `dens 0 = 1`), non-integer partial denominators, terminated fractions and the
   divergent negative control.
 - Lean scratch (probe, `pp.numericTypes` copy, name check) in the work directory `fix/`.
+
+## Sync with POLY (commit 41d413c)
+
+- Compared every Lean-named statement with the current `POLY/RealRoots/` declaration. The draft
+  already had the `a ≤ b`, no-order, `f = 0`, `T = 0`, characteristic and `SimpContFract`
+  forms. One statement changed: `intervalSignVariations_map`, from ordered fields to linearly
+  ordered commutative rings (POLY's generality), with a route sentence and two Checks in 5.2
+  (`ℤ → ℚ`; the conjugation of `ℚ(√2)` as negative control, computed by hand).
+- Draft beyond POLY (kept): 2.1 list parity and the 2.3 parity criterion (not in POLY);
+  `signVariationsAtBot_fourierSequence` as an equality (POLY: `≤`); `bernsteinBasis` and the
+  Bernstein form; `hornerMatrix` and 4.4; BPR's `IsNormal` with `Var((X − x) A) = 1` (POLY:
+  variant definition, `≤ 1`); half-line forms without the term at `+∞` (which is `0`).
+- POLY beyond the draft (not changed): `diameterDisc` and `circumscribedDiscs` are defined in
+  POLY over a linearly ordered field, here with the real closed instances of their section;
+  every statement that uses them is over a real closed field.
+- Counts unchanged: 42 theorems, 38 `sorry`, 4 proved, 11 owned definitions, 1 local copy.

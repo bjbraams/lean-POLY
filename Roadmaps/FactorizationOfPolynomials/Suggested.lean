@@ -353,8 +353,9 @@ theorem exists_hensel_step {R : Type*} [CommRing R] (m : R) {f g h s t : R[X]}
   sorry
 
 /-- 4.2. Hensel's lemma over `ℤ`: a factorization of `f` modulo `p` into `g` and a monic `h`
-that are coprime modulo `p` lifts modulo every power of `p`. Neither `f` nor `g` need be monic. -/
-theorem exists_hensel_lift_int {p : ℕ} (hp : p.Prime) {f g h : ℤ[X]}
+that are coprime modulo `p` lifts modulo every power of `p`. Neither `f` nor `g` need be monic,
+and `p` is any natural number: no primality is assumed. -/
+theorem exists_hensel_lift_int {p : ℕ} {f g h : ℤ[X]}
     (hfgh : C (p : ℤ) ∣ f - g * h) (hh : h.Monic)
     (hcop : IsCoprime (g.map (Int.castRingHom (ZMod p))) (h.map (Int.castRingHom (ZMod p))))
     (k : ℕ) :
@@ -362,7 +363,7 @@ theorem exists_hensel_lift_int {p : ℕ} (hp : p.Prime) {f g h : ℤ[X]}
       C (p : ℤ) ∣ hₖ - h ∧ hₖ.Monic ∧ hₖ.natDegree = h.natDegree := by
   sorry
 
-/-- 4.2. Uniqueness of the Hensel lift modulo `p ^ k`. -/
+/-- 4.2. Uniqueness of the Hensel lift modulo `p ^ k`, for a prime `p`. -/
 theorem hensel_lift_int_unique {p : ℕ} (hp : p.Prime) {f g h : ℤ[X]}
     (hcop : IsCoprime (g.map (Int.castRingHom (ZMod p))) (h.map (Int.castRingHom (ZMod p))))
     {k : ℕ} {g₁ h₁ g₂ h₂ : ℤ[X]}
@@ -387,10 +388,10 @@ theorem exists_hensel_lift_int_prod {p : ℕ} (hp : p.Prime) {f : ℤ[X]}
   sorry
 
 /-- 4.4. Divisibility transfers from `p` to `p ^ l`: if `f` is squarefree modulo `p`, `g ∣ f`,
-the monic `u` divides `f` modulo `p ^ l` and divides `g` modulo `p`, then `u` divides `g` modulo
-`p ^ l`. -/
+and `u` divides `f` modulo `p ^ l` and divides `g` modulo `p`, then `u` divides `g` modulo
+`p ^ l`. The polynomial `u` need not be monic. -/
 theorem exists_C_pow_dvd_sub_mul_of_dvd {p : ℕ} (hp : p.Prime) {f g u : ℤ[X]}
-    (hsq : Squarefree (f.map (Int.castRingHom (ZMod p)))) (hgf : g ∣ f) (hu : u.Monic) {l : ℕ}
+    (hsq : Squarefree (f.map (Int.castRingHom (ZMod p)))) (hgf : g ∣ f) {l : ℕ}
     (huf : ∃ w : ℤ[X], C ((p : ℤ) ^ l) ∣ f - u * w)
     (hug : ∃ w : ℤ[X], C (p : ℤ) ∣ g - u * w) :
     ∃ w : ℤ[X], C ((p : ℤ) ^ l) ∣ g - u * w := by

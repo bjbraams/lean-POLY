@@ -1,0 +1,23 @@
+== 4.2 exists_hensel_lift_int without primality of p ==
+p =  4: 615 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p =  6: 387 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p =  8: 549 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p =  9: 656 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p = 10: 497 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p = 12: 342 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p =  2: 654 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p =  3: 735 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+p =  5: 993 cases (f, g, h, k), no lift: 0, number of lifts mod p^k != 1: 0
+total 5428
+control p = 2, f = X^2, g = h = X (not coprime): monic h_2 mod 4 with h_2 | f: [[0, 1], [2, 1]]
+p = 6, f = X^2+3X+8, g = X+1, h = X+2: h_2 mod 36 = [[32, 1]]
+p = 0 and p = 1: the pair (g, h) is a lift for every k (C 0 | a iff a = 0; C 1 | a always)
+== 4.4 exists_C_pow_dvd_sub_mul_of_dvd without u.Monic ==
+p = 2, l = 1: hypotheses hold in 3988 cases, u not monic in 0, p | lc(u) in 0, violations so far 0; u = 0 mod p never satisfies them (2268)
+p = 2, l = 2: hypotheses hold in 24144 cases, u not monic in 20156, p | lc(u) in 16168, violations so far 0; u = 0 mod p never satisfies them (18144)
+p = 2, l = 3: hypotheses hold in 29984 cases, u not monic in 29220, p | lc(u) in 26928, violations so far 0; u = 0 mod p never satisfies them (26368)
+p = 3, l = 1: hypotheses hold in 20448 cases, u not monic in 10224, p | lc(u) in 0, violations so far 0; u = 0 mod p never satisfies them (4816)
+p = 3, l = 2: hypotheses hold in 26164 cases, u not monic in 25396, p | lc(u) in 21624, violations so far 0; u = 0 mod p never satisfies them (9324)
+p = 5, l = 1: hypotheses hold in 3888 cases, u not monic in 2916, p | lc(u) in 0, violations so far 0; u = 0 mod p never satisfies them (444)
+p = 3, l = 2, f = X^2-1, g = X-1, u = 3X^2+X-4 = (3X+4)(X-1): g = u (6X+7) mod 9: ok
+control f = (X-1)(X-6), p = 5, g = X-1, u = 2X-12: u|f mod 25: True  u|g mod 5: True  u|g mod 25: False  f squarefree mod 5: False

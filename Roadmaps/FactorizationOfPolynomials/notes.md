@@ -8,7 +8,7 @@ Not part of the roadmap. Pins: Mathlib `1b1ccf4`, Tau Ceti `2fd255d`.
   `gcd_X_pow_card_pow_sub_X_eq_prod` (every `i`, also `i = 0`),
   `card_roots_toFinset_eq_natDegree_gcd` (`f ≠ 0`); 1.2 `distinctDegreeRemainder`,
   `distinctDegreeFactor` (defs as in POLY), `_eq_prod` (monic, squarefree; `i ≥ 1` for the
-  factor), `distinctDegreeRemainder_eq_one`, `prod_distinctDegreeFactor` (new).
+  factor), `distinctDegreeRemainder_eq_one`, `prod_distinctDegreeFactor`; all as POLY.
 - No GAPS entry (owner decision Q3, third revision): 1.0, the squarefree part over a perfect
   field of characteristic `p`. Proved API `map_frobeniusEquiv_symm_contract_pow`,
   `derivative_eq_zero_iff_exists_pow_eq` (Mathlib `expand_contract` + `polynomial_expand_eq`);
@@ -16,28 +16,33 @@ Not part of the roadmap. Pins: Mathlib `1b1ccf4`, Tau Ceti `2fd255d`.
   Exercise 14.27(i), (ii), p. 426). Stated with `normalizedFactors` and `Multiset.count`, without
   the squarefree factors `gᵢ` of the unfiled sibling on remainder sequences.
 - 10.2 (Rabin's test): not owned; ComputationalNumberTheory 0.15 on main, named in Scope.
-- 10.3 (Berlekamp): Layer 2. Generalized beyond POLY: `mk_mem_berlekampSubalgebra_iff` for all
-  `f` (prime powers `g^e ∣ f`, no decidability), `finrank_berlekampSubalgebra` for `f ≠ 0`
-  (distinct factors, `toFinset.card`), `rank_berlekampMatrix_sub_one_add_card` for monic `f`
-  (additive form, no ℕ subtraction). Irreducibility criterion and separation as in POLY.
-- 10.4 (Cantor–Zassenhaus): Layer 3. Dichotomy as `Xor` for one irreducible `g` (POLY: `∨`, for
-  factors of `f`); counts with `Set.ncard` over `{a | a.degree < natDegree f ∧ …}` instead of
-  POLY's `residues` Finset; `ncard_degree_lt_isCoprime` for arbitrary degrees (new);
-  characteristic 2 (vzGG Exercise 14.16) new.
+- 10.3 (Berlekamp): Layer 2. Structure theorem `mk_mem_frobeniusFixedSubalgebra_iff` for all
+  `f` as POLY's `mk_mem_berlekampSubalgebra_iff` (prime powers `g^e ∣ f`, no decidability), for
+  the Tau Ceti subalgebra. Beyond POLY (monic squarefree there): dimension for `f ≠ 0` (distinct
+  factors, `toFinset.card`), `rank_berlekampMatrix_sub_one_add_card` for monic `f` (additive
+  form, no ℕ subtraction), separation for every `f`. Irreducibility criterion: prose corollary.
+- 10.4 (Cantor–Zassenhaus): Layer 3. Dichotomy as `Xor` for one irreducible `g`, as POLY's
+  `xor_dvd_pow_sub_one_dvd_pow_add_one`; counts with `Set.ncard` over
+  `{a | a.degree < natDegree f ∧ …}` and `S : Set K[X]`, with right-hand side `(q^d − 1)^r`,
+  instead of POLY's `residues` Finset, `S : Finset K[X]` and the number of coprime residues;
+  `ncard_degree_lt_isCoprime` is POLY's `card_residues_filter_isCoprime` in set form;
+  characteristic 2 (vzGG Exercise 14.16) not in POLY.
 - 10.5 (Hensel), the part not owned: 4.1 `exists_hensel_step` (POLY form, no degree bounds on
-  `s`, `t`), 4.2 `exists_hensel_lift_int`, `hensel_lift_int_unique`; new: 4.3 multifactor
-  (vzGG Thm 15.18), 4.4 transfer of divisibility (vzGG Cor 15.15). Monic case modulo `p^k`:
-  ComputationalNumberTheory 1.26 / 1.26a (main), named, not on the route.
+  `s`, `t`), 4.2 `exists_hensel_lift_int` (any `p : ℕ`, as POLY), `hensel_lift_int_unique`
+  (`p` prime, as POLY); 4.4 transfer of divisibility (vzGG Cor 15.15; any `u`, as POLY; route
+  by Bézout modulo `p` and the `l`-th power, not through 4.2); not in POLY: 4.3 multifactor
+  (vzGG Thm 15.18). Monic case modulo `p^k`: ComputationalNumberTheory 1.26 / 1.26a (main),
+  named, not on the route.
 - 10.6 (Landau–Mignotte bound): only used, as a prose step in 5.1 from the two Mathlib
   Mahler-measure lemmas (see ownership question 1).
 - 10.7 (Zassenhaus, Swinnerton-Dyer): Layer 5. Recombination stated for every divisor `g` of a
-  primitive `f` (POLY has unused hypotheses `Squarefree f`, `Irreducible g`; dropped).
+  primitive `f`, as POLY.
 - 10.8 (LLL), the part not owned: Layer 6 (size reduction, exchange, potential, existence) and
   Layer 7 (resultant bound, vzGG Lemma 16.20, factor lattice, first reduced vector). The LLL
   inequalities are GeometryOfNumbersAndQuadraticArithmetic 5.1.3–5.1.4 (main).
 - 10.9: not assigned to this roadmap.
-- 10.10 (Trager): Layer 8, POLY forms; shift theorem with `P.Separable`, `f.Separable` instead
-  of `CharZero` + `Squarefree`.
+- 10.10 (Trager): Layer 8, POLY forms (`dvd_map_adjoinRootNorm` for every monic `P`); shift
+  theorem with `P.Separable`, `f.Separable` instead of `CharZero` + `Squarefree`.
 
 ## Decisions
 
@@ -161,3 +166,20 @@ their `.out` files (`python3 -I`); see "Response to pre-review" in `prereview.md
   `exact?`): none closes (work directory `owner/P1.lean`, `P2.lean` and logs).
 - Counts: 53 admitted targets, 6 proved API statements, 10 owned definitions, 2 local copies,
   14 `#check` pins.
+
+## Sync with POLY `be3d095` (2026-12-07)
+
+- `exists_hensel_lift_int`: `hp : p.Prime` dropped (POLY has no such hypothesis). Checked in
+  `notes/sync-poly.py` → `notes/sync-poly.out` (`python3 -I`): 5428 cases over
+  `p = 4, 6, 8, 9, 10, 12, 2, 3, 5`, `k = 1, 2, 3`, with `p ∣ lc(f)` and `deg f > deg g + deg h`
+  included: exactly one monic `hₖ` modulo `p^k`; `p = 0`, `p = 1` by inspection.
+- `exists_C_pow_dvd_sub_mul_of_dvd`: `hu : u.Monic` dropped. Same script: 108616 cases with the
+  hypotheses satisfied, `u` not monic in 87912, `p ∣ lc(u)` in 64720, no violation; `u ≡ 0`
+  modulo `p` never satisfies the hypotheses. Route replaced by the Bézout argument of POLY.
+- `hensel_lift_int_unique` keeps `hp` as POLY does. The script found the lift unique for
+  composite `p` too, and vzGG Theorem 15.14 needs only that `p` is not a zero divisor; dropping
+  `hp` there would go beyond POLY and was not done.
+- One-tactic probes on the two changed statements (`rfl`, `simp`, `decide`, `omega`, `ring1`,
+  `tauto`, `aesop`, `exact?`; `exact?` alone in its own file): none closes.
+- Counts unchanged: 53 admitted targets, 6 proved API statements, 10 owned definitions, 2 local
+  copies, 14 `#check` pins. Compiles with 53 `declaration uses sorry` and nothing else.

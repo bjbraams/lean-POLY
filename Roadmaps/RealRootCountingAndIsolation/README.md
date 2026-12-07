@@ -548,13 +548,15 @@ evaluated at `(αy + β, γy + δ)`, and `Polynomial.eval_homogenize` gives its 
   in `Suggested.lean` from `countP_pos_roots_mobiusTransform`, with
   `Polynomial.roots_countP_pos_le_signVariations` and with
   `exists_signVariations_eq_countP_pos_add_two_mul`.
-- **Change of field** (`intervalSignVariations_map`): a strictly monotone ring homomorphism of
-  ordered fields keeps `V_{a,b}(f)`.
+- **Change of ring** (`intervalSignVariations_map`): a strictly monotone ring homomorphism of
+  linearly ordered commutative rings keeps `V_{a,b}(f)`.
 
 *Proof route.* For `a < b`, `y ↦ (a + by)/(1 + y)` is an increasing bijection from `(0, ∞)` onto
 `(a, b)`; the multiplicities match because the factor `(1 + y)ⁿ` has no positive root. For `a = b`
 the transform is `f(a) (1 + y)ⁿ`, without positive roots, and the interval is empty; the source
-has `a < b`.
+has `a < b`. For the change of ring, a strictly monotone homomorphism is injective, so it keeps
+the degree and commutes with the transform, and it keeps the sign of every coefficient, as it
+sends `0` to `0`.
 
 **Checks.**
 - The Bernstein coefficients `2, −1, −3, 4` on `[1, 3]` give `f = x³ − (9/4)x² − 3x + 25/4`,
@@ -563,6 +565,11 @@ has `a < b`.
   so `V = 3`, and it has three positive roots, as `f` has the roots `1, 2, 2` in `(0, 3)`.
 - `x² + 1` on `[−2, 2]`: the transform is `5y² − 6y + 5`, `V = 2` and there is no root.
 - `a = b`: the transform is `f(a) (1 + y)ⁿ`, so `V_{a,a}(f) = 0`, and the interval is empty.
+- Change of ring without a field: over `ℤ`, `x² − 2` on `[0, 2]` has the transform
+  `2y² − 4y − 2` and `V = 1`, as over `ℚ`.
+- Negative control: the conjugation of `ℚ(√2)` is not monotone; it sends `x − √2` on `[0, 2]`,
+  with transform `(2 − √2) y − √2` and `V = 1`, to `x + √2`, with transform `(2 + √2) y + √2` and
+  `V = 0`.
 - Negative control: `x³ − 3x + 1` with `a = 2`, `b = 0` has a transform with two positive roots,
   and no `x` with `2 < x < 0`, so the order of `a, b` matters for the roots.
 - Negative control: over `ℚ`, `x² − 2` on `[0, 2]` has `V = 1` and no rational root there, so the
@@ -907,26 +914,32 @@ and the termination of bisection (Layer 6); Vincent's theorem (Layer 7).
 ## Prior formalization
 
 - [lean-POLY](https://github.com/bjbraams/lean-POLY) (Apache-2.0), by the author of this
-  roadmap, at commit ee86ee8, proves without `sorry` most of Layers 1–7 in other forms, written to
-  its own statements and against later Mathlib and Tau Ceti revisions, and cited here as a source,
-  not as the specification:
+  roadmap, at commit 41d413c, proves without `sorry` most of Layers 1–7, in part in other forms,
+  written to its own statements and against later Mathlib and Tau Ceti revisions, and cited here
+  as a source, not as the specification:
   - POLY/RealRoots/RealClosed.lean: HasPolynomialIntermediateValue,
     isRealClosed_iff_hasPolynomialIntermediateValue and isRealClosed_iff_isSemireal_and_maximal,
     with real closures over an ordered field and their uniqueness, which here are consumed.
-  - POLY/RealRoots/Descartes.lean: fourierSequence, budan_fourier with its half-line and ordered
-    field variants and the exact case, the equality and parity forms of Descartes' rule and the
-    reflection bound.
-  - POLY/RealRoots/Hermite.lean: hermiteMatrix with its entries as power sums, rank over a field
-    of characteristic `0` (not under `deg f < char K`), inertia and signature, and the
-    semidefinite and definite criteria; the congruence with the Bezoutian is not there.
+  - POLY/RealRoots/Descartes.lean: the reflection bound and the equality case of 2.2, Descartes'
+    rule of 2.3, fourierSequence with the statements of 3.1 and 3.2, and the Budan–Fourier
+    theorem of 3.3 and 3.4 for `a ≤ b` and on half-lines, with the inequalities and the exact
+    case over an ordered field. The parity of the sign variations of a list (2.1) and the parity
+    criterion by the lowest and the leading coefficient (2.3) are not there, and the variations
+    of the Fourier sequence at `−∞` are bounded by `deg f` there, not computed.
+  - POLY/RealRoots/Hermite.lean: hermiteMatrix with its entries as power sums, the rank in
+    characteristic `0` or above `deg f`, inertia and signature, and the semidefinite and definite
+    criteria, in the generality of 4.2 and 4.3; the Horner matrix and the congruence with the
+    Bezoutian are not there.
   - POLY/RealRoots/Normal.lean: a variant of normal polynomials (nonnegative coefficients with
     `aᵢ aⱼ₊₁ ≤ aᵢ₊₁ aⱼ` for `i ≤ j`, without the positive leading coefficient), the sector,
     products, and the sign-variation statements of 6.1 with `Var((X − x) A) ≤ 1`.
-  - POLY/RealRoots/Isolation.lean: mobiusTransform, intervalSignVariations, the discs, both parts
-    of the theorem of three circles, short intervals and termination of bisection; the Bernstein
-    basis is not there.
-  - POLY/RealRoots/Vincent.lean: its own convergents of a sequence of natural numbers with the
-    determinant formula, vincent and the isolation corollary for them.
+  - POLY/RealRoots/Isolation.lean: mobiusTransform, intervalSignVariations, the roots of the
+    interval transform, Descartes' bound on an interval with its parity and the change of ring,
+    the discs, both parts of the theorem of three circles, short intervals and termination of
+    bisection, with the hypotheses of 5.2 and 6.2–6.4; the Bernstein basis and the Bernstein
+    form of `V_{a,b}(f)` are not there.
+  - POLY/RealRoots/Vincent.lean: vincent and the isolation corollary, for a simple continued
+    fraction over the field with partial denominators at least `1`, as in 7.1.
 
 ## References
 

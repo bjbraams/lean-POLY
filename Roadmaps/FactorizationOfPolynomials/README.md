@@ -28,8 +28,8 @@ the trace polynomial `a + a² + ⋯ + a^(2^(m−1))` takes the place of the powe
 Over `ℤ` the quadratic Hensel step lifts a factorization `f ≡ g h` and a Bézout relation
 `s g + t h ≡ 1` from modulus `m` to `m²` over any commutative ring, with `h` monic and no bound
 on the degrees of `s` and `t`. Hensel's lemma over `ℤ` lifts a factorization `f ≡ g h` modulo
-`p`, with `h` monic and `g`, `h` coprime modulo `p`, to every power of `p`, uniquely; it has a
-form for several factors.
+a natural number `p`, with `h` monic and `g`, `h` coprime modulo `p`, to every power of `p`, and
+uniquely when `p` is prime; it has a form for several factors.
 Zassenhaus's recombination theorem states that every divisor of a primitive `f` is, up to sign,
 the primitive part of the balanced residue modulo `p^l` of `lc(f)` times a product of lifted
 factors, once `p^l` exceeds twice the Landau–Mignotte bound. The Swinnerton-Dyer polynomials show
@@ -82,9 +82,11 @@ Layers 1–5 and 8 are independent of Layers 6–7.
   proper splittings `r − 1` is a subtraction in `ℕ`; for `r = 0` both sides are `0`. In the rank
   theorem the two counts are added, not subtracted.
 - **Congruences.** For polynomials over a commutative ring `R` and `m ∈ R`, `a ≡ b mod m` is
-  written `C m ∣ a − b`. "The monic `u` divides `g` modulo `m`" means `∃ w, C m ∣ g − u * w`. No
-  quotient ring `R/(m)` appears in the statements over `ℤ`, except for the reductions modulo a
-  prime `p`, which are maps to `ZMod p`.
+  written `C m ∣ a − b`. "`u` divides `g` modulo `m`" means `∃ w, C m ∣ g − u * w`, for monic
+  `u` and, in 4.4, for any `u`. No quotient ring `R/(m)` appears in the statements over `ℤ`,
+  except for the reductions modulo `p`, which are maps to `ZMod p`; in the existence statement
+  of 4.2, `p` is any natural number, and `ZMod p` is `ℤ` for `p = 0` and the zero ring for
+  `p = 1`.
 - **Norms of integer polynomials.** `‖f‖²` is `∑ᵢ aᵢ²` over the coefficients, an integer;
   inequalities between norms are stated squared, in `ℤ`, where the source has square roots. The
   recombination theorem keeps the real form with `√`.
@@ -450,31 +452,35 @@ does not need it.
 
 *Needs:* Mathlib division by monic polynomials; 4.1 for the lift with cofactors.
 
-- **Existence** (`Polynomial.exists_hensel_lift_int`): let `p` be prime and `f, g, h ∈ ℤ[X]`
-  with `f ≡ g h mod p`, `h` monic, and `g`, `h` coprime modulo `p`. For every `k` there are
-  `gₖ, hₖ` with `f ≡ gₖ hₖ mod p^k`, `gₖ ≡ g` and `hₖ ≡ h` modulo `p`, `hₖ` monic and
-  `deg hₖ = deg h` (von zur Gathen–Gerhard, Theorem 15.12, p. 447, under the input
-  specification of Algorithm 15.10, which includes `deg f = deg g + deg h` and `lc(f)` not a
-  zero divisor modulo `p`).
-- **Uniqueness** (`Polynomial.hensel_lift_int_unique`): two such lifts, with monic second
-  factors of degree `deg h`, are congruent modulo `p^k` (after von zur Gathen–Gerhard,
-  Theorem 15.14, p. 448, which assumes equal leading coefficients and degrees for both
-  factors).
+- **Existence** (`Polynomial.exists_hensel_lift_int`): let `p` be a natural number, prime or
+  not, and `f, g, h ∈ ℤ[X]` with `f ≡ g h mod p`, `h` monic, and `g`, `h` coprime modulo `p`.
+  For every `k` there are `gₖ, hₖ` with `f ≡ gₖ hₖ mod p^k`, `gₖ ≡ g` and `hₖ ≡ h` modulo `p`,
+  `hₖ` monic and `deg hₖ = deg h` (von zur Gathen–Gerhard, Theorem 15.12, p. 447, for `p ≠ 0`
+  and `k ≥ 1`, under the input specification of Algorithm 15.10, which includes
+  `deg f = deg g + deg h` and `lc(f)` not a zero divisor modulo `p`).
+- **Uniqueness** (`Polynomial.hensel_lift_int_unique`): for `p` prime, two such lifts, with
+  monic second factors of degree `deg h`, are congruent modulo `p^k` (after von zur
+  Gathen–Gerhard, Theorem 15.14, p. 448, which assumes equal leading coefficients and degrees
+  for both factors).
 
 The case of monic `f` and monic `g` is [ComputationalNumberTheory] 1.26: for `k ≥ 1`, a monic
 `f ∈ ℤ[X]` and a factorization of `f` modulo `p` into coprime monic `g₀`, `h₀`, there is exactly
 one pair of monic polynomials over `ZMod (p ^ k)` with product `f` and reductions `g₀`, `h₀`. It
 is not used here. Beyond it, 4.2 allows `f` and `g` that are not monic, including the case
-`p ∣ lc(f)`, and where 4.1 applies its route produces the Bézout cofactors of the lifts.
+`p ∣ lc(f)`, and in the existence statement a modulus `p` that is not prime; where 4.1 applies
+its route produces the Bézout cofactors of the lifts.
 
 *Route.* A Bézout relation `s g + t h ≡ 1` modulo `p` exists by coprimality. Induct on `k ≥ 1`:
 write `f − gₖ hₖ = p^k e`, let `b` be an integer polynomial of degree `< deg h` congruent
 modulo `p` to the remainder of `s e` by `h`; then `h` divides `e − b g` modulo `p`, say
-`e − b g ≡ a h`, and `gₖ + p^k a`, `hₖ + p^k b` is a lift modulo `p^(k+1)`. When
-`deg f = deg g + deg h` and `p ∤ lc(f)`, iterating 4.1 from `m = p` gives the lifts with their
-cofactors and with `deg gₖ = deg g`, as in the source. For uniqueness, induct on `k`: the
-difference of two lifts satisfies a linear congruence that the coprimality and the degree bound
-on the monic factor force to vanish.
+`e − b g ≡ a h`, and `gₖ + p^k a`, `hₖ + p^k b` is a lift modulo `p^(k+1)`. The step uses the
+Bézout relation and division by a monic polynomial only, so `p` need not be prime, as in the
+source. The statement goes beyond the source: it needs neither `deg f = deg g + deg h` nor a
+condition on `lc(f)`, and it admits the trivial cases `p = 0` and `k = 0`. When
+`deg f = deg g + deg h` and `lc(f)` is not a zero divisor modulo `p`, iterating
+4.1 from `m = p` gives the lifts with their cofactors and with `deg gₖ = deg g`, as in the
+source. For uniqueness, induct on `k`: the difference of two lifts satisfies a linear
+congruence that the coprimality and the degree bound on the monic factor force to vanish.
 
 **Checks.**
 - `f = X⁴ − 1`, `p = 5`: the root `2` lifts to `7` modulo `25` and `182` modulo `625`.
@@ -482,6 +488,10 @@ on the monic factor force to vanish.
 - Not coprime: `X² = X · X = (X + 2)(X + 2)` modulo `4`, two lifts of `X · X` modulo `2`.
 - `p ∣ lc(f)` is allowed: `f = 2X² + X`, `p = 2`, `g = 1`, `h = X` has the lift
   `(2X + 1) · X` modulo every `2^k`, whose first factor has a larger degree than `g`.
+- A composite modulus: `p = 6`, `f = X² + 3X + 8`, `g = X + 1`, `h = X + 2`, coprime because
+  `h − g = 1`: the lift modulo `36` is `(X + 7)(X − 4)`.
+- `p = 0`: the hypothesis says `f = g h`, and `g`, `h` is the lift for every `k`. `p = 1`:
+  every congruence holds, and `g`, `h` is a lift.
 
 ### 4.3 Several factors
 
@@ -511,23 +521,29 @@ product of the others times `lc(f)`.
 
 ### 4.4 Divisibility modulo `p` and modulo `p^l`
 
-*Needs:* 4.2.
+*Needs:* Mathlib `Squarefree` and Bézout's identity for coprime polynomials over a field.
 
 - **Transfer** (`Polynomial.exists_C_pow_dvd_sub_mul_of_dvd`): let `p` be prime, `f ∈ ℤ[X]`
-  squarefree modulo `p`, `g ∣ f` in `ℤ[X]`, and `u` monic. If `u` divides `f` modulo `p^l` and
-  divides `g` modulo `p`, then `u` divides `g` modulo `p^l` (von zur Gathen–Gerhard,
-  Corollary 15.15, p. 449, which also assumes `p ∤ lc(f)` and `u` nonconstant).
+  squarefree modulo `p`, `g ∣ f` in `ℤ[X]`, and `u ∈ ℤ[X]` any polynomial. If `u` divides `f`
+  modulo `p^l` and divides `g` modulo `p`, then `u` divides `g` modulo `p^l` (von zur
+  Gathen–Gerhard, Corollary 15.15, p. 449, which also assumes `p ∤ lc(f)`, `l ≥ 1`, and `u`
+  monic and nonconstant).
 
-*Route.* Write `f = g g' ≡ u w` modulo `p^l` and `g ≡ u v` modulo `p`. Since `f` is squarefree
-modulo `p`, `u` and `v g'` are coprime modulo `p`, and `v g' ≡ w` modulo `p` because `u` is
-monic. By 4.2 the factorization `g ≡ v u` lifts to `g ≡ v' u'` modulo `p^l` with `u'` monic of
-the degree of `u`. Then `(v' g') u'` and `w u` are two lifts modulo `p^l` of the same
-factorization of `f` modulo `p`, so `u' ≡ u` modulo `p^l` by uniqueness, and `g ≡ v' u`.
+*Route.* The route differs from the source, which lifts `g ≡ u v` by 4.2 and compares two lifts
+by uniqueness, and for that needs `u` monic. Write `f = g q`. Modulo `p`, `u` divides `g`, and
+`g q` is squarefree, so `u` and `q` have no common irreducible factor and `s u + t q ≡ 1`
+modulo `p` for some `s, t ∈ ℤ[X]`. The `l`-th power of `s u + t q − 1` is divisible by `p^l`,
+and expanding it gives `S u + T q ≡ 1` modulo `p^l`. With `f ≡ u w` modulo `p^l`,
+`g ≡ g S u + T g q = g S u + T f ≡ u (g S + T w)` modulo `p^l`. No property of `u` is used: the
+statement goes beyond the source for `u` not monic, for constant `u`, and for `p ∣ lc(f)`.
 
 **Checks.**
 - `f = g = X² − 1`, `p = 3`, `u = X − 1`: trivially.
 - `l = 0`: the conclusion holds for every `u`; `l = 1`: it is a hypothesis.
 - `p ∣ lc(f)` is allowed: `f = g = (2X + 1)(X + 1)`, `p = 2`, `u = X + 1`.
+- `u` not monic, with `p ∣ lc(u)`: `f = X² − 1`, `g = X − 1`, `p = 3`, `l = 2`,
+  `u = 3X² + X − 4 = (3X + 4)(X − 1)`. Since `(3X + 4)(6X + 7) ≡ 1` modulo `9`, `u` divides
+  `f` modulo `9`, and `g ≡ u · (6X + 7)` modulo `9`.
 - `f = (X − 1)(X − 6)`, `p = 5`, `g = X − 1`, `u = X − 6`: `u` divides `f` modulo `25` and `g`
   modulo `5`, but not `g` modulo `25`; `f` is not squarefree modulo `5`.
 
@@ -1125,34 +1141,38 @@ Hadamard's bound for the resultant, the common-factor lemma, `Polynomial.factorL
 ## Prior formalization
 
 [lean-POLY](https://github.com/bjbraams/lean-POLY) (Apache-2.0), by the author of this roadmap,
-at commit `ee86ee8`, proves without `sorry` most targets of this roadmap other than those of
+at commit `be3d095`, proves without `sorry` most targets of this roadmap other than those of
 1.0, some in other forms, against later Mathlib and Tau Ceti revisions. It is cited as a source,
 not as the specification:
 - The statements of 1.0 are not formalized there: POLY/Squarefree/Decomposition.lean proves the
   formulas for `gcd(f, f′)` and for `f / gcd(f, f′)` for monic `f` in characteristic `0` or of
   degree below the characteristic, where no multiplicity is divisible by `p`.
-- POLY/FactorizationAlgorithms/Basic.lean and DistinctDegree.lean: the gcd formula, the root
-  count and distinct-degree factorization; the statement for `X^(q^i) − X` with any `i` and the
-  product of the factors are not stated there.
-- POLY/FactorizationAlgorithms/Berlekamp.lean and ChineseRemainder.lean: Berlekamp's identity,
-  the subalgebra (defined there as an equalizer) and the matrix, with the structure, the
-  dimension, the rank and the separation by a basis for monic squarefree `f`; the forms for
-  arbitrary `f` are not there.
-- POLY/FactorizationAlgorithms/CantorZassenhaus.lean: the dichotomy for the factors of a given
-  `f`, and the two counts over a finite set of residues; the count of coprime residues with
-  factors of different degrees and the statements in characteristic `2` are not there.
+- POLY/FactorizationAlgorithms/Basic.lean and DistinctDegree.lean: all of 1.1, 1.2 and the
+  product over the constants of 2.1, with the hypotheses stated here.
+- POLY/FactorizationAlgorithms/Berlekamp.lean and ChineseRemainder.lean: Berlekamp's identity
+  and its nontrivial splitting, the matrix, and the structure theorem for every `f`, for a
+  subalgebra defined there as an equalizer. The dimension, the rank formula (as a difference in
+  `ℕ`), the irreducibility criterion and the separation by a basis are proved there for monic
+  squarefree `f`; the dimension for nonzero `f`, the rank formula for monic `f` and the
+  separation for arbitrary `f` are not there.
+- POLY/FactorizationAlgorithms/CantorZassenhaus.lean: the dichotomy of 3.1 as stated here, and
+  the three counts of 3.2 as cardinalities of finite sets of residues, the patterns being
+  finite sets and the two equidistribution counts being expressed through the number of coprime
+  residues. The statements in characteristic `2` are not there.
 - POLY/FactorizationAlgorithms/Hensel.lean and Recombination.lean: the Hensel step, the lift
-  over `ℤ` under the hypotheses `p ∤ lc(f)` and `deg f = deg g + deg h`, and its uniqueness; the
-  multifactor form and the transfer of divisibility appear there only inside the proof of
-  recombination, with `p ∤ lc(f)`.
-- POLY/FactorizationAlgorithms/Zassenhaus.lean: balanced residues, the recombination theorem
-  (stated for irreducible `g`, with unused hypotheses) and the Swinnerton-Dyer polynomials.
-- POLY/FactorizationAlgorithms/LLL.lean and LLLExistence.lean: the exchange formulas, size
-  reduction and the existence of reduced bases, proved by minimizing over the finitely many
-  short bases and not through the potential; the potential and its inequalities, and all of
-  Layer 7, are not there.
-- POLY/FactorizationAlgorithms/NormMethod.lean: Layer 8, with the shift theorem in
-  characteristic `0` and the divisibility of the norm for irreducible `P`.
+  over `ℤ` for every natural number `p`, its uniqueness for prime `p`, and the transfer of
+  divisibility for any `u`, all as stated here. The multifactor form 4.3 is not there.
+- POLY/FactorizationAlgorithms/Zassenhaus.lean: balanced residues, the recombination theorem as
+  stated here, and the Swinnerton-Dyer polynomials with the statements of 5.3, the bound for
+  the number of factors included, and the product form over any domain containing square roots
+  of the primes.
+- POLY/FactorizationAlgorithms/LLL.lean and LLLExistence.lean: size reduction, the first two
+  exchange formulas of 6.2 and the existence of reduced bases, proved by minimizing over the
+  finitely many size-reduced bases with bounded Gram–Schmidt norms and not through the
+  potential. The invariance of the product of the two norms, the potential and its
+  inequalities, and all of Layer 7, are not there.
+- POLY/FactorizationAlgorithms/NormMethod.lean: Layer 8 as stated here, except that the shift
+  theorem is proved in characteristic `0` for squarefree `f`.
 
 ## References
 

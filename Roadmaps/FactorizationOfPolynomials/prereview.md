@@ -603,3 +603,33 @@ proved API statements, 10 owned definitions, 2 local copies, 14 `#check` pins. `
 compiles at the roadmap pins with 53 `declaration uses sorry` and no other warning or error
 (`owner/compile-final.log`); no line of `README.md` or `Suggested.lean` exceeds 100 characters;
 every Lean-like code span of the README occurs in `Suggested.lean`.
+
+## Sync with POLY
+
+`Suggested.lean`, the README and `body.md` were compared with `POLY/FactorizationAlgorithms/` at
+lean-POLY `be3d095`.
+
+- Hypotheses dropped, as in POLY: `hp : p.Prime` in `Polynomial.exists_hensel_lift_int` (4.2;
+  Checks added for `p = 6`, `p = 0`, `p = 1`) and `hu : u.Monic` in
+  `Polynomial.exists_C_pow_dvd_sub_mul_of_dvd` (4.4; Check added for
+  `u = 3X² + X − 4` modulo `9`). The route of 4.4 is the Bézout argument (`s u + t q ≡ 1`
+  modulo `p`, raised to the `l`-th power); it no longer needs 4.2. Both were tested in
+  `notes/sync-poly.py` (composite `p`; non-monic `u` with `p ∣ lc(u)`), and no one-tactic probe
+  closes either.
+- Every other Lean-named statement with a POLY counterpart is identical to it or more general.
+  More general here: dimension for `f ≠ 0`, rank for monic `f`, separation for every `f` (2.2–2.4;
+  POLY: monic squarefree); the shift theorem 8.3 (separable, any characteristic). Other form:
+  the Tau Ceti Frobenius-fixed subalgebra in place of POLY's `berlekampSubalgebra`; `Set.ncard`
+  and `S : Set K[X]` with the right-hand side `(q^d − 1)^r` in 3.2 in place of finsets of
+  residues; `IsLLLReduced` of the supplier, which includes linear independence. Not in POLY:
+  1.0, 3.3, 4.3, the product formula and the potential of 6.2, Layer 7.
+- POLY is more general in one place that was left alone: its product form of the
+  Swinnerton-Dyer polynomials holds over any domain with square roots of the primes; the
+  roadmap states it over `ℝ` and names the general form in the route of 5.3.
+- `hensel_lift_int_unique` keeps `hp`, as POLY does; the computation suggests that it holds for
+  composite `p` as well.
+- "Prior formalization" in the README and in `body.md` was rewritten from the code at
+  `be3d095`, which at the time of writing is two commits ahead of `origin/main`.
+- Counts unchanged: 53 admitted targets (14 headline theorems), 6 proved API statements, 10
+  owned definitions, 2 local copies, 14 `#check` pins; `Suggested.lean` compiles at the roadmap
+  pins with 53 `declaration uses sorry` and nothing else.

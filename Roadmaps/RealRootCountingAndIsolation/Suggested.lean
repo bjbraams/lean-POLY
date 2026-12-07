@@ -26,7 +26,7 @@ Hermite's theorem `rank_hermiteMatrix` and `sigPos_sigNeg_hermiteMatrix` with th
 statements with `sorry` are the steps and variants these rest on: the parity of sign variations of
 a list, the reflection bound, the values and one-sided variations of the Fourier sequence, the
 half-line and exact forms of Budan–Fourier, the semidefinite and definite criteria, the Bernstein
-coefficients, the roots of the interval transform, the change of field, normal polynomials and the
+coefficients, the roots of the interval transform, the change of ring, normal polynomials and the
 sector, short intervals, and the isolation by convergents.
 
 Four statements are proved here and are not targets: the API lemmas `fourierSequence_eq_cons` and
@@ -468,12 +468,19 @@ theorem countP_roots_Ioo_le_intervalSignVariations (f : K[X]) {a b : K} (hab : a
   rw [← countP_pos_roots_mobiusTransform f hab]
   exact roots_countP_pos_le_signVariations _
 
-/-- **5.2** A strictly monotone ring homomorphism of ordered fields preserves `V_{a,b}(f)`. -/
-theorem intervalSignVariations_map {L : Type*} [Field L] [LinearOrder L] {φ : K →+* L}
-    (hφ : StrictMono φ) (f : K[X]) (a b : K) :
+end OrderedField
+
+section LinearOrderedCommRing
+
+variable {R : Type*} [CommRing R] [LinearOrder R]
+
+/-- **5.2** A strictly monotone ring homomorphism of linearly ordered commutative rings preserves
+`V_{a,b}(f)`. -/
+theorem intervalSignVariations_map {S : Type*} [CommRing S] [LinearOrder S] {φ : R →+* S}
+    (hφ : StrictMono φ) (f : R[X]) (a b : R) :
     intervalSignVariations (f.map φ) (φ a) (φ b) = intervalSignVariations f a b := sorry
 
-end OrderedField
+end LinearOrderedCommRing
 
 section RealClosed
 

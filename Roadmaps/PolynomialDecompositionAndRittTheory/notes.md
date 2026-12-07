@@ -33,12 +33,15 @@ checks (scripts and outputs in `notes/`).
 - Owner's rule on pins: every supplier exists at Mathlib `1b1ccf4`, Tau Ceti `2fd255d`. POLY's
   Composition imports of Tau Ceti (Blocks, MultipleTransitivity, Orbits, LaurentSeries.Rescale,
   PowerSeries.Hensel) all exist at the pin; no post-pin item.
-- Ritt II route: Schinzel's genus-zero argument (Lemmas 7–20) with Tau Ceti's
-  `hurwitz_genus_formula`, `genus_eq_zero_of_algHom_ratFunc` and the different theorems, which
-  AlgebraicCurves §§7.2, 7.4 (on main) restate. POLY instead does its own local analysis.
+- Ritt II route: Schinzel's argument (Lemmas 7–20) carried out on the parametrization
+  `t ↦ (B(t), A(t))` as a count of the roots of `B′`, as POLY does in its wild case; no genus
+  theory is used (AlgebraicCurves §§7.2, 7.4 and Tau Ceti's function-field genus are named in
+  Scope only).
 - Ritt's commuting theorem: sources give no proof; route is POLY's (Dorfer–Woracek Euclidean
   descent), described as "route differs". Dorfer–Woracek not cited (not read locally).
-- Headline count 48 (47 sorried + 1 proved): no merge into SymmetricPolynomialsAndBinaryForms.
+- Counts: 48 Lean-named theorems, of which 44 admitted (44 `sorry`), 3 proved API and
+  `ritt_second` assembled from three admitted targets; 16 owned definitions; 8 `#check` lines.
+  No merge into SymmetricPolynomialsAndBinaryForms.
 - Open PRs: changed files of all open PRs fetched; READMEs scanned for Ritt, Engstrom, Lüroth,
   Dickson, Chebyshev, Fried, Kozen, decomposition, Schur, Burnside. Hits unrelated (Dickson's
   lemma, Burnside's lemma, Schur's test). None consumed.
@@ -80,5 +83,23 @@ Algorithm 20.4 pp. 581–582.
   difference identities; Dickson factorization; `x⁵ − x` over `𝔽₅`; Schur and Burnside over
   `S₄`–`S₇`; vzGG 20.3(v); Kozen–Landau over `ℚ`, `none` case, `𝔽₂` with `r = 2`.
 - `check_spans.py`: README code spans against Suggested.lean, line lengths. The remaining flags
-  are mathematical spans with subscripts (`D_d`, `T_N`, `∑_{…}`).
+  are mathematical spans with subscripts (`D_d`, `T_N`, `∑_{…}`, `ord_y`, `e_A`) and Mathlib
+  names of *Needs* lines that Suggested.lean uses through `open Polynomial`, dot notation or
+  notation (`Polynomial.comp_eq_zero_iff`, `Polynomial.reverse`, `Polynomial.divByMonic`, …).
+- `check_sync.py`: the 5.1 Check of descent at the non-coprime degrees `m = 4`, `n = 2`.
 - Compilation output with `pp.numericTypes`: `numericTypes.out`.
+
+## Sync with POLY at `41d413c`
+
+- POLY/Composition at `41d413c` (unchanged at `be3d095`) has, with the draft's hypotheses and
+  conclusions: `mem_adjoin_polynomial_iff`, `engstrom`, `exists_eq_dickson_of_sub_C_mul_sub_C_eq`
+  (Pell, every field with `2 ≠ 0`), `isRittSolution_of_map`, `ritt_second`,
+  `ritt_second_counterexample`, `kozenLandau_eq_some_iff`.
+- Draft changed: `isRittSolution_of_map` lost `hcop`, `hG`, `hA`, `hH` (as in POLY); `hB` kept
+  as in POLY, although a normal form of the images with `G′ ≠ 0` also gives `deg B = m`.
+- Still more general in the draft than in POLY: `indecomposable_comp_iff` (iff), `nextCoeff_comp`
+  (constant `A`), rigidity, `exists_X_mul_sq_eq_dickson` (a simple root instead of separable),
+  `exists_isCycle_gal_monodromyPoly` (every field), the two monodromy criteria (iff),
+  `isMultiplyPretransitive_or_exists_dickson` (no fixed-point hypothesis), `ritt_commuting_map`
+  (iff), 7.3 (any finite set), `exists_isNormalDecomposition` (non-monic `f`). Not in POLY:
+  `irreducible_map_C_sub_C`, `eq_of_comp_comm_of_natDegree_eq_two`.

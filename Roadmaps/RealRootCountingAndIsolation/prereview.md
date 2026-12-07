@@ -390,3 +390,30 @@ the route covers the general case; Checks added in 6.2 (`a > b` for the second p
 and 6.3 (`a = b`). `Suggested.lean` and `body.md` are unchanged. Compilation at the roadmap pins
 (`scratch_poly/compile.sh`): 38 `sorry` warnings, no other warning, no error; no line over 100
 characters.
+
+## Sync with POLY
+
+Compared at lean-POLY commit `41d413c` (`POLY/RealRoots/`), declaration by declaration.
+
+- Changed: `intervalSignVariations_map` is now stated for a strictly monotone ring homomorphism
+  of linearly ordered commutative rings, as in POLY (before: ordered fields). README 5.2 has
+  the bullet, a route sentence and two Checks (`ℤ → ℚ`; the conjugation of `ℚ(√2)` as negative
+  control). The one-tactic probe (`rfl`, `simp`, `decide`, `omega`, `ring`, `exact?`, `aesop`)
+  does not close it.
+- Already in step (no change): `a ≤ b` in 3.3, 3.4, 5.2, 6.3; no order hypothesis in 6.2; no
+  `f ≠ 0` in Layer 4 and no `T ≠ 0` in 6.1; the rank hypothesis of 4.2; `SimpContFract` with
+  partial denominators at least `1` in 7.1.
+- Sentences about lean-POLY re-derived from the code: the *Prior formalization* section of the
+  README (commit; Descartes, Hermite, Isolation and Vincent items) and the paragraph of the same
+  name in `body.md`. No longer said: rank only in characteristic `0`; Vincent for convergents
+  of a sequence of natural numbers. Newly said: 2.1, the parity criterion of 2.3 and the exact
+  count at `−∞` are not in lean-POLY.
+- Draft more general than POLY, kept: `signVariationsAtBot_fourierSequence` (equality; POLY
+  `≤`), `IsNormal.signVariations_X_sub_C_mul` (`= 1`; POLY `≤ 1`, variant definition), and the
+  targets without a POLY counterpart (2.1, `even_countP_pos_roots_iff`, the Bernstein form,
+  4.4).
+- POLY more general than the draft, kept: the instance arguments of `diameterDisc` and
+  `circumscribedDiscs` (POLY: a linearly ordered field).
+- Compilation at the roadmap pins: 38 `sorry` warnings, no other warning, no error; no line over
+  100 characters; counts unchanged (42 theorems, 4 proved, 11 owned definitions, 1 local copy).
+

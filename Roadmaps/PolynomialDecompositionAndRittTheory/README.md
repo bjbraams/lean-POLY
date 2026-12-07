@@ -340,7 +340,8 @@ composition law is Mathlib's `Polynomial.dickson_one_one_mul`. Consequently `D�
 
 ### 4.3 Rigidity, the polynomial Pell equation and characteristic `2`
 
-*Needs:* 4.1, 4.2; Mathlib `Polynomial.dickson`; Tau Ceti `Polynomial.dickson_sq_mul_eval_mul`.
+*Needs:* 4.1, 4.2; Mathlib `Polynomial.dickson`, `Polynomial.map_dickson`, `AlgebraicClosure`;
+Tau Ceti `Polynomial.dickson_sq_mul_eval_mul`.
 
 - **Rigidity** (`eq_of_dickson_one_one_comp_add_C_eq`): over a field, for `n > 1` nonzero in `F`
   and `a ≠ 0`, `Dₙ(at + b, 1) + d = c Dₙ(t, 1)` implies `b = 0`, `c = aⁿ`, and `n = 2` or
@@ -358,8 +359,12 @@ composition law is Mathlib's `Polynomial.dickson_one_one_mul`. Consequently `D�
 
 *Proof route.* Schinzel's proofs. Rigidity (pp. 28–29): compare the coefficients of `tⁿ`, `tⁿ⁻¹`,
 `tⁿ⁻²` using the explicit formula; for `n = 2` the first comparison already gives `c = a²`. Pell
-(pp. 27–28): the statement over `F` follows from the statement over an algebraic closure, since
-`ε = ±1` and the coefficients of `L` and `M` lie in `F`. Over an algebraically closed field,
+(pp. 27–28), with one step added to the source, the base change. The hypothesis maps to
+`AlgebraicClosure F`, where the source's statement gives the conclusion with `ε = 1` or
+`ε = −1`. Both sides of that conclusion are images of polynomials over `F`: `ε` and the
+coefficients of `L` and `M` lie in `F`, and Dickson polynomials are compatible with maps of the
+coefficient ring (`Polynomial.map_dickson`). The map of polynomials along a homomorphism of
+fields is injective, so the conclusion holds over `F`. Over an algebraically closed field,
 sort the roots `ξ₁`, `ξ₂` between the factors
 `Q − q₁`, `Q − q₂` (three cases) and put `P = L⁻¹ ∘ Q ∘ M`; with `ε` chosen to fit the case and
 `t = z + 1/z`, both `P(z + 1/z) − 2 = z^(−d) S₁²` and `P(z + 1/z) + 2 = z^(−d) S₂²` with
@@ -403,10 +408,11 @@ Mathlib's Dickson and Chebyshev polynomials; [ArithmeticDynamics] §6.25 for the
 
 - **Sufficiency** (`IsRittSolution.comp_eq`): a normal form satisfies `G ∘ A = H ∘ B` (Schinzel,
   §1.4, Lemma 1, pp. 24–25).
-- **Descent** (`isRittSolution_of_map`): under the degree and derivative hypotheses of
-  `ritt_second`, a normal form of the images of `(G, A, H, B)` under a homomorphism `φ : F → L`
-  of fields gives a normal form over `F` (Schinzel, §1.4, Lemma 2, pp. 25–27, for the algebraic
-  closure of `F`).
+- **Descent** (`isRittSolution_of_map`): for `m > n > 1`, `deg B = m`, `G′ ≠ 0` and `H′ ≠ 0`,
+  a normal form of the images of `(G, A, H, B)` under a homomorphism `φ : F → L` of fields gives
+  a normal form over `F` (Schinzel, §1.4, Lemma 2, pp. 25–27, for the algebraic closure of `F`
+  and under the hypotheses of his Theorem 8). The coprimality of `m`, `n` is not assumed, nor
+  are the degrees of `G`, `A`, `H`, which the normal form of the images and `G′ ≠ 0` determine.
 - **Irreducibility** (`irreducible_map_C_sub_C`): for nonconstant `G`, `H` of coprime degrees,
   `G(y) − H(x)` is irreducible in `F[x][y]` (Schinzel, §1.4, Lemma 3, p. 27).
 
@@ -422,19 +428,28 @@ as `λᵢ(x + μᵢ)`. In the first normal form, comparing the coefficients of `
 `F[x]`. In the second normal form, `G′ ≠ 0` makes `m` nonzero in `F` (the derivative of `Dₘ`
 vanishes identically otherwise), the translations lie in `F` by the same comparison, and the third
 coefficient of `Dₘ` in the explicit formula (4.1) puts `λ₃²` and `λ₂²` in `F`; the parameter is
-`a = λ₂⁻²`. Irreducibility: weight `x` by `m` and `y` by `n`; the top-weight part `a yᵐ − b xⁿ` of
-any factor would have the form `aᵢ y^μ + ⋯ + bᵢ x^ν` with `μ n = ν m`, `0 < μ < m`, impossible for
+`a = λ₂⁻²`. These comparisons use `m > n > 1`, `deg B = m` and the two derivatives; the
+coprimality of `m`, `n`, which the source assumes throughout, does not enter, and in this the
+statement goes beyond the source. In a normal form of the images, `A` and `H` have degree `n`,
+and `G` has degree `m`, except in the first form with `P = 0`, which `G′ ≠ 0` excludes.
+Irreducibility: weight `x` by `m` and `y` by `n`; the top-weight part `a yᵐ − b xⁿ` of any
+factor would have the form `aᵢ y^μ + ⋯ + bᵢ x^ν` with `μ n = ν m`, `0 < μ < m`, impossible for
 coprime `m`, `n`.
 
 **Checks.**
 - For `P = x + 1`, `r = 1`, `n = 2`: `(x (x + 1)²) ∘ x² = x⁶ + 2x⁴ + x² = x² ∘ (x (x² + 1))`.
 - `Dₘ(Dₙ(x, a), aⁿ) = Dₙ(Dₘ(x, a), aᵐ)` for `m, n ≤ 6` and `a ∈ {2, −3/2}`.
+- Descent at degrees that are not coprime: over `ℚ`, `((x² + 1)², x², x², x⁴ + 1)` is the first
+  normal form with `m = 4`, `n = 2`, `r = 0`, `P = x² + 1`, both composites being `(x⁴ + 1)²`;
+  it satisfies the hypotheses `m > n > 1`, `deg B = 4`, `G′ ≠ 0`, `H′ ≠ 0` of
+  `isRittSolution_of_map`, with `gcd(m, n) = 2`.
 - Negative control: for `G = H = x²` the degrees are not coprime and
   `G(y) − H(x) = (y − x)(y + x)` is reducible.
 
 ### 5.2 The algebraically closed case and the theorem
 
-*Needs:* 2.1, 4.2, 4.3, 5.1; Mathlib `PowerSeries.subst_substInvOfIsUnit_right`.
+*Needs:* 2.1, 4.2, 4.3, 5.1; Mathlib `PowerSeries.subst_substInvOfIsUnit_right`,
+`AlgebraicClosure`.
 
 - **The algebraically closed case** (`IsRittSolution.of_comp_eq_of_isAlgClosed`): over an
   algebraically closed field of any characteristic, for coprime `m > n > 1`,
@@ -989,6 +1004,8 @@ there from three targets of Layer 5.
   (4.1).
 - `PowerSeries.subst_substInvOfIsUnit_right`: a power series without constant term whose linear
   coefficient is a unit has a compositional right inverse (5.2).
+- `AlgebraicClosure`: an algebraic closure of a field, to which the routes of the Pell equation
+  (4.3) and of Ritt's second theorem (5.2) pass.
 - `Polynomial.Gal`, `MulAction.toPermHom`, `MulAction.IsPreprimitive`,
   `MulAction.IsMultiplyPretransitive`, `Equiv.Perm.IsCycle`, `IsCyclotomicExtension`,
   `IsPrimitiveRoot`: Galois and permutation groups
@@ -1047,18 +1064,21 @@ there from three targets of Layer 5.
 ## Prior formalization
 
 - [lean-POLY](https://github.com/bjbraams/lean-POLY) (Apache-2.0), by the author of this roadmap,
-  at commit `ee86ee8`, proves without `sorry` most of the roadmap, in other forms, against later
+  at commit `41d413c`, proves without `sorry` most of the roadmap, in other forms, against later
   revisions of Mathlib and Tau Ceti, written to its own statements and cited here as a source, not
   as the specification. It does not contain the irreducibility of `G(y) − H(x)` (5.1), the
   quadratic uniqueness of 6.1, or the directions "primitive implies indecomposable" and
   "irreducible implies doubly transitive" of 7.2. It has in a narrower form: linear invariance
-  (one direction, 1.1); the next coefficient (for nonconstant `A`); Engstrom's theorem, membership
-  and correctness of the procedure (with the hypotheses that 3.1, 2.1 and 8.2 show to be
-  implied); rigidity and the Pell equation (in the forms its proofs use, the latter over an
-  algebraically closed field); the characteristic-`2` identity (for separable `S` of positive
-  degree); descent (as two lemmas, one for each normal form); two critical values (for
-  `char F = 0` or `char F > n`); Ritt's classification (the two directions as separate
-  theorems); and the theorems of 7.3 (for actions on `ZMod n` containing the translation).
+  (one direction, 1.1); the next coefficient (for nonconstant `A`); rigidity (in the forms its
+  proofs use); the characteristic-`2` identity (for separable `S` of positive degree); the
+  cycle at infinity (over an algebraically closed field, as an element whose powers move one
+  root to every root); two critical values (for `char F = 0` or `char F > n`); the prime-degree
+  case (with the hypothesis, which 7.3 supplies, that an element fixing two roots fixes every
+  root); Ritt's classification (the two directions as separate theorems); the theorems of 7.3
+  (for actions on `ZMod n` containing the translation); and normalization (for monic `f`). It
+  has with the hypotheses and conclusions stated here, among others, membership (2.1),
+  Engstrom's theorem (3.1), the Pell equation over every field with `2 ≠ 0` (4.3), descent,
+  Ritt's second theorem and its sharpness (5.1, 5.2), and correctness of the procedure (8.2).
   - POLY/Composition/Basic.lean: Indecomposable, compList, IsCompleteDecomposition,
     natDegree_compList, comp_right_cancel, exists_isCompleteDecomposition and one direction of
     linear invariance (1.1).
@@ -1093,8 +1113,8 @@ there from three targets of Layer 5.
   - POLY/Composition/SchurCyclic.lean, BurnsidePrime.lean and BurnsideSchur.lean: Schur's and
     Burnside's theorems for actions on `ℤ/n` containing the translation (7.3).
   - POLY/Composition/Decomposition.lean and PowerSeriesRoot.lean: IsNormalDecomposition,
-    adicDigit, powRootApprox, kozenLandau and their theorems, without the normalization over a
-    field (8.1, 8.2).
+    adicDigit, powRootApprox, kozenLandau and their theorems, with the normalization over a
+    field for monic `f` (8.1, 8.2).
 
 ## References
 

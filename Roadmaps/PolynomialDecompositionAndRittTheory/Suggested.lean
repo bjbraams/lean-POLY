@@ -320,12 +320,12 @@ theorem IsRittSolution.comp_eq {m n : ℕ} {G A H B : F[X]} (h : IsRittSolution 
     G.comp A = H.comp B := by
   sorry
 
-/-- **Descent** (Schinzel, §1.4, Lemma 2, pp. 25–27, for the algebraic closure): a normal form
-of the images over an extension field gives a normal form over `F`. -/
-theorem isRittSolution_of_map {L : Type*} [Field L] (φ : F →+* L) {m n : ℕ}
-    (hmn : n < m) (hn : 1 < n) (hcop : Nat.Coprime m n) {G A H B : F[X]}
-    (hG : G.natDegree = m) (hB : B.natDegree = m) (hA : A.natDegree = n)
-    (hH : H.natDegree = n) (hG' : derivative G ≠ 0) (hH' : derivative H ≠ 0)
+/-- **Descent** (Schinzel, §1.4, Lemma 2, pp. 25–27, for the algebraic closure and coprime
+`m`, `n`): a normal form of the images over an extension field gives a normal form over `F`.
+Coprimality and the degrees of `G`, `A`, `H` are not assumed. -/
+theorem isRittSolution_of_map {L : Type*} [Field L] (φ : F →+* L) {m n : ℕ} (hmn : n < m)
+    (hn : 1 < n) {G A H B : F[X]} (hB : B.natDegree = m) (hG' : derivative G ≠ 0)
+    (hH' : derivative H ≠ 0)
     (hL : IsRittSolution m n (G.map φ) (A.map φ) (H.map φ) (B.map φ)) :
     IsRittSolution m n G A H B := by
   sorry
@@ -354,7 +354,7 @@ theorem ritt_second {m n : ℕ} (hmn : n < m) (hn : 1 < n) (hcop : Nat.Coprime m
     G.comp A = H.comp B ↔ IsRittSolution m n G A H B := by
   refine ⟨fun h ↦ ?_, IsRittSolution.comp_eq⟩
   have hφ := (algebraMap F (AlgebraicClosure F)).injective
-  refine isRittSolution_of_map (algebraMap F (AlgebraicClosure F)) hmn hn hcop hG hB hA hH hG' hH'
+  refine isRittSolution_of_map (algebraMap F (AlgebraicClosure F)) hmn hn hB hG' hH'
     (IsRittSolution.of_comp_eq_of_isAlgClosed hmn hn hcop ?_ ?_ ?_ ?_ ?_ ?_ ?_)
   · rw [natDegree_map, hG]
   · rw [natDegree_map, hB]
