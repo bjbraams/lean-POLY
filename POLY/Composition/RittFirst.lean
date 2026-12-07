@@ -243,7 +243,7 @@ theorem reflTransGen_rittMove_of_adjoin_ne {f G H : F[X]} {gs hs : List F[X]}
   have hH2 := hHi.two_le_natDegree
   have hf0 : 0 < f.natDegree := Nat.pos_of_ne_zero fun h ↦ hf (by rw [h, Nat.cast_zero])
   obtain ⟨P₁, P₂, E, hP, hP₁i, hP₂i, hd₁, hd₂, hcop, hfE⟩ :=
-    POLY.RatFunc.exists_comp_eq_comp_of_adjoin_ne hGi hHi hGH hf0 hf
+    POLY.RatFunc.exists_comp_eq_comp_of_adjoin_ne hGi hHi hGH hf
       (hfG ▸ POLY.RatFunc.comp_mem_adjoin _ _) (hfH ▸ POLY.RatFunc.comp_mem_adjoin _ _)
   have hg' : compList gs = E.comp P₁ :=
     comp_right_cancel (by rw [← hfG, hfE, comp_assoc]) (by omega)

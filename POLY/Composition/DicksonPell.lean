@@ -8,18 +8,19 @@ module
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.RingTheory.Polynomial.Dickson
 
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import POLY.Composition.Descent
 import POLY.Composition.DicksonFactor
 
 /-!
 # The polynomial Pell equation `P² - (x² - 4) Q² = 4`
 
-Over an algebraically closed field `L` of characteristic different from `2`, the solutions of
-the polynomial Pell equation `P² - (x² - 4) Q² = 4` with `P` of degree `n ≥ 1` are
-`P = ± Dₙ(x, 1)`, the Dickson polynomials (Schinzel, §1.4, Lemma 4, in the normalization used in
-§1.5).
+Over a field of characteristic different from `2`, the solutions of the polynomial Pell equation
+`P² - (x² - 4) Q² = 4` with `P` of degree `n ≥ 1` are `P = ± Dₙ(x, 1)`, the Dickson polynomials
+(Schinzel, §1.4, Lemma 4, in the normalization used in §1.5).
 
-The proof substitutes `x = t + 1/t`. Then `x² - 4 = (t - 1/t)²` and the equation factors as
+The proof passes to an algebraic closure and substitutes `x = t + 1/t`. Then
+`x² - 4 = (t - 1/t)²` and the equation factors as
 `(A + B)(A - B) = 4 t ^ (2n)` with the polynomials `A = tⁿ P(t + 1/t)` and
 `B = tⁿ⁻¹ (t² - 1) Q(t + 1/t)` in `t`. Both factors divide a power of `t`, hence are monomials,
 and comparing the constant and leading coefficients of `A` gives `A = ±(1 + t ^ (2n))`, that is
@@ -35,6 +36,9 @@ and comparing the constant and leading coefficients of `A` gives `A = ±(1 + t ^
 * `POLY.Polynomial.exists_dickson_of_sq_sub_C_eq`: the Pell equation
   `u² - d² = α² (x - η₁)(x - η₂) Q²` with `η₁ ≠ η₂`, reduced to the normalized form by an affine
   change of variable.
+* `POLY.Polynomial.exists_eq_dickson_of_sub_C_mul_sub_C_eq`: the Pell equation
+  `(Q - q₁)(Q - q₂) = (x - ξ₁)(x - ξ₂) S²` with `q₁ ≠ q₂`, `ξ₁ ≠ ξ₂`, with the explicit linear
+  changes of variable.
 * `POLY.Polynomial.exists_dickson_of_sub_C_eq`: a polynomial with two critical values `c₁, c₂`
   and `f - cᵢ = α (x - ηᵢ) Gᵢ²` is a Dickson polynomial up to linear changes.
 
@@ -138,12 +142,11 @@ theorem eq_of_two_mul_eq (h2 : (2 : K) ≠ 0) {A : K[X]} {c d ℓ : K} {N : ℕ}
     simp only [map_mul]
     ring
 
-/-- **The polynomial Pell equation** (Schinzel, §1.4, Lemma 4). Over an algebraically closed
-field of characteristic different from `2`, if `P² - (x² - 4) R² = 4` with `deg P = n ≥ 1` and
-`deg R ≤ n - 1`, then `P = ε Dₙ(x, 1)` with `ε² = 1`. -/
-theorem eq_C_mul_dickson_of_sq_sub_mul_sq [IsAlgClosed K] (h2 : (2 : K) ≠ 0) {P R : K[X]}
-    {n : ℕ} (hn : n ≠ 0) (hP : P.natDegree = n) (hR : R.natDegree ≤ n - 1)
-    (h : P ^ 2 - (X ^ 2 - C 4) * R ^ 2 = C 4) :
+/-- The polynomial Pell equation over an algebraically closed field: the substitution
+`x = t + 1/t` needs a root `t` of `t² - x t + 1` for every `x`. -/
+private theorem eq_C_mul_dickson_of_sq_sub_mul_sq_of_isAlgClosed [IsAlgClosed K]
+    (h2 : (2 : K) ≠ 0) {P R : K[X]} {n : ℕ} (hn : n ≠ 0) (hP : P.natDegree = n)
+    (hR : R.natDegree ≤ n - 1) (h : P ^ 2 - (X ^ 2 - C 4) * R ^ 2 = C 4) :
     ∃ ε : K, ε ^ 2 = 1 ∧ P = C ε * dickson 1 1 n := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [Nat.add_sub_cancel] at hR
@@ -213,6 +216,29 @@ theorem eq_C_mul_dickson_of_sq_sub_mul_sq [IsAlgClosed K] (h2 : (2 : K) ≠ 0) {
   simp only [eval_mul, eval_C, eval_add, eval_one, eval_pow, eval_X]
   have h1 : t ^ (m + 1) * t⁻¹ ^ (m + 1) = 1 := by rw [← mul_pow, mul_inv_cancel₀ ht0, one_pow]
   linear_combination (-P.leadingCoeff) * h1
+
+/-- **The polynomial Pell equation** (Schinzel, §1.4, Lemma 4). Over a field of characteristic
+different from `2`, if `P² - (x² - 4) R² = 4` with `deg P = n ≥ 1` and `deg R ≤ n - 1`, then
+`P = ε Dₙ(x, 1)` with `ε² = 1`, that is, `ε = ±1`. -/
+theorem eq_C_mul_dickson_of_sq_sub_mul_sq (h2 : (2 : K) ≠ 0) {P R : K[X]} {n : ℕ} (hn : n ≠ 0)
+    (hP : P.natDegree = n) (hR : R.natDegree ≤ n - 1)
+    (h : P ^ 2 - (X ^ 2 - C 4) * R ^ 2 = C 4) :
+    ∃ ε : K, ε ^ 2 = 1 ∧ P = C ε * dickson 1 1 n := by
+  set φ := algebraMap K (AlgebraicClosure K)
+  have h2' : (2 : AlgebraicClosure K) ≠ 0 := by
+    rw [← map_ofNat φ 2]
+    exact (map_ne_zero φ).2 h2
+  have h' : (P.map φ) ^ 2 - (X ^ 2 - C 4) * (R.map φ) ^ 2 = C 4 := by
+    simpa only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow, map_X, map_ofNat,
+      Polynomial.map_ofNat] using congrArg (Polynomial.map φ) h
+  obtain ⟨ε, hε, hPε⟩ := eq_C_mul_dickson_of_sq_sub_mul_sq_of_isAlgClosed h2' hn
+    (P := P.map φ) (R := R.map φ) (by rwa [natDegree_map]) (natDegree_map_le.trans hR) h'
+  have key : ∀ η : K, η ^ 2 = 1 → φ η = ε → ∃ ε : K, ε ^ 2 = 1 ∧ P = C ε * dickson 1 1 n :=
+    fun η hη he ↦ ⟨η, hη, Polynomial.map_injective φ φ.injective (by
+      rw [hPε, ← he, Polynomial.map_mul, map_C, map_dickson, map_one])⟩
+  rcases mul_self_eq_one_iff.mp ((sq ε).symm.trans hε) with rfl | rfl
+  · exact key 1 (one_pow 2) (map_one φ)
+  · exact key (-1) (by ring) (by rw [map_neg, map_one])
 
 /-- If `u² - W² = e` with `e ≠ 0` a constant, then `u` is constant (for `2 ≠ 0`). -/
 theorem natDegree_eq_zero_of_sq_sub_sq_eq_C (h2 : (2 : K) ≠ 0) {u W : K[X]} {e : K} (he : e ≠ 0)
@@ -289,6 +315,129 @@ theorem exists_dickson_of_sq_sub_C_eq [IsAlgClosed K] (h2 : (2 : K) ≠ 0) {u Q 
     mul_ne_zero (mul_ne_zero (div_ne_zero hd h2) hε0) (pow_ne_zero _ (inv_ne_zero hl)), ?_⟩
   conv_lhs => rw [← comp_X (p := u), ← hqq, ← comp_assoc]
   rw [huq, mul_comp, C_comp, ← comp_assoc, hD, mul_comp, C_comp, ← mul_assoc, ← C_mul]
+
+/-- The Pell equation `(Q - (c + d))(Q - (c - d)) = (x - (b + 2l))(x - (b - 2l)) S²` for
+nonconstant `Q`, with `d ≠ 0` and `l ≠ 0`: `Q = ε (d/2) Dₙ((x - b)/l, 1) + c` with `ε = ±1`. -/
+private theorem exists_eq_dickson_of_sub_C_mul_sub_C_eq_of_natDegree_ne_zero (h2 : (2 : K) ≠ 0)
+    {Q S : K[X]} {c d b l : K} (hd : d ≠ 0) (hl : l ≠ 0) (hn : Q.natDegree ≠ 0)
+    (h : (Q - C (c + d)) * (Q - C (c - d)) = (X - C (b + 2 * l)) * (X - C (b - 2 * l)) * S ^ 2) :
+    ∃ ε : K, (ε = 1 ∨ ε = -1) ∧
+      Q = (C (ε * d / 2) * X + C c).comp
+        ((dickson 1 (1 : K) Q.natDegree).comp (C l⁻¹ * (X - C b))) := by
+  have hq : (C l * X + C b).natDegree = 1 := natDegree_linear hl
+  have hQ1 : (Q - C (c + d)).natDegree = Q.natDegree := natDegree_sub_C
+  have hQ2 : (Q - C (c - d)).natDegree = Q.natDegree := natDegree_sub_C
+  have hQ1' : Q - C (c + d) ≠ 0 := fun h0 ↦ hn (by rw [← hQ1, h0, natDegree_zero])
+  have hQ2' : Q - C (c - d) ≠ 0 := fun h0 ↦ hn (by rw [← hQ2, h0, natDegree_zero])
+  have hS : S ≠ 0 := by
+    intro hS0
+    rw [hS0, zero_pow two_ne_zero, mul_zero] at h
+    exact mul_ne_zero hQ1' hQ2' h
+  have hdeg := congrArg natDegree h
+  rw [natDegree_mul hQ1' hQ2', hQ1, hQ2,
+    natDegree_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)) (pow_ne_zero 2 hS),
+    natDegree_mul (X_sub_C_ne_zero _) (X_sub_C_ne_zero _), natDegree_X_sub_C, natDegree_X_sub_C,
+    natDegree_pow] at hdeg
+  have hdi : (C d : K[X]) * C d⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hd, C_1]
+  have hPell : (C (2 * d⁻¹) * (Q - C c).comp (C l * X + C b)) ^ 2 -
+      (X ^ 2 - C 4) * (C (2 * l * d⁻¹) * S.comp (C l * X + C b)) ^ 2 = C 4 := by
+    have key := congrArg (fun p ↦ p.comp (C l * X + C b)) h
+    simp only [sub_comp, mul_comp, pow_comp, C_comp, X_comp] at key
+    simp only [C_add, C_sub, C_mul, C_ofNat] at key
+    simp only [sub_comp, C_comp, C_mul, C_ofNat]
+    linear_combination (4 * C d⁻¹ ^ 2) * key + 4 * (C d * C d⁻¹ + 1) * hdi
+  have hP : (C (2 * d⁻¹) * (Q - C c).comp (C l * X + C b)).natDegree = Q.natDegree := by
+    rw [natDegree_C_mul (mul_ne_zero h2 (inv_ne_zero hd)), natDegree_comp, hq, mul_one,
+      natDegree_sub_C]
+  have hR : (C (2 * l * d⁻¹) * S.comp (C l * X + C b)).natDegree ≤ Q.natDegree - 1 := by
+    refine (natDegree_C_mul_le _ _).trans ?_
+    rw [natDegree_comp, hq, mul_one]
+    omega
+  obtain ⟨ε, hε, hPε⟩ := eq_C_mul_dickson_of_sq_sub_mul_sq h2 hn hP hR hPell
+  refine ⟨ε, mul_self_eq_one_iff.mp ((sq ε).symm.trans hε), ?_⟩
+  have hqq : (C l * X + C b).comp (C l⁻¹ * (X - C b)) = X := by
+    simp only [add_comp, mul_comp, C_comp, X_comp]
+    rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hl, C_1, one_mul, sub_add_cancel]
+  have h1 := congrArg (fun p ↦ p.comp (C l⁻¹ * (X - C b))) hPε
+  simp only [mul_comp, C_comp, comp_assoc, hqq, comp_X] at h1
+  have h3 : Q - C c =
+      C (ε * d / 2) * (dickson 1 (1 : K) Q.natDegree).comp (C l⁻¹ * (X - C b)) := by
+    have e : C (d / 2) * (C (2 * d⁻¹) * (Q - C c)) = Q - C c := by
+      rw [← mul_assoc, ← C_mul, show d / 2 * (2 * d⁻¹) = 1 by field_simp, C_1, one_mul]
+    rw [← e, h1, ← mul_assoc, ← C_mul, show d / 2 * ε = ε * d / 2 by ring]
+  simp only [add_comp, mul_comp, C_comp, X_comp]
+  rw [← h3, sub_add_cancel]
+
+/-- The Pell equation `(Q - q₁)(Q - q₂) = (x - ξ₁)(x - ξ₂) S²` for constant `Q`: then `S = 0`
+and `Q` is `q₁` or `q₂`, which is the formula of the nonconstant case with `D₀ = 2`. -/
+private theorem exists_eq_dickson_of_sub_C_mul_sub_C_eq_of_natDegree_eq_zero (h2 : (2 : K) ≠ 0)
+    {Q S : K[X]} {q₁ q₂ ξ₁ ξ₂ : K} (hn : Q.natDegree = 0)
+    (h : (Q - C q₁) * (Q - C q₂) = (X - C ξ₁) * (X - C ξ₂) * S ^ 2) :
+    ∃ ε : K, (ε = 1 ∨ ε = -1) ∧
+      Q = (C (ε * (q₁ - q₂) / 4) * X + C ((q₁ + q₂) / 2)).comp
+        ((dickson 1 (1 : K) Q.natDegree).comp
+          (C (4 / (ξ₁ - ξ₂)) * (X - C ((ξ₁ + ξ₂) / 2)))) := by
+  have h4 : (4 : K) ≠ 0 := by
+    have h22 : (2 : K) * 2 = 4 := by norm_num
+    exact h22 ▸ mul_ne_zero h2 h2
+  have hQ := eq_C_of_natDegree_eq_zero hn
+  have hD0 : dickson 1 (1 : K) 0 = C 2 := by
+    rw [dickson_zero, Nat.cast_one, C_ofNat]
+    norm_num
+  rw [hQ, ← C_sub, ← C_sub, ← C_mul] at h
+  have hS : S = 0 := by
+    by_contra hS
+    have hdeg := congrArg natDegree h
+    rw [natDegree_C,
+      natDegree_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)) (pow_ne_zero 2 hS),
+      natDegree_mul (X_sub_C_ne_zero _) (X_sub_C_ne_zero _), natDegree_X_sub_C,
+      natDegree_X_sub_C] at hdeg
+    omega
+  rw [hS, zero_pow two_ne_zero, mul_zero, C_eq_zero] at h
+  rw [hn, hD0]
+  simp only [C_comp, add_comp, mul_comp, X_comp]
+  rcases mul_eq_zero.1 h with h1 | h1
+  · refine ⟨1, Or.inl rfl, ?_⟩
+    rw [hQ, sub_eq_zero.1 h1, ← C_mul, ← C_add]
+    congr 1
+    field_simp
+    ring
+  · refine ⟨-1, Or.inr rfl, ?_⟩
+    rw [hQ, sub_eq_zero.1 h1, ← C_mul, ← C_add]
+    congr 1
+    field_simp
+    ring
+
+/-- **The Pell equation with two distinct values and two distinct simple roots.** Over a field of
+characteristic different from `2`, if `(Q - q₁)(Q - q₂) = (x - ξ₁)(x - ξ₂) S²` with `q₁ ≠ q₂`
+and `ξ₁ ≠ ξ₂`, then `Q = λ ∘ Dₙ(x, 1) ∘ μ` with `n = deg Q`,
+`λ = ε (q₁ - q₂)/4 · x + (q₁ + q₂)/2`, `ε = ±1`, and
+`μ = 4 (x - (ξ₁ + ξ₂)/2) / (ξ₁ - ξ₂)`. For constant `Q` this says that `Q` is `q₁` or `q₂`
+(Schinzel, §1.4, Lemma 4). -/
+theorem exists_eq_dickson_of_sub_C_mul_sub_C_eq (h2 : (2 : K) ≠ 0) {Q S : K[X]}
+    {q₁ q₂ ξ₁ ξ₂ : K} (hq : q₁ ≠ q₂) (hξ : ξ₁ ≠ ξ₂)
+    (h : (Q - C q₁) * (Q - C q₂) = (X - C ξ₁) * (X - C ξ₂) * S ^ 2) :
+    ∃ ε : K, (ε = 1 ∨ ε = -1) ∧
+      Q = (C (ε * (q₁ - q₂) / 4) * X + C ((q₁ + q₂) / 2)).comp
+        ((dickson 1 (1 : K) Q.natDegree).comp
+          (C (4 / (ξ₁ - ξ₂)) * (X - C ((ξ₁ + ξ₂) / 2)))) := by
+  by_cases hn : Q.natDegree = 0
+  · exact exists_eq_dickson_of_sub_C_mul_sub_C_eq_of_natDegree_eq_zero h2 hn h
+  have h4 : (4 : K) ≠ 0 := by
+    have h22 : (2 : K) * 2 = 4 := by norm_num
+    exact h22 ▸ mul_ne_zero h2 h2
+  have e1 : (q₁ + q₂) / 2 + (q₁ - q₂) / 2 = q₁ := by field_simp; ring
+  have e2 : (q₁ + q₂) / 2 - (q₁ - q₂) / 2 = q₂ := by field_simp; ring
+  have e3 : (ξ₁ + ξ₂) / 2 + 2 * ((ξ₁ - ξ₂) / 4) = ξ₁ := by field_simp; ring
+  have e4 : (ξ₁ + ξ₂) / 2 - 2 * ((ξ₁ - ξ₂) / 4) = ξ₂ := by field_simp; ring
+  obtain ⟨ε, hε, hQ⟩ := exists_eq_dickson_of_sub_C_mul_sub_C_eq_of_natDegree_ne_zero h2
+    (c := (q₁ + q₂) / 2) (b := (ξ₁ + ξ₂) / 2) (div_ne_zero (sub_ne_zero.2 hq) h2)
+    (div_ne_zero (sub_ne_zero.2 hξ) h4) hn (S := S) (by rwa [e1, e2, e3, e4])
+  refine ⟨ε, hε, ?_⟩
+  have e5 : ε * (q₁ - q₂) / 4 = ε * ((q₁ - q₂) / 2) / 2 := by field_simp; ring
+  have e6 : 4 / (ξ₁ - ξ₂) = ((ξ₁ - ξ₂) / 4)⁻¹ := by rw [inv_div]
+  rw [e5, e6]
+  exact hQ
 
 /-- **Two critical values** (Schinzel, §1.5, end of the proof of Lemma 3). Over an algebraically
 closed field of characteristic different from `2`, suppose that `f` has degree `n ≥ 3` and

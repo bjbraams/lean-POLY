@@ -553,13 +553,15 @@ theorem signVariations_eq_zero_of_forall_mem_sector {T : R[X]}
 
 open scoped Classical in
 /-- **One sign variation** (Basu–Pollack–Roy, Propositions 2.40 and 2.44, pp. 48–49). If all
-roots in `R[i]` of a nonzero polynomial `T` over a real closed field, except at most one counted
-with multiplicity, lie in the sector `B`, then the number of sign variations of `T` is the number
-of roots outside `B`. -/
-theorem signVariations_eq_countP_not_mem_sector {T : R[X]} (hT : T ≠ 0)
+roots in `R[i]` of a polynomial `T` over a real closed field, except at most one counted with
+multiplicity, lie in the sector `B`, then the number of sign variations of `T` is the number of
+roots outside `B`. For `T = 0` both numbers are `0`. -/
+theorem signVariations_eq_countP_not_mem_sector {T : R[X]}
     (h : (T.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.countP (· ∉ sector) ≤ 1) :
     T.signVariations =
       (T.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.countP (· ∉ sector) := by
+  by_cases hT : T = 0
+  · simp [hT]
   set ι := algebraMap R (QuadraticAlgebra R (-1) 0)
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 h with h0 | h1
   · rw [h0]

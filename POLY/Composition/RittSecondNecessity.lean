@@ -30,6 +30,8 @@ closure.
   algebraically closed field.
 * `POLY.Polynomial.IsRittSolution.of_comp_eq_of_isAlgClosed`: necessity over an algebraically
   closed field.
+* `POLY.Polynomial.isRittSolution_of_map`: descent of the normal form along a homomorphism of
+  fields.
 * `POLY.Polynomial.IsRittSolution.of_comp_eq`: necessity.
 * `POLY.Polynomial.ritt_second`: Ritt's second theorem.
 
@@ -132,28 +134,43 @@ theorem IsRittSolution.of_comp_eq_of_isAlgClosed [IsAlgClosed F] {m n : ℕ} (hm
     exact IsRittSolution.of_comp_eq_of_isAlgClosed_of_ringChar_le hmn hn hcop hG hB hA hH hG' hH'
       (Nat.pos_of_ne_zero hchar.1) hchar.2 h
 
-/-- **Ritt's second theorem, necessity** (Schinzel, Theorem 8, p. 24). Let `m > n > 1` be
-coprime and `G, A, H, B ∈ F[x]` with `deg G = deg B = m`, `deg A = deg H = n` and
-`G' ≠ 0 ≠ H'`. If `G ∘ A = H ∘ B`, then `(G, A, H, B)` is in Ritt normal form. The proof passes
-to an algebraic closure (`POLY.Polynomial.IsRittSolution.of_comp_eq_of_isAlgClosed`) and
-descends the normal form (Schinzel, Lemma 2, pp. 25–27). -/
-theorem IsRittSolution.of_comp_eq {m n : ℕ} (hmn : n < m) (hn : 1 < n)
-    (hcop : Nat.Coprime m n) {G A H B : F[X]} (hG : G.natDegree = m) (hB : B.natDegree = m)
-    (hA : A.natDegree = n) (hH : H.natDegree = n) (hG' : derivative G ≠ 0)
-    (hH' : derivative H ≠ 0) (h : G.comp A = H.comp B) : IsRittSolution m n G A H B := by
-  set φ := algebraMap F (AlgebraicClosure F)
-  have hL := IsRittSolution.of_comp_eq_of_isAlgClosed hmn hn hcop (G := G.map φ) (A := A.map φ)
-    (H := H.map φ) (B := B.map φ) (by rwa [natDegree_map]) (by rwa [natDegree_map])
-    (by rwa [natDegree_map]) (by rwa [natDegree_map])
-    (by rw [derivative_map]; exact Polynomial.map_ne_zero hG')
-    (by rw [derivative_map]; exact Polynomial.map_ne_zero hH')
-    (by rw [← Polynomial.map_comp, ← Polynomial.map_comp, h])
+/-- **Descent of the Ritt normal form** (Schinzel, Lemma 2, pp. 25–27). Let `φ : F →+* L` be a
+homomorphism of fields, `m > n > 1`, and `G, A, H, B ∈ F[x]` with `deg B = m` and
+`G' ≠ 0 ≠ H'`. If the images of `(G, A, H, B)` over `L` are in Ritt normal form, then
+`(G, A, H, B)` is in Ritt normal form over `F`. -/
+theorem isRittSolution_of_map {L : Type*} [Field L] (φ : F →+* L) {m n : ℕ} (hmn : n < m)
+    (hn : 1 < n) {G A H B : F[X]} (hB : B.natDegree = m) (hG' : derivative G ≠ 0)
+    (hH' : derivative H ≠ 0)
+    (hL : IsRittSolution m n (G.map φ) (A.map φ) (H.map φ) (B.map φ)) :
+    IsRittSolution m n G A H B := by
+  have h : G.comp A = H.comp B := by
+    apply Polynomial.map_injective φ φ.injective
+    rw [Polynomial.map_comp, Polynomial.map_comp]
+    exact hL.comp_eq
   rw [isRittSolution_iff] at hL
   obtain ⟨l₁, l₂, μ, ν, hl₁, hl₂, hμ, hν, G₀, A₀, H₀, B₀, hGe, hAe, hHe, hBe, hcase⟩ := hL
   rcases hcase with ⟨P, r, -, -, rfl, rfl, rfl⟩ | ⟨a, rfl, rfl, -, rfl⟩
   · exact isRittSolution_of_map_of_X_pow φ (by omega) hn hB hH' h hl₁ hl₂ hμ hν hAe hHe hBe
   · exact isRittSolution_of_map_of_dickson φ (by omega) (by omega) hG' h hl₁ hl₂ hμ hν hGe hAe
       hBe
+
+/-- **Ritt's second theorem, necessity** (Schinzel, Theorem 8, p. 24). Let `m > n > 1` be
+coprime and `G, A, H, B ∈ F[x]` with `deg G = deg B = m`, `deg A = deg H = n` and
+`G' ≠ 0 ≠ H'`. If `G ∘ A = H ∘ B`, then `(G, A, H, B)` is in Ritt normal form. The proof passes
+to an algebraic closure (`POLY.Polynomial.IsRittSolution.of_comp_eq_of_isAlgClosed`) and
+descends the normal form (`POLY.Polynomial.isRittSolution_of_map`). -/
+theorem IsRittSolution.of_comp_eq {m n : ℕ} (hmn : n < m) (hn : 1 < n)
+    (hcop : Nat.Coprime m n) {G A H B : F[X]} (hG : G.natDegree = m) (hB : B.natDegree = m)
+    (hA : A.natDegree = n) (hH : H.natDegree = n) (hG' : derivative G ≠ 0)
+    (hH' : derivative H ≠ 0) (h : G.comp A = H.comp B) : IsRittSolution m n G A H B := by
+  set φ := algebraMap F (AlgebraicClosure F)
+  refine isRittSolution_of_map φ hmn hn hB hG' hH' ?_
+  exact IsRittSolution.of_comp_eq_of_isAlgClosed hmn hn hcop (G := G.map φ) (A := A.map φ)
+    (H := H.map φ) (B := B.map φ) (by rwa [natDegree_map]) (by rwa [natDegree_map])
+    (by rwa [natDegree_map]) (by rwa [natDegree_map])
+    (by rw [derivative_map]; exact Polynomial.map_ne_zero hG')
+    (by rw [derivative_map]; exact Polynomial.map_ne_zero hH')
+    (by rw [← Polynomial.map_comp, ← Polynomial.map_comp, h])
 
 /-- **Ritt's second theorem.** Let `m > n > 1` be coprime and `G, A, H, B ∈ F[x]` with
 `deg G = deg B = m`, `deg A = deg H = n` and `G' ≠ 0 ≠ H'` (automatic in characteristic `0`).

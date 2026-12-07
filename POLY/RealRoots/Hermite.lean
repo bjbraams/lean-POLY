@@ -29,11 +29,12 @@ For a polynomial `f` of degree `n` and a polynomial `g` over a field `K`, the He
 `Her(f, g)` is the symmetric `n × n` matrix whose `(j, k)` entry is the trace of multiplication
 by `g xʲ⁺ᵏ` on `K[x]/(f)`; equivalently it is `∑_α μ(α) g(α) αʲ⁺ᵏ`, the sum over the distinct
 roots `α` of `f` in an algebraic closure, with multiplicities `μ(α)`. Hermite's theorem
-(synopsis item 7.7) states that over a field of characteristic zero its rank is the number of
-distinct roots `α` with `g(α) ≠ 0`, and that over a real closed field its signature is the
-Tarski query `TaQ(g, f)` of TauCeti (`Polynomial.tarskiQuery f g`, the sum of the signs of `g`
-at the distinct real roots of `f`). For `g = 1` (the Sylvester–Hermite theorem) the matrix is
-the Hankel matrix of the Newton sums of the roots of `f`.
+(synopsis item 7.7) gives its rank and signature. Over a field of characteristic zero, or of
+characteristic greater than `n`, the rank is the number of distinct roots `α` with `g(α) ≠ 0`.
+Over a real closed field the signature is the Tarski query `TaQ(g, f)` of TauCeti
+(`Polynomial.tarskiQuery f g`, the sum of the signs of `g` at the distinct real roots of `f`).
+For `g = 1` (the Sylvester–Hermite theorem) the matrix is the Hankel matrix of the Newton sums
+of the roots of `f`.
 
 The signature of a symmetric matrix `M` is `sigPos - sigNeg` of the quadratic form
 `M.toQuadraticForm' : v ↦ vᵀ M v`, with Mathlib's `sigPos` and `sigNeg`.
@@ -45,7 +46,8 @@ The signature of a symmetric matrix `M` is `sigPos - sigNeg` of the quadratic fo
 ## Main results
 
 * `POLY.Polynomial.algebraMap_hermiteMatrix_apply`: the entries as sums over the roots.
-* `POLY.Polynomial.rank_hermiteMatrix`: the rank of `Her(f, g)` (characteristic zero).
+* `POLY.Polynomial.rank_hermiteMatrix`: the rank of `Her(f, g)` (characteristic zero or greater
+  than `deg f`).
 * `POLY.Polynomial.sigPos_sigNeg_hermiteMatrix`: the inertia indices of `Her(f, g)` in terms of
   the real roots and the roots with positive imaginary part in `R[i]` (real closed field).
 * `POLY.Polynomial.sigPos_sub_sigNeg_hermiteMatrix`: the signature of `Her(f, g)` is the Tarski
@@ -212,21 +214,30 @@ theorem algebraMap_hermiteMatrix_apply {L : Type*} [Field L] [IsAlgClosed L] [Al
   rw [hermiteMatrix_apply, algebraMap_trace_mk hf]
   simp
 
-/-- **Hermite's theorem: the rank.** Over a field `K` of characteristic zero, with `L` an
-algebraically closed extension of `K`, the rank of the Hermite matrix `Her(f, g)` of a nonzero
-`f` is the number of distinct roots `α` of `f` in `L` with `g(α) ≠ 0` (Basu–Pollack–Roy,
-Theorem 4.57, p. 130). -/
-theorem rank_hermiteMatrix [CharZero K] {L : Type*} [Field L] [IsAlgClosed L] [Algebra K L]
-    [DecidableEq L] {f : K[X]} (hf : f ≠ 0) (g : K[X]) :
+/-- **Hermite's theorem: the rank.** Let `K` be a field of characteristic zero or of
+characteristic greater than `deg f`, and `L` an algebraically closed extension of `K`. The rank
+of the Hermite matrix `Her(f, g)` is the number of distinct roots `α` of `f` in `L` with
+`g(α) ≠ 0` (Basu–Pollack–Roy, Theorem 4.57, p. 130, in characteristic zero). For `f = 0` the
+matrix is empty and both numbers are `0`. The bound on the characteristic excludes roots whose
+multiplicity vanishes in `K`; such a root contributes nothing to the entries of `Her(f, g)`. -/
+theorem rank_hermiteMatrix {L : Type*} [Field L] [IsAlgClosed L] [Algebra K L]
+    [DecidableEq L] {f : K[X]} (hK : ringChar K = 0 ∨ f.natDegree < ringChar K) (g : K[X]) :
     (hermiteMatrix f g).rank =
       ((f.map (algebraMap K L)).roots.toFinset.filter fun α => aeval α g ≠ 0).card := by
   classical
-  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  by_cases hf : f = 0
+  · have h := (hermiteMatrix f g).rank_le_card_width
+    have hn : f.natDegree = 0 := by rw [hf, natDegree_zero]
+    have h0 : ((f.map (algebraMap K L)).roots.toFinset.filter fun α => aeval α g ≠ 0).card = 0 := by
+      rw [hf]
+      simp
+    rw [Fintype.card_fin] at h
+    omega
   set s := (f.map (algebraMap K L)).roots
   set S := s.toFinset
   set r := S.card
-  have hr : r ≤ f.natDegree := (Multiset.toFinset_card_le s).trans
-    ((card_roots' _).trans (natDegree_map _).le)
+  have hcard : Multiset.card s ≤ f.natDegree := (card_roots' _).trans natDegree_map_le
+  have hr : r ≤ f.natDegree := (Multiset.toFinset_card_le s).trans hcard
   set e : Fin r ≃ S := S.equivFin.symm
   set v : Fin r → L := fun i => (e i : L)
   have hv : Function.Injective v := fun i j h => e.injective (Subtype.ext h)
@@ -242,9 +253,21 @@ theorem rank_hermiteMatrix [CharZero K] {L : Type*} [Field L] [IsAlgClosed L] [A
     ring
   rw [← Matrix.rank_map_of_ringHom (algebraMap K L), hH,
     Matrix.rank_transpose_mul_mul_eq A B hAB, rank_diagonal]
+  -- a multiplicity `1 ≤ μ ≤ deg f` is nonzero in `L`
+  have hcast (i : Fin r) : (s.count (v i) : L) ≠ 0 := by
+    have h0 : s.count (v i) ≠ 0 := Multiset.count_ne_zero.2 (Multiset.mem_toFinset.1 (e i).2)
+    have hle : s.count (v i) ≤ f.natDegree := (Multiset.count_le_card _ _).trans hcard
+    have := ringChar.charP K
+    have : CharP L (ringChar K) :=
+      charP_of_injective_algebraMap (algebraMap K L).injective (ringChar K)
+    rw [Ne, CharP.cast_eq_zero_iff L (ringChar K)]
+    intro hdvd
+    rcases hK with hK | hK
+    · rw [hK, Nat.zero_dvd] at hdvd
+      exact h0 hdvd
+    · exact absurd (Nat.le_of_dvd (Nat.pos_of_ne_zero h0) hdvd) (by omega)
   have hw (i : Fin r) : w i ≠ 0 ↔ aeval (v i) g ≠ 0 := by
-    have : s.count (v i) ≠ 0 := Multiset.count_ne_zero.2 (Multiset.mem_toFinset.1 (e i).2)
-    simp [w, this]
+    simp [w, hcast i]
   rw [← Fintype.card_coe]
   exact Fintype.card_congr
     { toFun := fun i => ⟨v i.1, Finset.mem_filter.2 ⟨(e i.1).2, (hw i.1).1 i.2⟩⟩
@@ -254,13 +277,13 @@ theorem rank_hermiteMatrix [CharZero K] {L : Type*} [Field L] [IsAlgClosed L] [A
       right_inv := fun x => by simp [v] }
 
 /-- **Sylvester–Hermite theorem: the rank.** Over a field of characteristic zero, the rank of
-the Hankel matrix `Her(f, 1) = (N_{j+k})` of the Newton sums of a nonzero `f` is the number of
-distinct roots of `f` in an algebraically closed extension `L` (Bochnak–Coste–Roy,
-Proposition 6.2.6, p. 109). -/
+the Hankel matrix `Her(f, 1) = (N_{j+k})` of the Newton sums of `f` is the number of distinct
+roots of `f` in an algebraically closed extension `L` (Bochnak–Coste–Roy, Proposition 6.2.6,
+p. 109). -/
 theorem rank_hermiteMatrix_one [CharZero K] {L : Type*} [Field L] [IsAlgClosed L] [Algebra K L]
-    [DecidableEq L] {f : K[X]} (hf : f ≠ 0) :
+    [DecidableEq L] (f : K[X]) :
     (hermiteMatrix f 1).rank = (f.map (algebraMap K L)).roots.toFinset.card := by
-  rw [rank_hermiteMatrix (L := L) hf]
+  rw [rank_hermiteMatrix (L := L) (Or.inl (ringChar.eq_zero (R := K)))]
   simp
 
 end Field
@@ -508,14 +531,16 @@ private theorem sigNeg_hermiteMatrix_le {f : R[X]} (hf : f ≠ 0) (g : R[X]) :
 /-- **The rank of the Hermite matrix by root type.** Over a real closed field the rank of
 `Her(f, g)` is the number of distinct real roots `x` with `g(x) > 0`, plus the number with
 `g(x) < 0`, plus twice the number of distinct roots `β ∈ R[i]` with `Im β > 0` and `g(β) ≠ 0`. -/
-private theorem rank_hermiteMatrix_eq {f : R[X]} (hf : f ≠ 0) (g : R[X]) :
+private theorem rank_hermiteMatrix_eq (f g : R[X]) :
     (hermiteMatrix f g).rank = (f.roots.toFinset.filter fun x => 0 < g.eval x).card +
       (f.roots.toFinset.filter fun x => g.eval x < 0).card +
       2 * ((f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.toFinset.filter
           fun β => 0 < β.im ∧ aeval β g ≠ 0).card := by
   classical
+  rw [rank_hermiteMatrix (L := QuadraticAlgebra R (-1) 0) (Or.inl (ringChar.eq_zero (R := R))) g]
+  by_cases hf : f = 0
+  · simp [hf]
   set S := (f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.toFinset
-  rw [rank_hermiteMatrix (L := QuadraticAlgebra R (-1) 0) hf g]
   set T := S.filter fun β => aeval β g ≠ 0
   have h1 := Finset.card_filter_add_card_filter_not (s := T) (fun β => β.im = 0)
   have h2 := Finset.card_filter_add_card_filter_not
@@ -573,8 +598,9 @@ private theorem rank_hermiteMatrix_eq {f : R[X]} (hf : f ≠ 0) (g : R[X]) :
 /-- **The inertia indices of the Hermite form.** Over a real closed field, `sigPos Her(f, g)` is
 the number of distinct real roots `x` of `f` with `g(x) > 0` plus the number of distinct roots
 `β ∈ R[i]` of `f` with `Im β > 0` and `g(β) ≠ 0`; `sigNeg Her(f, g)` is the same with `g(x) < 0`
-(Basu–Pollack–Roy, proof of Theorem 4.58, p. 130). -/
-theorem sigPos_sigNeg_hermiteMatrix {f : R[X]} (hf : f ≠ 0) (g : R[X]) :
+(Basu–Pollack–Roy, proof of Theorem 4.58, p. 130). For `f = 0` the form is on the zero space
+and all four numbers are `0`. -/
+theorem sigPos_sigNeg_hermiteMatrix (f g : R[X]) :
     sigPos (hermiteMatrix f g).toQuadraticForm' =
         (f.roots.toFinset.filter fun x => 0 < g.eval x).card +
           ((f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.toFinset.filter
@@ -583,13 +609,20 @@ theorem sigPos_sigNeg_hermiteMatrix {f : R[X]} (hf : f ≠ 0) (g : R[X]) :
         (f.roots.toFinset.filter fun x => g.eval x < 0).card +
           ((f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.toFinset.filter
             fun β => 0 < β.im ∧ aeval β g ≠ 0).card := by
-  have h1 := sigPos_hermiteMatrix_le hf g
-  have h2 := sigNeg_hermiteMatrix_le hf g
   have h3 := QuadraticForm.sigPos_add_sigNeg_add_radical
     (Q := (hermiteMatrix f g).toQuadraticForm')
-  have h4 := finrank_radical_add_rank _ (hermiteMatrix_isSymm f g)
-  have h5 := rank_hermiteMatrix_eq hf g
   rw [Module.finrank_fin_fun] at h3
+  by_cases hf : f = 0
+  · have hn : f.natDegree = 0 := by rw [hf, natDegree_zero]
+    have hp : sigPos (hermiteMatrix f g).toQuadraticForm' = 0 := by omega
+    have hm : sigNeg (hermiteMatrix f g).toQuadraticForm' = 0 := by omega
+    rw [hp, hm]
+    subst hf
+    simp
+  have h1 := sigPos_hermiteMatrix_le hf g
+  have h2 := sigNeg_hermiteMatrix_le hf g
+  have h4 := finrank_radical_add_rank _ (hermiteMatrix_isSymm f g)
+  have h5 := rank_hermiteMatrix_eq f g
   omega
 
 omit [IsStrictOrderedRing R] in
@@ -622,39 +655,39 @@ private theorem card_roots_eq_natDegree_iff (f : R[X]) :
 end Signature
 
 /-- **Hermite's theorem: the signature.** Over a real closed field, the signature of the
-Hermite quadratic form `v ↦ vᵀ Her(f, g) v` of a nonzero `f` is the Tarski query
+Hermite quadratic form `v ↦ vᵀ Her(f, g) v` is the Tarski query
 `TaQ(g, f) = ∑ sign g(x)`, the sum over the distinct roots `x` of `f` in `R`
-(Basu–Pollack–Roy, Theorem 4.58, p. 130). -/
-theorem sigPos_sub_sigNeg_hermiteMatrix {f : R[X]} (hf : f ≠ 0) (g : R[X]) :
+(Basu–Pollack–Roy, Theorem 4.58, p. 130). For `f = 0` both sides are `0`. -/
+theorem sigPos_sub_sigNeg_hermiteMatrix (f g : R[X]) :
     (sigPos (hermiteMatrix f g).toQuadraticForm' : ℤ) -
         sigNeg (hermiteMatrix f g).toQuadraticForm' =
       tarskiQuery f g := by
-  obtain ⟨hp, hn⟩ := sigPos_sigNeg_hermiteMatrix hf g
+  obtain ⟨hp, hn⟩ := sigPos_sigNeg_hermiteMatrix f g
   rw [hp, hn, tarskiQuery_eq_card_sub_card]
   push_cast
   ring
 
 /-- **Sylvester–Hermite theorem: the signature.** Over a real closed field, the signature of
-the Hankel form of the Newton sums of a nonzero `f` is the number of distinct roots of `f` in
-`R` (Bochnak–Coste–Roy, Proposition 6.2.6, p. 109). -/
-theorem sigPos_sub_sigNeg_hermiteMatrix_one {f : R[X]} (hf : f ≠ 0) :
+the Hankel form of the Newton sums of `f` is the number of distinct roots of `f` in `R`
+(Bochnak–Coste–Roy, Proposition 6.2.6, p. 109). -/
+theorem sigPos_sub_sigNeg_hermiteMatrix_one (f : R[X]) :
     (sigPos (hermiteMatrix f 1).toQuadraticForm' : ℤ) -
         sigNeg (hermiteMatrix f 1).toQuadraticForm' =
       f.roots.toFinset.card := by
-  rw [sigPos_sub_sigNeg_hermiteMatrix hf, tarskiQuery_one_right]
+  rw [sigPos_sub_sigNeg_hermiteMatrix, tarskiQuery_one_right]
 
 /-- **All roots are real iff the Hankel form is positive semidefinite.** Over a real closed
-field, a nonzero `f` has all its roots in `R` (that is, `natDegree f` roots counted with
-multiplicity) if and only if `vᵀ Her(f, 1) v ≥ 0` for every vector `v` (Bochnak–Coste–Roy,
-Corollary 6.2.7, p. 109). -/
-theorem nonneg_hermiteMatrix_one_iff {f : R[X]} (hf : f ≠ 0) :
+field, `f` has all its roots in `R` (that is, `natDegree f` roots counted with multiplicity) if
+and only if `vᵀ Her(f, 1) v ≥ 0` for every vector `v` (Bochnak–Coste–Roy, Corollary 6.2.7,
+p. 109). For `f = 0` both sides hold. -/
+theorem nonneg_hermiteMatrix_one_iff (f : R[X]) :
     (∀ v, 0 ≤ (hermiteMatrix f 1).toQuadraticForm' v) ↔
       Multiset.card f.roots = f.natDegree := by
   classical
   set ι := algebraMap R (QuadraticAlgebra R (-1) 0)
   have hneg : sigNeg (hermiteMatrix f 1).toQuadraticForm' =
       ((f.map ι).roots.toFinset.filter fun β => 0 < β.im).card := by
-    rw [(sigPos_sigNeg_hermiteMatrix hf 1).2]
+    rw [(sigPos_sigNeg_hermiteMatrix f 1).2]
     simp [ι, not_lt.2 (zero_le_one (α := R))]
   have hnn : (∀ v, 0 ≤ (hermiteMatrix f 1).toQuadraticForm' v) ↔
       sigNeg (hermiteMatrix f 1).toQuadraticForm' = 0 := by
@@ -699,13 +732,14 @@ theorem nonneg_hermiteMatrix_one_iff {f : R[X]} (hf : f ≠ 0) :
     exact lt_irrefl 0
 
 /-- **Distinct real roots iff the Hankel form is positive definite.** Over a real closed field,
-a nonzero `f` of degree `n` has `n` distinct roots in `R` if and only if the quadratic form
-`v ↦ vᵀ Her(f, 1) v` is positive definite (Bochnak–Coste–Roy, Remark 6.2.9, p. 110). -/
-theorem posDef_hermiteMatrix_one_iff {f : R[X]} (hf : f ≠ 0) :
+`f` of degree `n` has `n` distinct roots in `R` if and only if the quadratic form
+`v ↦ vᵀ Her(f, 1) v` is positive definite (Bochnak–Coste–Roy, Remark 6.2.9, p. 110). For `f = 0`
+both sides hold, the form being on the zero space. -/
+theorem posDef_hermiteMatrix_one_iff (f : R[X]) :
     (hermiteMatrix f 1).toQuadraticForm'.PosDef ↔ f.roots.toFinset.card = f.natDegree := by
   classical
-  have hp := (sigPos_sigNeg_hermiteMatrix hf 1).1
-  have hr := rank_hermiteMatrix_eq hf 1
+  have hp := (sigPos_sigNeg_hermiteMatrix f 1).1
+  have hr := rank_hermiteMatrix_eq f 1
   have h4 := finrank_radical_add_rank _ (hermiteMatrix_isSymm f 1)
   simp only [eval_one, zero_lt_one, Finset.filter_true_of_mem, implies_true, map_one,
     ne_eq, one_ne_zero, not_false_eq_true, and_true] at hp hr

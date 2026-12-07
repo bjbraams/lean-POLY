@@ -160,6 +160,20 @@ theorem mobiusTransform_eq_aeval_homogenize (f : R[X]) (α β γ δ : R) :
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [Polynomial.algebraMap_eq, mul_assoc]
 
+/-- The Möbius transform by `(α, α, γ, γ)` is a constant multiple of `(1 + y)ⁿ`,
+`n = natDegree f`; the constant is `∑ᵢ fᵢ αⁱ γⁿ⁻ⁱ`. -/
+theorem exists_mobiusTransform_self (f : R[X]) (α γ : R) :
+    ∃ c : R, mobiusTransform f α α γ γ = C c * (X + 1) ^ f.natDegree := by
+  refine ⟨∑ i ∈ Finset.range (f.natDegree + 1), f.coeff i * α ^ i * γ ^ (f.natDegree - i), ?_⟩
+  rw [mobiusTransform_def, map_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi : i ≤ f.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+  have h1 : C α * X + C α = C α * (X + 1 : R[X]) := by ring
+  have h2 : C γ * X + C γ = C γ * (X + 1 : R[X]) := by ring
+  rw [h1, h2, ← pow_mul_pow_sub (X + 1 : R[X]) hi]
+  simp only [C_mul, C_pow, mul_pow]
+  ring
+
 variable [LinearOrder R]
 
 /-- The *Descartes bound* `V_{a,b}(f)` on the interval `(a, b)`: the number of sign variations
@@ -228,6 +242,26 @@ theorem signVariations_C_mul_comp_C_mul_X {R : Type*} [CommRing R] [LinearOrder 
   simp only [List.map_map]
   refine List.map_congr_left fun i _ => ?_
   simp [comp_C_mul_X_coeff, sign_mul, sign_pow, sign_pos hl]
+
+/-- The Möbius transform by `(α, α, γ, γ)`, a constant multiple of `(1 + y)ⁿ`, has no sign
+variation. -/
+theorem signVariations_mobiusTransform_self {R : Type*} [CommRing R] [LinearOrder R]
+    [IsStrictOrderedRing R] (f : R[X]) (α γ : R) :
+    (mobiusTransform f α α γ γ).signVariations = 0 := by
+  obtain ⟨c, hc⟩ := exists_mobiusTransform_self f α γ
+  rw [hc]
+  by_cases hc0 : c = 0
+  · simp [hc0]
+  rw [signVariations_C_mul _ hc0]
+  refine signVariations_eq_zero_of_coeff_nonneg fun i => ?_
+  rw [coeff_X_add_one_pow]
+  exact Nat.cast_nonneg _
+
+/-- The Descartes bound of a degenerate interval vanishes: `V_{a,a}(f) = 0`. -/
+@[simp]
+theorem intervalSignVariations_self {R : Type*} [CommRing R] [LinearOrder R]
+    [IsStrictOrderedRing R] (f : R[X]) (a : R) : intervalSignVariations f a a = 0 := by
+  rw [intervalSignVariations_def, signVariations_mobiusTransform_self]
 
 section AlgClosed
 
@@ -371,12 +405,23 @@ theorem countP_pos_roots_prod_linear {a b : R} (hab : a < b) (s : Multiset R) :
       Multiset.countP_add, ih, countP_pos_roots_linear hab, Multiset.countP_cons]
     split <;> omega
 
-/-- **Roots of the Möbius transform.** For `a < b`, the positive roots of
+/-- **Roots of the Möbius transform.** For `a ≤ b`, the positive roots of
 `(1 + y)ⁿ f((a + by)/(1 + y))`, counted with multiplicity, correspond to the roots of `f` in
-`(a, b)`. -/
-theorem countP_pos_roots_mobiusTransform (f : R[X]) {a b : R} (hab : a < b) :
+`(a, b)`. For `a = b` the transform is a constant multiple of `(1 + y)ⁿ` and both counts are
+`0`. -/
+theorem countP_pos_roots_mobiusTransform (f : R[X]) {a b : R} (hab : a ≤ b) :
     (mobiusTransform f b a 1 1).roots.countP (0 < ·) =
       f.roots.countP (fun x => a < x ∧ x < b) := by
+  rcases hab.eq_or_lt with rfl | hab
+  · obtain ⟨c, hc⟩ := exists_mobiusTransform_self f a 1
+    have h0 : f.roots.countP (fun x => a < x ∧ x < a) = 0 :=
+      Multiset.countP_eq_zero.2 fun _ _ hx => (hx.1.trans hx.2).false
+    rw [hc, h0]
+    refine Multiset.countP_eq_zero.2 fun x hx hx0 => ?_
+    obtain ⟨hne, hr⟩ := mem_roots'.1 hx
+    have hc0 : c ≠ 0 := by rintro rfl; simp at hne
+    rw [IsRoot, eval_mul, eval_C, eval_pow, eval_add, eval_X, eval_one] at hr
+    exact mul_ne_zero hc0 (pow_ne_zero _ (by linarith)) hr
   by_cases hf : f = 0
   · simp [hf]
   obtain ⟨q, hq, hdeg, hq0⟩ := exists_prod_multiset_X_sub_C_mul f
@@ -412,21 +457,21 @@ theorem countP_pos_roots_mobiusTransform (f : R[X]) {a b : R} (hab : a < b) :
     countP_pos_roots_prod_linear hab, Multiset.countP_eq_zero.2 fun y hy hy0 =>
       hevq y hy0.le ((mem_roots hTq).1 hy), add_zero]
 
-/-- **Descartes' bound on an interval, inequality.** For `a < b` in an ordered field, the number
+/-- **Descartes' bound on an interval, inequality.** For `a ≤ b` in an ordered field, the number
 of roots of `f` in `(a, b)`, counted with multiplicity, is at most `V_{a,b}(f)`
-(Basu–Pollack–Roy, Proposition 10.27, p. 361). This follows from Mathlib's
+(Basu–Pollack–Roy, Proposition 10.27, p. 361, for `a < b`). This follows from Mathlib's
 `Polynomial.roots_countP_pos_le_signVariations`. -/
-theorem countP_roots_le_intervalSignVariations (f : R[X]) {a b : R} (hab : a < b) :
+theorem countP_roots_le_intervalSignVariations (f : R[X]) {a b : R} (hab : a ≤ b) :
     f.roots.countP (fun x => a < x ∧ x < b) ≤ intervalSignVariations f a b := by
   rw [intervalSignVariations_def, ← countP_pos_roots_mobiusTransform f hab]
   exact roots_countP_pos_le_signVariations _
 
 variable [IsRealClosed R]
 
-/-- **Descartes' bound on an interval.** For `a < b` in a real closed field, `V_{a,b}(f)` is the
+/-- **Descartes' bound on an interval.** For `a ≤ b` in a real closed field, `V_{a,b}(f)` is the
 number of roots of `f` in `(a, b)`, counted with multiplicity, plus a nonnegative even number
-(Basu–Pollack–Roy, Proposition 10.27, p. 361). -/
-theorem exists_intervalSignVariations_eq_add_two_mul (f : R[X]) {a b : R} (hab : a < b) :
+(Basu–Pollack–Roy, Proposition 10.27, p. 361, for `a < b`). -/
+theorem exists_intervalSignVariations_eq_add_two_mul (f : R[X]) {a b : R} (hab : a ≤ b) :
     ∃ k : ℕ, intervalSignVariations f a b =
       f.roots.countP (fun x => a < x ∧ x < b) + 2 * k := by
   rw [intervalSignVariations_def, ← countP_pos_roots_mobiusTransform f hab]
@@ -572,15 +617,17 @@ theorem intervalSignVariations_eq_countP_not_mem_mobiusSector {f : R[X]} {a b : 
     · rw [div_mem_sector_iff hxb]
       exact propext ⟨fun h => h.2, fun h => ⟨hxb, h⟩⟩
   rw [intervalSignVariations_def, ← key]
-  exact signVariations_eq_countP_not_mem_sector (mobiusTransform_ne_zero hf hab) (key ▸ h)
+  exact signVariations_eq_countP_not_mem_sector (key ▸ h)
 
-/-- **Theorem of three circles, first part.** Let `a < b`. If `f` has no root in the closed disc
-of `R[i]` with diameter `[a, b]`, then `V_{a,b}(f) = 0` (Basu–Pollack–Roy, Theorem 10.44,
-p. 371). -/
-theorem intervalSignVariations_eq_zero_of_diameterDisc {f : R[X]} {a b : R} (hab : a < b)
+/-- **Theorem of three circles, first part.** If `f` has no root in the closed disc of `R[i]`
+with diameter the segment between `a` and `b`, then `V_{a,b}(f) = 0` (Basu–Pollack–Roy,
+Theorem 10.44, p. 371, for `a < b`). The endpoints may be in either order or equal. -/
+theorem intervalSignVariations_eq_zero_of_diameterDisc {f : R[X]} {a b : R}
     (h : ∀ z ∈ (f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots, z ∉ diameterDisc a b) :
     intervalSignVariations f a b = 0 := by
-  refine intervalSignVariations_eq_zero_of_forall_nonneg hab.ne fun x hx => ?_
+  by_cases hab : a = b
+  · rw [hab, intervalSignVariations_self]
+  refine intervalSignVariations_eq_zero_of_forall_nonneg hab fun x hx => ?_
   have := h x hx
   rw [mem_diameterDisc, not_le] at this
   linarith
@@ -597,7 +644,7 @@ theorem star_mem_circumscribedDiscs {a b : R} {z : QuadraticAlgebra R (-1) 0}
   · left; linarith [show (-z.im - (b - a) / (2 * s)) ^ 2 = (z.im + (b - a) / (2 * s)) ^ 2 by ring]
 
 /-- A point outside the two circumscribed discs lies in `mobiusSector a b`. -/
-theorem mem_mobiusSector_of_not_mem_circumscribedDiscs {a b : R} (hab : a < b)
+theorem mem_mobiusSector_of_not_mem_circumscribedDiscs {a b : R}
     {x : QuadraticAlgebra R (-1) 0} (hx : x ∉ circumscribedDiscs a b) : x ∈ mobiusSector a b := by
   obtain ⟨s, hs3⟩ := IsRealClosed.exists_eq_pow_of_nonneg (show (0 : R) ≤ 3 by norm_num) two_ne_zero
   have hs0 : s ≠ 0 := by rintro rfl; norm_num at hs3
@@ -643,12 +690,13 @@ theorem nodup_roots_map_of_squarefree {f : R[X]} (hf : Squarefree f) :
     (f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots.Nodup :=
   nodup_roots ((PerfectField.separable_iff_squarefree.2 hf).map)
 
-/-- **Theorem of three circles, second part.** Let `f` be squarefree, `a < b` and
-`f(a) f(b) ≠ 0`. If exactly one root of `f` in `R[i]` lies in the union of the two closed discs
-of radius `(b - a)/√3` centred at `(a + b)/2 ± (b - a)/(2√3) i`, then `V_{a,b}(f) = 1`
-(Basu–Pollack–Roy, Theorem 10.44, p. 371). -/
+/-- **Theorem of three circles, second part.** Let `f` be squarefree and `f(a) f(b) ≠ 0`. If
+exactly one root of `f` in `R[i]` lies in the union of the two closed discs of radius
+`|b - a|/√3` centred at `(a + b)/2 ± (b - a)/(2√3) i`, then `V_{a,b}(f) = 1`
+(Basu–Pollack–Roy, Theorem 10.44, p. 371, for `a < b`). The endpoints may be in either order;
+the hypotheses exclude `a = b`. -/
 theorem intervalSignVariations_eq_one_of_circumscribedDiscs {f : R[X]} (hf : Squarefree f)
-    {a b : R} (hab : a < b) (ha : f.eval a ≠ 0) (hb : f.eval b ≠ 0)
+    {a b : R} (ha : f.eval a ≠ 0) (hb : f.eval b ≠ 0)
     (h : ∃! z, z ∈ (f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots ∧
       z ∈ circumscribedDiscs a b) :
     intervalSignVariations f a b = 1 := by
@@ -669,29 +717,31 @@ theorem intervalSignVariations_eq_one_of_circumscribedDiscs {f : R[X]} (hf : Squ
   have hroot : f.IsRoot z.re := by
     have := (mem_roots hfm).1 hz
     rwa [hzx, IsRoot, eval_map, eval₂_at_apply, map_eq_zero_iff _ ι.injective] at this
-  -- it lies in `(a, b)`
-  have hzab : a ≤ z.re ∧ z.re ≤ b := by
+  have hza : z.re ≠ a := fun he => ha (he ▸ hroot)
+  have hzb : z.re ≠ b := fun he => hb (he ▸ hroot)
+  -- it lies strictly between `a` and `b`
+  have hzab : (z.re - a) * (z.re - b) ≤ 0 := by
     obtain ⟨s, hs, hs3, hD⟩ := hzD
     have hk : ((b - a) / (2 * s)) ^ 2 = (b - a) ^ 2 / 12 := by
       field_simp; rw [hs3]; ring
     rw [him] at hD
-    constructor <;> rcases hD with hD | hD <;> nlinarith
-  have hza : z.re ≠ a := fun he => ha (he ▸ hroot)
-  have hzb : z.re ≠ b := fun he => hb (he ▸ hroot)
+    rcases hD with hD | hD <;> nlinarith
+  have hlt : (z.re - a) * (z.re - b) < 0 :=
+    lt_of_le_of_ne hzab (mul_ne_zero (sub_ne_zero.2 hza) (sub_ne_zero.2 hzb))
+  have hab : a ≠ b := by
+    rintro rfl
+    nlinarith [sq_nonneg (z.re - a)]
   have hzS : z ∉ mobiusSector a b := by
     rw [mem_mobiusSector, him]
     intro hS
-    have : (z.re - a) * (z.re - b) < 0 :=
-      mul_neg_of_pos_of_neg (sub_pos.2 (lt_of_le_of_ne hzab.1 (Ne.symm hza)))
-        (sub_neg.2 (lt_of_le_of_ne hzab.2 hzb))
     linarith [hS.1]
   have hcount : (f.map ι).roots.countP (· ∉ mobiusSector a b) = 1 := by
     rw [← Multiset.count_eq_one_of_mem (nodup_roots_map_of_squarefree hf) hz]
     refine Multiset.countP_congr rfl fun x hx => propext ⟨fun hxS => ?_, fun hxz => hxz ▸ hzS⟩
     by_contra hxz
-    exact hxS (mem_mobiusSector_of_not_mem_circumscribedDiscs hab fun hxD =>
+    exact hxS (mem_mobiusSector_of_not_mem_circumscribedDiscs fun hxD =>
       hxz (huniq x ⟨hx, hxD⟩).symm)
-  rw [intervalSignVariations_eq_countP_not_mem_mobiusSector hab.ne hcount.le, hcount]
+  rw [intervalSignVariations_eq_countP_not_mem_mobiusSector hab hcount.le, hcount]
 
 /-- **Descartes' bound for separated roots.** Let `f` be squarefree and `a ≠ b`, and suppose
 `2 |b - a|` is smaller than the distance between any two distinct roots of `f` in `R[i]`. Then
@@ -720,18 +770,23 @@ theorem intervalSignVariations_le_one_of_separated {f : R[X]} (hf : Squarefree f
   rw [intervalSignVariations_eq_countP_not_mem_mobiusSector hab hle]
   exact hle
 
-/-- **Descartes' bound on short intervals.** Let `f` be squarefree and `a < b`, and suppose
+/-- **Descartes' bound on short intervals.** Let `f` be squarefree and `a ≤ b`, and suppose
 `2(b - a)` is smaller than the distance between any two distinct roots of `f` in `R[i]`. Then
 `V_{a,b}(f) ≤ 1` and `V_{a,b}(f)` is the number of roots of `f` in `(a, b)` (Basu–Pollack–Roy,
-Corollary 10.45 and Remark 10.46, pp. 372–373). -/
+Corollary 10.45 and Remark 10.46, pp. 372–373, for `a < b`). For `a = b` both numbers are
+`0`. -/
 theorem intervalSignVariations_eq_countP_of_separated {f : R[X]} (hf : Squarefree f)
-    {a b : R} (hab : a < b)
+    {a b : R} (hab : a ≤ b)
     (hsep : ∀ z ∈ (f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots,
       ∀ w ∈ (f.map (algebraMap R (QuadraticAlgebra R (-1) 0))).roots, z ≠ w →
         4 * (b - a) ^ 2 < (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2) :
     intervalSignVariations f a b ≤ 1 ∧
       intervalSignVariations f a b = f.roots.countP (fun x => a < x ∧ x < b) := by
-  have hle := intervalSignVariations_le_one_of_separated hf hab.ne hsep
+  have hle : intervalSignVariations f a b ≤ 1 := by
+    rcases hab.eq_or_lt with rfl | hlt
+    · rw [intervalSignVariations_self]
+      exact Nat.zero_le 1
+    · exact intervalSignVariations_le_one_of_separated hf hlt.ne hsep
   obtain ⟨k, hk⟩ := exists_intervalSignVariations_eq_add_two_mul f hab
   exact ⟨hle, by omega⟩
 

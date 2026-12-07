@@ -457,14 +457,14 @@ theorem isNormalDecomposition_of_kozenLandau_eq_some {f : R[X]} {r : ℕ} {g h :
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj H)
   exact hdec
 
-/-- **Correctness of the decomposition procedure.** Let `f` be monic and `r` a unit of `R`.
+/-- **Correctness of the decomposition procedure.** Let `r` be a unit of `R`.
 Then `kozenLandau f r = some (g, h)` exactly when `f = g ∘ h` is a normal decomposition with left
 degree `r`; in particular the procedure returns `none` exactly when no such decomposition exists
 (von zur Gathen–Gerhard, Exercise 20.3 and Algorithm 20.4, pp. 581–582). The condition
 `r ∣ deg f` of the source is not needed: without it there is no normal decomposition, and the
-procedure returns `none`. -/
-theorem kozenLandau_eq_some_iff {f : R[X]} (hf : f.Monic) {r : ℕ} (hr : IsUnit (r : R))
-    (g h : R[X]) :
+procedure returns `none`. Likewise `f` need not be assumed monic: a polynomial with a normal
+decomposition is monic. -/
+theorem kozenLandau_eq_some_iff {f : R[X]} {r : ℕ} (hr : IsUnit (r : R)) (g h : R[X]) :
     kozenLandau f r = some (g, h) ↔ IsNormalDecomposition f r g h := by
   refine ⟨isNormalDecomposition_of_kozenLandau_eq_some, fun H ↦ ?_⟩
   rcases subsingleton_or_nontrivial R with hR | hR
@@ -474,6 +474,7 @@ theorem kozenLandau_eq_some_iff {f : R[X]} (hf : f.Monic) {r : ℕ} (hr : IsUnit
       (f.natDegree / r)) h, Subsingleton.elim (∑ i ∈ Finset.range (r + 1),
         C ((adicDigit h f i).coeff 0) * X ^ i) g, ite_eq_left H]
   have hs := H.one_le_natDegree
+  have hf : f.Monic := H.2.2.2.2 ▸ H.1.comp H.2.1 (by omega)
   have hfs := H.natDegree_div hr
   obtain ⟨hdeg, h0, hdvd⟩ := powRootApprox_spec hr
     (by rw [coeff_zero_reverse, hf.leadingCoeff]) (f.natDegree / r - 1)
@@ -491,10 +492,10 @@ theorem kozenLandau_eq_some_iff {f : R[X]} (hf : f.Monic) {r : ℕ} (hr : IsUnit
   rw [hh', hg', ite_eq_left H]
 
 /-- The decomposition procedure fails exactly when there is no normal decomposition. -/
-theorem kozenLandau_eq_none_iff {f : R[X]} (hf : f.Monic) {r : ℕ} (hr : IsUnit (r : R)) :
+theorem kozenLandau_eq_none_iff {f : R[X]} {r : ℕ} (hr : IsUnit (r : R)) :
     kozenLandau f r = none ↔ ∀ g h : R[X], ¬ IsNormalDecomposition f r g h := by
   rw [Option.eq_none_iff_forall_ne_some, Prod.forall]
-  simp only [Ne, kozenLandau_eq_some_iff hf hr]
+  simp only [Ne, kozenLandau_eq_some_iff hr]
 
 section Field
 
@@ -616,7 +617,7 @@ theorem exists_comp_of_map_eq_comp {F : Type*} [Field F] (φ : F →+* K) {f : F
     refine Ne.isUnit fun h0 ↦ hdeg ?_
     rw [hfdeg, Nat.cast_mul, h0, zero_mul]
   have hrK : IsUnit (G.natDegree : K) := by simpa using hr.map φ
-  have hK := (kozenLandau_eq_some_iff (hf₀.map φ) hrK G' H').mpr hN
+  have hK := (kozenLandau_eq_some_iff hrK G' H').mpr hN
   rw [kozenLandau_map hφ hr, Option.map_eq_some_iff] at hK
   obtain ⟨⟨g, h⟩, hgh, he⟩ := hK
   obtain ⟨-, rfl⟩ := Prod.mk.inj he

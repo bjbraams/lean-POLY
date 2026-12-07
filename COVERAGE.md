@@ -218,7 +218,7 @@ Statements: [GAPS.md](GAPS.md#7-real-roots-counting-and-isolation).
   variants `POLY.Polynomial.budan_fourier_atTop`, `POLY.Polynomial.budan_fourier_atBot` and
   `POLY.Polynomial.budan_fourier_atBot_atTop`, with the corresponding `_le` and
   `_of_card_roots_eq_natDegree` forms. Hypotheses: the equality for real-rooted $f$ holds over
-  every ordered field.
+  every ordered field; the statements on $(a,b]$ with finite endpoints hold for $a\le b$.
 
 * **7.7. Hermite's quadratic form.** In [Hermite.lean](POLY/RealRoots/Hermite.lean), with the
   entries `POLY.Polynomial.algebraMap_hermiteMatrix_apply`: the rank
@@ -228,7 +228,8 @@ Statements: [GAPS.md](GAPS.md#7-real-roots-counting-and-isolation).
   `POLY.Polynomial.sigPos_sub_sigNeg_hermiteMatrix_one`, and the semidefinite and definite
   criteria `POLY.Polynomial.nonneg_hermiteMatrix_one_iff` and
   `POLY.Polynomial.posDef_hermiteMatrix_one_iff`. Hypotheses: the rank formula holds over every
-  field of characteristic $0$, with the roots counted in an algebraically closed extension.
+  field of characteristic $0$ or of characteristic greater than $\deg f$, with the roots counted
+  in an algebraically closed extension; all statements hold for every $f$, including $f=0$.
 
 * **7.8. Descartes' bound on an interval; the theorem of three circles.** In
   [Isolation.lean](POLY/RealRoots/Isolation.lean): the bound
@@ -242,12 +243,15 @@ Statements: [GAPS.md](GAPS.md#7-real-roots-counting-and-isolation).
   ordered field. The sign variations of polynomials with roots in a sector are in
   [Normal.lean](POLY/RealRoots/Normal.lean). Form: termination is stated as a uniform
   subdivision of $[a,b]$ into $2^N$ intervals with $V\le1$. Hypotheses: the bound without its
-  parity holds over every ordered field.
+  parity holds over every ordered field; the bound, its parity and the statement for short
+  intervals hold for $a\le b$, and the theorem of three circles holds for $a$ and $b$ in either
+  order.
 
 * **7.9. Vincent's theorem.** `POLY.Polynomial.vincent` and
-  `POLY.Polynomial.vincent_countP_le_one` in [Vincent.lean](POLY/RealRoots/Vincent.lean), with
-  the convergents `POLY.convergentNum` and `POLY.convergentDen` and their determinant identity
-  `POLY.convergentNum_mul_convergentDen_sub`.
+  `POLY.Polynomial.vincent_countP_le_one` in [Vincent.lean](POLY/RealRoots/Vincent.lean). Form:
+  the continued fraction is a `SimpContFract K` of Mathlib all of whose partial denominators are
+  at least $1$, with Mathlib's numerators, denominators and convergents, and the statements are
+  for the consecutive convergents $p_m/q_m$ and $p_{m+1}/q_{m+1}$.
 
 ## 8. Cyclotomic polynomials
 

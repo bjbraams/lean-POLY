@@ -403,11 +403,16 @@ theorem exists_polynomial_eq_adjoin {K : IntermediateField F (_root_.RatFunc F)}
   refine ⟨C (Q.coeff 0)⁻¹ * P, by rw [natDegree_C_mul (inv_ne_zero hq)]; omega, ?_⟩
   rw [hKPQ, map_mul, algebraMap_C, algebraMap_C, map_inv₀, div_eq_inv_mul]
 
-/-- A polynomial `p` lies in `F(f)`, for a nonconstant polynomial `f`, exactly when `p = g ∘ f`
-for a polynomial `g` (Schinzel, Lemma 1, p. 18). -/
-theorem mem_adjoin_polynomial_iff {f : F[X]} (hf : 0 < f.natDegree) (p : F[X]) :
+/-- A polynomial `p` lies in `F(f)`, for a polynomial `f`, exactly when `p = g ∘ f` for a
+polynomial `g` (Schinzel, Lemma 1, p. 18). For constant `f` both sides say that `p` is
+constant. -/
+theorem mem_adjoin_polynomial_iff (f p : F[X]) :
     (↑ₚ p) ∈ F⟮↑ₚ f⟯ ↔ ∃ g : F[X], p = g.comp f := by
   refine ⟨fun h ↦ ?_, fun ⟨g, hg⟩ ↦ hg ▸ comp_mem_adjoin g f⟩
+  rcases Nat.eq_zero_or_pos f.natDegree with hf | hf
+  · rw [adjoin_simple_eq_bot_iff.mpr ((mem_bot_iff_natDegree_eq_zero f).mpr hf),
+      mem_bot_iff_natDegree_eq_zero] at h
+    exact ⟨C (p.coeff 0), by rw [C_comp]; exact eq_C_of_natDegree_eq_zero h⟩
   obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff F _).mp h
   rw [← algebraMap_comp, ← algebraMap_comp] at hrs
   rcases eq_or_ne (s.comp f) 0 with hs | hs
@@ -428,7 +433,7 @@ theorem le_iff_exists_comp_eq {f : F[X]} (hf : 0 < f.natDegree)
   · intro hle
     have hfK : (↑ₚ f) ∈ K := (adjoin_simple_le_iff).mp hle
     obtain ⟨u, hu, hKu⟩ := exists_polynomial_eq_adjoin ⟨f, hf, hfK⟩
-    obtain ⟨g, hg⟩ := (mem_adjoin_polynomial_iff hu f).mp (hKu ▸ hfK)
+    obtain ⟨g, hg⟩ := (mem_adjoin_polynomial_iff u f).mp (hKu ▸ hfK)
     exact ⟨g, u, hg, hKu⟩
   · rintro ⟨g, h, rfl, rfl⟩
     exact (adjoin_simple_le_iff).mpr (comp_mem_adjoin g h)
@@ -456,8 +461,8 @@ theorem adjoin_polynomial_eq_iff (h h' : F[X]) :
           rw [adjoin_simple_eq_bot_iff, mem_bot_iff_natDegree_eq_zero]; omega
         rw [hbot, mem_bot_iff_natDegree_eq_zero] at hmem
         omega
-      obtain ⟨l, hl⟩ := (mem_adjoin_polynomial_iff h0 h').mp h'mem
-      obtain ⟨l', hl'⟩ := (mem_adjoin_polynomial_iff h'0 h).mp hmem
+      obtain ⟨l, hl⟩ := (mem_adjoin_polynomial_iff h h').mp h'mem
+      obtain ⟨l', hl'⟩ := (mem_adjoin_polynomial_iff h' h).mp hmem
       refine ⟨l, ?_, hl⟩
       have e1 := congrArg natDegree hl
       have e2 := congrArg natDegree hl'

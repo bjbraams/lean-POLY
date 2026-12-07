@@ -698,13 +698,16 @@ P_j)$, stopped at the last nonzero term, which is a greatest common divisor of $
 
 * **7.9. Vincent's theorem.** Let $K$ be an archimedean ordered field (for example $\mathbb R$
   or $\mathbb Q$), and let $f\in K[x]$ be squarefree of degree $n\ge1$, let
-  $a_0\ge0$ and $a_1,a_2,\ldots\ge1$ be integers, and let $p_m/q_m$ be the convergents of the
-  continued fraction $[a_0;a_1,a_2,\ldots]$ (with $p_{-1}=1$, $q_{-1}=0$). Then for all
+  $a_0\in K$ and let $a_1,a_2,\ldots$ be a finite or infinite sequence of elements $\ge1$ of
+  $K$ (classically $a_0\ge0$ and $a_1,a_2,\ldots\ge1$ are integers), and let $p_m/q_m$ be the
+  convergents of the continued fraction $[a_0;a_1,a_2,\ldots]$ (with $p_{-1}=1$, $q_{-1}=0$; if
+  the sequence ends, the convergents are continued constantly from the last one). Then for all
   sufficiently large $m$ the polynomial
   $$(q_my+q_{m-1})^nf\Bigl(\frac{p_my+p_{m-1}}{q_my+q_{m-1}}\Bigr)$$
   has at most one sign variation. Since $y\mapsto(p_my+p_{m-1})/(q_my+q_{m-1})$ maps
-  $(0,\infty)$ onto the open interval between $p_{m-1}/q_{m-1}$ and $p_m/q_m$, by item 7.3 that
-  interval then contains no root or exactly one root of $f$. The number of steps $m$ needed can
+  $(0,\infty)$ onto the open interval between $p_{m-1}/q_{m-1}$ and $p_m/q_m$ when these two
+  convergents differ, by item 7.3 that interval then contains no root or exactly one root of
+  $f$. The number of steps $m$ needed can
   be bounded in terms of $n$ and the minimal distance between the roots of $f$ in $\mathbb C$
   (Uspensky, Akritas); on this rests the continued-fraction method of real root isolation.
 
@@ -1693,7 +1696,7 @@ $D_1(x,a)=x$, $D_n(x,a)=xD_{n-1}(x,a)-aD_{n-2}(x,a)$.
   factors $(a,b)$ by $(c,d)$ with $a\circ b=c\circ d$, $\deg a=\deg d$, $\deg b=\deg c$ and
   $\gcd(\deg a,\deg b)=1$.
   (b) If $f$ is indecomposable over $F$, it is indecomposable over every extension field of $F$.
-  (c) (**Engstrom.**) If $G,H\in F[x]$ are nonconstant and $F(G)\cap F(H)$ contains a nonconstant
+  (c) (**Engstrom.**) If $G,H\in F[x]$ and $F(G)\cap F(H)$ contains a nonconstant
   polynomial whose degree is not divisible by $\mathop{\mathrm{char}}F$, then
   $F(G)\cap F(H)=F(A)$ and $F(G,H)=F(B)$ for polynomials $A,B$ with
   $\deg A=\mathop{\mathrm{lcm}}(\deg G,\deg H)$ and $\deg B=\gcd(\deg G,\deg H)$.
@@ -2227,8 +2230,8 @@ McNamee, §2.3, p. 38, and is mentioned by Prasolov at the start of §1.4.4, p. 
 Item 7.9 is Mignotte (1992), Theorem 5.6 (Vincent), pp. 202–204, and McNamee, Theorem 3.3.3
 (Vincent 1836), p. 56 (a₁ ≥ 0, later partial quotients ≥ 1, rational coefficients, simple
 roots implicit), with the Uspensky–Akritas bound on the number of steps in Theorem 3.4.1,
-pp. 56–57. Basu–Pollack–Roy remark (p. 351) that the methods of their §10.2 require an
-archimedean real closed field.
+pp. 56–57. Both sources take integers as partial quotients. Basu–Pollack–Roy remark (p. 351)
+that the methods of their §10.2 require an archimedean real closed field.
 
 ### 8. Cyclotomic polynomials
 

@@ -372,14 +372,15 @@ theorem comp_X_pow_add_X_ne_dickson_comp {n : ℕ} (hn : 4 ≤ n) (he : Even n) 
     zero_mul] at e1
   exact hα e1
 
-/-- **The hypothesis `G'H' ≠ 0` cannot be dropped.** Let `p ≥ 5` be prime and `F` a field of
-characteristic `p`. Then `x^p ∘ (x^{p-1} + x) = (x^{p-1} + x) ∘ x^p`, the degrees `m = p`,
+/-- **The hypothesis `G'H' ≠ 0` cannot be dropped.** Let `F` be a field of characteristic `p ≥ 5`
+(so that `p` is prime). Then `x^p ∘ (x^{p-1} + x) = (x^{p-1} + x) ∘ x^p`, the degrees `m = p`,
 `n = p - 1` are as in Ritt's second theorem, but `(x^p, x^{p-1} + x, x^{p-1} + x, x^p)` is not in
 Ritt normal form; here `(x^p)' = 0`. -/
-theorem ritt_second_counterexample {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) [CharP F p] :
+theorem ritt_second_counterexample {p : ℕ} (h5 : 5 ≤ p) [CharP F p] :
     (X ^ p : F[X]).comp (X ^ (p - 1) + X) = (X ^ (p - 1) + X).comp (X ^ p) ∧
       derivative (X ^ p : F[X]) = 0 ∧
       ¬ IsRittSolution p (p - 1) (X ^ p : F[X]) (X ^ (p - 1) + X) (X ^ (p - 1) + X) (X ^ p) := by
+  have hp : p.Prime := (CharP.char_is_prime_or_zero F p).resolve_right (by omega)
   have := Fact.mk hp
   have hpF : (p : F) = 0 := CharP.cast_eq_zero F p
   refine ⟨?_, ?_, ?_⟩

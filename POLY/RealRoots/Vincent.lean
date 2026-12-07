@@ -5,43 +5,46 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Algebra.ContinuedFractions.Basic
 public import POLY.RealRoots.Isolation
 
+import Mathlib.Algebra.ContinuedFractions.Determinant
+import Mathlib.Algebra.ContinuedFractions.TerminatedStable
 import POLY.RealRoots.Descartes
 
 /-!
 # Vincent's theorem
 
-Let `f` be a squarefree polynomial over an archimedean ordered field and let `pₘ/qₘ` be the
-convergents of a simple continued fraction `[a₀; a₁, a₂, …]`. Vincent's theorem (synopsis
-item 7.9) states that for all large `m` the Möbius transform
-`(qₘy + qₘ₋₁)ⁿ f((pₘy + pₘ₋₁)/(qₘy + qₘ₋₁))` has at most one sign variation, and that the open
-interval between `pₘ₋₁/qₘ₋₁` and `pₘ/qₘ` contains at most one root of `f`. The
-continued-fraction method of real root isolation rests on it. Both statements fail over
-non-archimedean real closed fields, where two roots can be infinitely close. Running-time bounds
-for the continued-fraction method (in particular the Uspensky–Akritas bound on the number of
-steps) are not formalized.
-
-## Main definitions
-
-* `POLY.convergentNum`, `POLY.convergentDen`: numerators and denominators of the convergents
-  of a simple continued fraction.
+Let `f` be a squarefree polynomial over an archimedean ordered field `K` and let `pₘ/qₘ` be the
+convergents of a simple continued fraction `[h; b₀, b₁, …]` over `K` (Mathlib's
+`SimpContFract K`) all of whose partial denominators `bᵢ` are at least `1`. Vincent's theorem
+(synopsis item 7.9) states that for all large `m` the Möbius transform
+`(qₘ₊₁y + qₘ)ⁿ f((pₘ₊₁y + pₘ)/(qₘ₊₁y + qₘ))` has at most one sign variation, and that the open
+interval between `pₘ/qₘ` and `pₘ₊₁/qₘ₊₁` contains at most one root of `f`. The partial
+denominators need not be integers, the head term `h` is arbitrary, and the fraction may
+terminate. The continued-fraction method of real root isolation rests on the theorem. Both
+statements fail over non-archimedean real closed fields, where two roots can be infinitely
+close. Running-time bounds for the continued-fraction method (in particular the
+Uspensky–Akritas bound on the number of steps) are not formalized.
 
 ## Main results
 
-* `POLY.convergentNum_mul_convergentDen_sub`: `pₘqₘ₋₁ - pₘ₋₁qₘ = (-1)ᵐ⁺¹`.
-* `POLY.one_le_convergentDen_and_le`: `qₘ ≥ 1` and `qₘ ≥ m` when `aₘ ≥ 1` for `m ≥ 1`.
+* `POLY.SimpContFract.one_le_dens_and_le`: `qₘ ≥ 1` and `qₘ ≥ m` for a non-terminating simple
+  continued fraction with partial denominators at least `1`.
 * `POLY.Polynomial.vincent`, `POLY.Polynomial.vincent_countP_le_one`: Vincent's theorem over an
   archimedean ordered field.
 
 ## Proofs
 
 The transform by consecutive convergents is a rescaled `(1 + y)ⁿ f((c + dy)/(1 + y))` with
-`c = pₘ₋₁/qₘ₋₁`, `d = pₘ/qₘ` and `|d - c| = 1/(qₘ qₘ₋₁)`, which tends to `0`; the bound
+`c = pₘ/qₘ`, `d = pₘ₊₁/qₘ₊₁` and `|d - c| = 1/(qₘ qₘ₊₁)`, by Mathlib's determinant formula
+`SimpContFract.determinant`; this tends to `0` because `qₘ ≥ m`, and the bound
 `POLY.Polynomial.intervalSignVariations_le_one_of_separated` for short intervals then applies,
 as in the proof of termination of the bisection method. Both statements are proved over `ℝ` and
 transferred to an archimedean ordered field `K` along its order embedding into `ℝ`
-(`POLY.Polynomial.exists_strictMono_ringHom_real`), which keeps the sign variations.
+(`POLY.Polynomial.exists_strictMono_ringHom_real`), which keeps the sign variations. If the
+fraction terminates, the convergents are eventually constant, the transform is a constant
+multiple of `(1 + y)ⁿ` and the interval is empty.
 
 ## References
 
@@ -57,111 +60,63 @@ namespace POLY
 
 section ContinuedFraction
 
-/-- The numerators of the convergents of the simple continued fraction `[a₀; a₁, a₂, …]`, shifted
-by one: `convergentNum a (m + 1) = pₘ`, with `convergentNum a 0 = p₋₁ = 1`, `p₀ = a₀` and
-`pₘ₊₁ = aₘ₊₁ pₘ + pₘ₋₁`. -/
-def convergentNum (a : ℕ → ℕ) : ℕ → ℕ
-  | 0 => 1
-  | 1 => a 0
-  | m + 2 => a (m + 1) * convergentNum a (m + 1) + convergentNum a m
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- The denominators of the convergents of the simple continued fraction `[a₀; a₁, a₂, …]`,
-shifted by one: `convergentDen a (m + 1) = qₘ`, with `convergentDen a 0 = q₋₁ = 0`, `q₀ = 1` and
-`qₘ₊₁ = aₘ₊₁ qₘ + qₘ₋₁`. -/
-def convergentDen (a : ℕ → ℕ) : ℕ → ℕ
-  | 0 => 0
-  | 1 => 1
-  | m + 2 => a (m + 1) * convergentDen a (m + 1) + convergentDen a m
-
-@[simp] theorem convergentNum_zero (a : ℕ → ℕ) : convergentNum a 0 = 1 := (rfl)
-
-@[simp] theorem convergentNum_one (a : ℕ → ℕ) : convergentNum a 1 = a 0 := (rfl)
-
-theorem convergentNum_add_two (a : ℕ → ℕ) (m : ℕ) :
-    convergentNum a (m + 2) = a (m + 1) * convergentNum a (m + 1) + convergentNum a m :=
-  (rfl)
-
-@[simp] theorem convergentDen_zero (a : ℕ → ℕ) : convergentDen a 0 = 0 := (rfl)
-
-@[simp] theorem convergentDen_one (a : ℕ → ℕ) : convergentDen a 1 = 1 := (rfl)
-
-theorem convergentDen_add_two (a : ℕ → ℕ) (m : ℕ) :
-    convergentDen a (m + 2) = a (m + 1) * convergentDen a (m + 1) + convergentDen a m :=
-  (rfl)
-
-/-- The determinant formula `pₘ qₘ₋₁ - pₘ₋₁ qₘ = (-1)ᵐ⁺¹`. -/
-theorem convergentNum_mul_convergentDen_sub (a : ℕ → ℕ) (m : ℕ) :
-    (convergentNum a (m + 1) : ℤ) * convergentDen a m -
-        convergentNum a m * convergentDen a (m + 1) = (-1) ^ (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [convergentNum_add_two, convergentDen_add_two, pow_succ, ← ih]
-    push_cast
-    ring
-
-/-- If `aₘ ≥ 1` for `m ≥ 1`, then `qₘ ≥ 1` and `qₘ ≥ m`. -/
-theorem one_le_convergentDen_and_le (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) (m : ℕ) :
-    1 ≤ convergentDen a (m + 1) ∧ m ≤ convergentDen a (m + 1) := by
-  suffices h : ∀ m, (1 ≤ convergentDen a (m + 1) ∧ m ≤ convergentDen a (m + 1)) ∧
-      (1 ≤ convergentDen a (m + 2) ∧ m + 1 ≤ convergentDen a (m + 2)) from (h m).1
-  intro m
-  induction m with
+/-- For a non-terminating simple continued fraction over an ordered field all of whose partial
+denominators are at least `1`, the denominators of the convergents satisfy `qₘ ≥ 1` and
+`qₘ ≥ m`. -/
+theorem SimpContFract.one_le_dens_and_le (c : SimpContFract K)
+    (hc : ∀ n b, (c : GenContFract K).partDens.get? n = some b → 1 ≤ b)
+    (hnt : ∀ n, ¬ (c : GenContFract K).TerminatedAt n) (n : ℕ) :
+    1 ≤ (c : GenContFract K).dens n ∧ (n : K) ≤ (c : GenContFract K).dens n := by
+  have hgp : ∀ n, ∃ gp : GenContFract.Pair K,
+      (c : GenContFract K).s.get? n = some gp ∧ gp.a = 1 ∧ 1 ≤ gp.b := by
+    intro n
+    obtain ⟨gp, hgp⟩ := Option.ne_none_iff_exists'.1
+      (mt GenContFract.terminatedAt_iff_s_none.2 (hnt n))
+    exact ⟨gp, hgp, c.property n gp.a (GenContFract.partNum_eq_s_a hgp),
+      hc n gp.b (GenContFract.partDen_eq_s_b hgp)⟩
+  suffices h : ∀ n, (1 ≤ (c : GenContFract K).dens n ∧ (n : K) ≤ (c : GenContFract K).dens n) ∧
+      (1 ≤ (c : GenContFract K).dens (n + 1) ∧
+        (n : K) + 1 ≤ (c : GenContFract K).dens (n + 1)) from (h n).1
+  intro n
+  induction n with
   | zero =>
-    have h2 : convergentDen a 2 = a 1 := by simp [convergentDen_add_two]
-    have := ha 0
-    simp only [zero_add, convergentDen_one, h2] at this ⊢
-    omega
-  | succ m ih =>
+    obtain ⟨gp, h0, -, hb⟩ := hgp 0
+    simp only [zero_add]
+    rw [GenContFract.zeroth_den_eq_one, GenContFract.first_den_eq h0]
+    simp [hb]
+  | succ n ih =>
     obtain ⟨⟨h1, -⟩, h3, h4⟩ := ih
-    refine ⟨⟨h3, h4⟩, ?_⟩
-    have e : convergentDen a (m + 1 + 2) =
-        a (m + 2) * convergentDen a (m + 2) + convergentDen a (m + 1) :=
-      convergentDen_add_two a (m + 1)
-    have h5 : convergentDen a (m + 2) ≤ a (m + 2) * convergentDen a (m + 2) :=
-      Nat.le_mul_of_pos_left _ (ha (m + 1))
-    rw [e]
-    omega
+    obtain ⟨gp, hs, ha, hb⟩ := hgp (n + 1)
+    have hrec : (c : GenContFract K).dens (n + 1 + 1) =
+        gp.b * (c : GenContFract K).dens (n + 1) + gp.a * (c : GenContFract K).dens n :=
+      GenContFract.dens_recurrence hs rfl rfl
+    have h5 : (c : GenContFract K).dens (n + 1) ≤ gp.b * (c : GenContFract K).dens (n + 1) :=
+      le_mul_of_one_le_left (by linarith) hb
+    rw [ha, one_mul] at hrec
+    refine ⟨⟨h3, by push_cast; exact h4⟩, ?_⟩
+    rw [hrec]
+    push_cast
+    constructor <;> linarith
 
 end ContinuedFraction
 
 namespace Polynomial
 
-/-- For all large `m` the interval between consecutive convergents `pₘ₋₁/qₘ₋₁` and `pₘ/qₘ` is
-nondegenerate and shorter than half the distance between any two distinct roots of `f` in
-`ℝ[i]`. -/
-private theorem vincent_aux (f : ℝ[X]) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) :
-    ∃ M, ∀ m ≥ M, 0 < (convergentDen a m : ℝ) ∧ 0 < (convergentDen a (m + 1) : ℝ) ∧
-      (convergentNum a m : ℝ) / convergentDen a m ≠
-        (convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1) ∧
-      ∀ z ∈ (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots,
-        ∀ w ∈ (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots, z ≠ w →
-          4 * ((convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1) -
-            (convergentNum a m : ℝ) / convergentDen a m) ^ 2 <
-            (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
+/-- The analytic core of Vincent's theorem over `ℝ`. There is `M₀` such that for all real
+`P, P', Q, Q'` with `Q' ≥ 1`, `Q ≥ M₀ + 1` and `(P Q' - P' Q)² = 1` the transform
+`(Qy + Q')ⁿ f((Py + P')/(Qy + Q'))` has at most one sign variation and the open interval
+between `P'/Q'` and `P/Q` contains at most one root of `f`: that interval is nondegenerate and
+shorter than half the distance between any two distinct roots of `f` in `ℝ[i]`. -/
+private theorem vincent_real {f : ℝ[X]} (hf : Squarefree f) :
+    ∃ M₀ : ℕ, ∀ P P' Q Q' : ℝ, 1 ≤ Q' → (M₀ : ℝ) + 1 ≤ Q → (P * Q' - P' * Q) ^ 2 = 1 →
+      (mobiusTransform f P P' Q Q').signVariations ≤ 1 ∧
+      f.roots.countP (fun x => min (P' / Q') (P / Q) < x ∧ x < max (P' / Q') (P / Q)) ≤ 1 := by
   obtain ⟨ε, hε, hsep⟩ :=
     exists_pos_forall_ne_le (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots
   obtain ⟨M₀, hM₀⟩ := exists_nat_gt (4 / ε)
-  refine ⟨M₀ + 1, fun m hm => ?_⟩
-  obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  have hq' := one_le_convergentDen_and_le a ha m
-  have hq := one_le_convergentDen_and_le a ha (m + 1)
-  have hQ'1 : (1 : ℝ) ≤ convergentDen a (m + 1) := by exact_mod_cast hq'.1
-  have hQ1 : (M₀ : ℝ) + 1 ≤ convergentDen a (m + 1 + 1) := by
-    exact_mod_cast (show M₀ + 1 ≤ _ by omega)
-  have hD : ((convergentNum a (m + 1 + 1) : ℝ) * convergentDen a (m + 1) -
-      convergentNum a (m + 1) * convergentDen a (m + 1 + 1)) ^ 2 = 1 := by
-    have h := convergentNum_mul_convergentDen_sub a (m + 1)
-    have h2 : ((convergentNum a (m + 1 + 1) : ℤ) * convergentDen a (m + 1) -
-        convergentNum a (m + 1) * convergentDen a (m + 1 + 1)) ^ 2 = 1 := by
-      rw [h, ← pow_mul, (Even.mul_left even_two _).neg_one_pow]
-    have h3 := congrArg (Int.cast : ℤ → ℝ) h2
-    push_cast at h3
-    exact h3
-  set Q : ℝ := ((convergentDen a (m + 1 + 1) : ℕ) : ℝ)
-  set Q' : ℝ := ((convergentDen a (m + 1) : ℕ) : ℝ)
-  set P : ℝ := ((convergentNum a (m + 1 + 1) : ℕ) : ℝ)
-  set P' : ℝ := ((convergentNum a (m + 1) : ℕ) : ℝ)
+  refine ⟨M₀, fun P P' Q Q' hQ'1 hQ1 hD => ?_⟩
   have hQ : 0 < Q := by linarith [(Nat.cast_nonneg M₀ : (0 : ℝ) ≤ M₀)]
   have hQ' : 0 < Q' := by linarith
   have hdc : (P / Q - P' / Q') ^ 2 = 1 / (Q * Q') ^ 2 := by
@@ -177,94 +132,138 @@ private theorem vincent_aux (f : ℝ[X]) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a 
     rw [div_lt_iff₀ hε] at h1
     rw [mul_one_div, div_lt_iff₀ (by positivity)]
     nlinarith
-  refine ⟨hQ', hQ, fun h => ?_, fun z hz w hw hzw => hlt.trans_le (hsep z hz w hw hzw)⟩
-  rw [h, sub_self, zero_pow two_ne_zero] at hdc
-  exact (one_div_pos.2 (by positivity)).ne hdc
+  have hcd : P' / Q' ≠ P / Q := by
+    intro h
+    rw [h, sub_self, zero_pow two_ne_zero] at hdc
+    exact (one_div_pos.2 (by positivity)).ne hdc
+  have hsep' : ∀ z ∈ (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots,
+      ∀ w ∈ (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots, z ≠ w →
+        4 * (P / Q - P' / Q') ^ 2 < (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 :=
+    fun z hz w hw hzw => hlt.trans_le (hsep z hz w hw hzw)
+  constructor
+  · rw [mobiusTransform_eq_C_mul_comp f _ _ hQ.ne' hQ'.ne',
+      signVariations_C_mul_comp_C_mul_X _ (pow_ne_zero _ hQ'.ne') (div_pos hQ hQ'),
+      ← intervalSignVariations_def]
+    exact intervalSignVariations_le_one_of_separated hf hcd hsep'
+  · have hlt2 : min (P' / Q') (P / Q) < max (P' / Q') (P / Q) := min_lt_max.2 hcd
+    have hsq : (max (P' / Q') (P / Q) - min (P' / Q') (P / Q)) ^ 2 = (P / Q - P' / Q') ^ 2 := by
+      rcases le_total (P' / Q') (P / Q) with h | h
+      · rw [max_eq_right h, min_eq_left h]
+      · rw [max_eq_left h, min_eq_right h]
+        ring
+    obtain ⟨k, hk⟩ := exists_intervalSignVariations_eq_add_two_mul f hlt2.le
+    have := intervalSignVariations_le_one_of_separated hf hlt2.ne fun z hz w hw hzw => by
+      rw [hsq]
+      exact hsep' z hz w hw hzw
+    omega
 
-/-- Vincent's theorem over `ℝ`. -/
-private theorem vincent_real {f : ℝ[X]} (hf : Squarefree f) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) :
-    ∃ M, ∀ m ≥ M,
-      (mobiusTransform f (convergentNum a (m + 1)) (convergentNum a m)
-        (convergentDen a (m + 1)) (convergentDen a m)).signVariations ≤ 1 := by
-  obtain ⟨M, hM⟩ := vincent_aux f a ha
-  refine ⟨M, fun m hm => ?_⟩
-  obtain ⟨hQ', hQ, hcd, hsep⟩ := hM m hm
-  rw [mobiusTransform_eq_C_mul_comp f _ _ hQ.ne' hQ'.ne',
-    signVariations_C_mul_comp_C_mul_X _ (pow_ne_zero _ hQ'.ne') (div_pos hQ hQ'),
-    ← intervalSignVariations_def]
-  exact intervalSignVariations_le_one_of_separated hf hcd hsep
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Vincent's theorem, root count, over `ℝ`. -/
-private theorem vincent_countP_le_one_real {f : ℝ[X]} (hf : Squarefree f) (a : ℕ → ℕ)
-    (ha : ∀ m, 1 ≤ a (m + 1)) :
-    ∃ M, ∀ m ≥ M, f.roots.countP (fun x =>
-      min ((convergentNum a m : ℝ) / convergentDen a m)
-          ((convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1)) < x ∧
-        x < max ((convergentNum a m : ℝ) / convergentDen a m)
-          ((convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1))) ≤ 1 := by
-  obtain ⟨M, hM⟩ := vincent_aux f a ha
-  refine ⟨M, fun m hm => ?_⟩
-  obtain ⟨-, -, hcd, hsep⟩ := hM m hm
-  set c : ℝ := (convergentNum a m : ℝ) / convergentDen a m
-  set d : ℝ := (convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1)
-  have hlt : min c d < max c d := min_lt_max.2 hcd
-  have hsq : (max c d - min c d) ^ 2 = (d - c) ^ 2 := by
-    rcases le_total c d with h | h
-    · rw [max_eq_right h, min_eq_left h]
-    · rw [max_eq_left h, min_eq_right h]
-      ring
-  obtain ⟨k, hk⟩ := exists_intervalSignVariations_eq_add_two_mul f hlt
-  have := intervalSignVariations_le_one_of_separated hf hlt.ne fun z hz w hw hzw => by
-    rw [hsq]
-    exact hsep z hz w hw hzw
-  omega
+/-- The facts about consecutive convergents `pₘ/qₘ`, `pₘ₊₁/qₘ₊₁` of a non-terminating simple
+continued fraction with partial denominators at least `1` that `vincent_real` needs, transported
+to `ℝ` along an order embedding: `qₘ ≥ 1`, `qₘ₊₁ ≥ M₀ + 1` for `m ≥ M₀`, and
+`(pₘ₊₁ qₘ - pₘ qₘ₊₁)² = 1`. -/
+private theorem vincent_aux (c : SimpContFract K)
+    (hc : ∀ n b, (c : GenContFract K).partDens.get? n = some b → 1 ≤ b)
+    (hnt : ∀ n, ¬ (c : GenContFract K).TerminatedAt n) {φ : K →+* ℝ} (hφ : StrictMono φ)
+    {m M₀ : ℕ} (hm : M₀ ≤ m) :
+    1 ≤ φ ((c : GenContFract K).dens m) ∧ (M₀ : ℝ) + 1 ≤ φ ((c : GenContFract K).dens (m + 1)) ∧
+      (φ ((c : GenContFract K).nums (m + 1)) * φ ((c : GenContFract K).dens m) -
+        φ ((c : GenContFract K).nums m) * φ ((c : GenContFract K).dens (m + 1))) ^ 2 = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · have := hφ.monotone (SimpContFract.one_le_dens_and_le c hc hnt m).1
+    rwa [map_one] at this
+  · have := hφ.monotone (SimpContFract.one_le_dens_and_le c hc hnt (m + 1)).2
+    rw [map_natCast] at this
+    have h2 : (M₀ : ℝ) ≤ m := by exact_mod_cast hm
+    push_cast at this
+    linarith
+  · have h := _root_.SimpContFract.determinant (hnt m)
+    have h2 : ((c : GenContFract K).nums (m + 1) * (c : GenContFract K).dens m -
+        (c : GenContFract K).nums m * (c : GenContFract K).dens (m + 1)) ^ 2 = 1 := by
+      have e : (c : GenContFract K).nums (m + 1) * (c : GenContFract K).dens m -
+          (c : GenContFract K).nums m * (c : GenContFract K).dens (m + 1) = -(-1) ^ (m + 1) := by
+        rw [← h]
+        ring
+      rw [e, neg_sq, ← pow_mul, (Even.mul_left even_two _).neg_one_pow]
+    have h3 := congrArg φ h2
+    simpa only [map_pow, map_sub, map_mul, map_one] using h3
+
+variable [Archimedean K]
 
 /-- **Vincent's theorem.** Let `f` be a squarefree polynomial over an archimedean ordered field
-`K` (for instance `ℚ` or `ℝ`), let `a₀ ≥ 0` and `a₁, a₂, … ≥ 1` be integers, and let `pₘ/qₘ`
-be the convergents of `[a₀; a₁, a₂, …]`. Then for all sufficiently large `m` the polynomial
-`(qₘy + qₘ₋₁)ⁿ f((pₘy + pₘ₋₁)/(qₘy + qₘ₋₁))` has at most one sign variation (Mignotte,
-Theorem 5.6, pp. 202–204; McNamee, Theorem 3.3.3, p. 56). The proof embeds `K` into `ℝ` in
+`K` (for instance `ℚ` or `ℝ`), and let `c` be a simple continued fraction over `K` all of whose
+partial denominators are at least `1`, with numerators `pₘ` and denominators `qₘ` of its
+convergents. Then for all sufficiently large `m` the polynomial
+`(qₘ₊₁y + qₘ)ⁿ f((pₘ₊₁y + pₘ)/(qₘ₊₁y + qₘ))` has at most one sign variation (Mignotte,
+Theorem 5.6, pp. 202–204; McNamee, Theorem 3.3.3, p. 56, for positive integers as partial
+denominators). The head term of `c` is arbitrary. If `c` terminates, the transform is eventually
+a constant multiple of `(1 + y)ⁿ`, without sign variation. The proof embeds `K` into `ℝ` in
 order. Over a non-archimedean real closed field the statement fails: for an infinitesimal
 `ε > 0`, the golden ratio `g = [1; 1, 1, …]` and `f = (x - g - ε)(x - g - 2ε)`, both roots lie
 strictly between any two consecutive convergents. -/
-theorem vincent {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Archimedean K]
-    {f : K[X]} (hf : Squarefree f) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) :
+theorem vincent {f : K[X]} (hf : Squarefree f) (c : SimpContFract K)
+    (hc : ∀ n b, (c : GenContFract K).partDens.get? n = some b → 1 ≤ b) :
     ∃ M, ∀ m ≥ M,
-      (mobiusTransform f (convergentNum a (m + 1)) (convergentNum a m)
-        (convergentDen a (m + 1)) (convergentDen a m)).signVariations ≤ 1 := by
-  obtain ⟨φ, hφ⟩ := exists_strictMono_ringHom_real K
-  have hfφ : Squarefree (f.map φ) := (PerfectField.separable_iff_squarefree.2 hf).map.squarefree
-  obtain ⟨M, hM⟩ := vincent_real hfφ a ha
-  refine ⟨M, fun m hm => ?_⟩
-  rw [← signVariations_map hφ, mobiusTransform_map φ hφ.injective]
-  simpa using hM m hm
+      (mobiusTransform f ((c : GenContFract K).nums (m + 1)) ((c : GenContFract K).nums m)
+        ((c : GenContFract K).dens (m + 1)) ((c : GenContFract K).dens m)).signVariations ≤ 1 := by
+  by_cases hT : ∃ n, (c : GenContFract K).TerminatedAt n
+  · obtain ⟨n, hn⟩ := hT
+    refine ⟨n, fun m hm => ?_⟩
+    rw [GenContFract.nums_stable_of_terminated (Nat.le_succ_of_le hm) hn,
+      GenContFract.nums_stable_of_terminated hm hn,
+      GenContFract.dens_stable_of_terminated (Nat.le_succ_of_le hm) hn,
+      GenContFract.dens_stable_of_terminated hm hn, signVariations_mobiusTransform_self]
+    exact Nat.zero_le 1
+  · rw [not_exists] at hT
+    obtain ⟨φ, hφ⟩ := exists_strictMono_ringHom_real K
+    have hfφ : Squarefree (f.map φ) :=
+      (PerfectField.separable_iff_squarefree.2 hf).map.squarefree
+    obtain ⟨M₀, hM⟩ := vincent_real hfφ
+    refine ⟨M₀, fun m hm => ?_⟩
+    obtain ⟨k1, k2, k3⟩ := vincent_aux c hc hT hφ hm
+    rw [← signVariations_map hφ, mobiusTransform_map φ hφ.injective]
+    exact (hM _ _ _ _ k1 k2 k3).1
 
 /-- **Vincent's theorem, root count.** Under the hypotheses of `vincent`, for all sufficiently
-large `m` the open interval between `pₘ₋₁/qₘ₋₁` and `pₘ/qₘ` contains at most one root of `f`,
-counted with multiplicity (Mignotte, Theorem 5.6, pp. 202–204). The field `K` is archimedean,
-as in `vincent`. -/
-theorem vincent_countP_le_one {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-    [Archimedean K] {f : K[X]} (hf : Squarefree f) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) :
+large `m` the open interval between the consecutive convergents `pₘ/qₘ` and `pₘ₊₁/qₘ₊₁`
+contains at most one root of `f`, counted with multiplicity (Mignotte, Theorem 5.6,
+pp. 202–204). If `c` terminates, the interval is eventually empty. The field `K` is
+archimedean, as in `vincent`. -/
+theorem vincent_countP_le_one {f : K[X]} (hf : Squarefree f) (c : SimpContFract K)
+    (hc : ∀ n b, (c : GenContFract K).partDens.get? n = some b → 1 ≤ b) :
     ∃ M, ∀ m ≥ M, f.roots.countP (fun x =>
-      min ((convergentNum a m : K) / convergentDen a m)
-          ((convergentNum a (m + 1) : K) / convergentDen a (m + 1)) < x ∧
-        x < max ((convergentNum a m : K) / convergentDen a m)
-          ((convergentNum a (m + 1) : K) / convergentDen a (m + 1))) ≤ 1 := by
-  obtain ⟨φ, hφ⟩ := exists_strictMono_ringHom_real K
-  have hfφ : Squarefree (f.map φ) := (PerfectField.separable_iff_squarefree.2 hf).map.squarefree
-  obtain ⟨M, hM⟩ := vincent_countP_le_one_real hfφ a ha
-  refine ⟨M, fun m hm => le_trans ?_ (hM m hm)⟩
-  set c : K := (convergentNum a m : K) / convergentDen a m
-  set d : K := (convergentNum a (m + 1) : K) / convergentDen a (m + 1)
-  have hc : φ c = (convergentNum a m : ℝ) / convergentDen a m := by simp [c]
-  have hd : φ d = (convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1) := by simp [d]
-  rw [← hc, ← hd]
-  calc f.roots.countP (fun x => min c d < x ∧ x < max c d)
-      = f.roots.countP (fun x => min (φ c) (φ d) < φ x ∧ φ x < max (φ c) (φ d)) :=
-        Multiset.countP_congr rfl fun x _ => by
-          rw [← hφ.monotone.map_min, ← hφ.monotone.map_max, hφ.lt_iff_lt, hφ.lt_iff_lt]
-    _ ≤ _ := countP_roots_le_countP_roots_map
-        (fun y : ℝ => min (φ c) (φ d) < y ∧ y < max (φ c) (φ d)) hφ.injective f
+      min ((c : GenContFract K).convs m) ((c : GenContFract K).convs (m + 1)) < x ∧
+        x < max ((c : GenContFract K).convs m) ((c : GenContFract K).convs (m + 1))) ≤ 1 := by
+  by_cases hT : ∃ n, (c : GenContFract K).TerminatedAt n
+  · obtain ⟨n, hn⟩ := hT
+    refine ⟨n, fun m hm => ?_⟩
+    rw [GenContFract.convs_stable_of_terminated (Nat.le_succ_of_le hm) hn,
+      GenContFract.convs_stable_of_terminated hm hn, min_self, max_self,
+      Multiset.countP_eq_zero.2 fun _ _ hx => (hx.1.trans hx.2).false]
+    exact Nat.zero_le 1
+  · rw [not_exists] at hT
+    obtain ⟨φ, hφ⟩ := exists_strictMono_ringHom_real K
+    have hfφ : Squarefree (f.map φ) :=
+      (PerfectField.separable_iff_squarefree.2 hf).map.squarefree
+    obtain ⟨M₀, hM⟩ := vincent_real hfφ
+    refine ⟨M₀, fun m hm => ?_⟩
+    obtain ⟨k1, k2, k3⟩ := vincent_aux c hc hT hφ hm
+    refine le_trans ?_ (hM _ _ _ _ k1 k2 k3).2
+    set a : K := (c : GenContFract K).convs m with ha
+    set d : K := (c : GenContFract K).convs (m + 1) with hd
+    have ha' : φ a = φ ((c : GenContFract K).nums m) / φ ((c : GenContFract K).dens m) := by
+      rw [ha, GenContFract.conv_eq_num_div_den, map_div₀]
+    have hd' : φ d =
+        φ ((c : GenContFract K).nums (m + 1)) / φ ((c : GenContFract K).dens (m + 1)) := by
+      rw [hd, GenContFract.conv_eq_num_div_den, map_div₀]
+    rw [← ha', ← hd']
+    calc f.roots.countP (fun x => min a d < x ∧ x < max a d)
+        = f.roots.countP (fun x => min (φ a) (φ d) < φ x ∧ φ x < max (φ a) (φ d)) :=
+          Multiset.countP_congr rfl fun x _ => by
+            rw [← hφ.monotone.map_min, ← hφ.monotone.map_max, hφ.lt_iff_lt, hφ.lt_iff_lt]
+      _ ≤ _ := countP_roots_le_countP_roots_map
+          (fun y : ℝ => min (φ a) (φ d) < y ∧ y < max (φ a) (φ d)) hφ.injective f
 
 end Polynomial
 

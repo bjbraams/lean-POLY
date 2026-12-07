@@ -66,12 +66,11 @@ local notation "↑ₚ" p => algebraMap F[X] (_root_.RatFunc F) p
 
 /-- If `G ∘ A = H ∘ B` with `deg A`, `deg B` coprime and `deg (G ∘ A) ≠ 0` in `F`, then
 `F(A, B) = F(t)`; this is Engstrom's theorem (Schinzel, Theorem 5, p. 18). -/
-theorem adjoin_pair_eq_top_of_comp_eq {G A H B : F[X]} (hA : 0 < A.natDegree)
-    (hB : 0 < B.natDegree) (hcop : Nat.Coprime A.natDegree B.natDegree)
-    (hcomp : G.comp A = H.comp B) (hf : 0 < (G.comp A).natDegree)
+theorem adjoin_pair_eq_top_of_comp_eq {G A H B : F[X]}
+    (hcop : Nat.Coprime A.natDegree B.natDegree) (hcomp : G.comp A = H.comp B)
     (hchar : ((G.comp A).natDegree : F) ≠ 0) : F⟮↑ₚ A, ↑ₚ B⟯ = ⊤ := by
-  obtain ⟨-, D, -, hD, -, hDdeg⟩ := engstrom hA hB
-    ⟨G.comp A, hf, hchar, comp_mem_adjoin G A, hcomp ▸ comp_mem_adjoin H B⟩
+  obtain ⟨-, D, -, hD, -, hDdeg⟩ := engstrom
+    ⟨G.comp A, hchar, comp_mem_adjoin G A, hcomp ▸ comp_mem_adjoin H B⟩
   rw [hD, hcop.gcd_eq_one] at *
   have hX : F⟮↑ₚ (X : F[X])⟯ = F⟮↑ₚ D⟯ :=
     (adjoin_polynomial_eq_iff X D).2 ⟨D, hDdeg, (comp_X).symm⟩
@@ -247,7 +246,7 @@ theorem lcm_and_gcd_of_comp_eq [IsAlgClosed L] [DecidableEq L] {G A H B : L[X]}
   have hNL : (N : L) ≠ 0 := fun h ↦ hchar (by
     obtain ⟨k, hk⟩ := Nat.dvd_factorial hf le_rfl
     rw [hk, Nat.cast_mul, h, zero_mul])
-  have htop := RatFunc.adjoin_pair_eq_top_of_comp_eq hA hB hcop hcomp hf hNL
+  have htop := RatFunc.adjoin_pair_eq_top_of_comp_eq hcop hcomp hNL
   set M := N.factorial
   have : NeZero (M : L) := ⟨hchar⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L M

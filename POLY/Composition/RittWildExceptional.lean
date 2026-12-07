@@ -423,9 +423,8 @@ theorem eq_two_of_eq_mul_pow [IsAlgClosed L] (h : RittEquation m n G A H B) (hm 
   have hcast : ∀ d : ℕ, ((1 + r * d : ℕ) : L) ≠ 0 := fun d ↦ by
     rw [Nat.cast_add, Nat.cast_mul, hrL, zero_mul, add_zero, Nat.cast_one]
     exact one_ne_zero
-  have htop := POLY.RatFunc.adjoin_pair_eq_top_of_comp_eq h.natDegree_A_pos h.natDegree_B_pos
+  have htop := POLY.RatFunc.adjoin_pair_eq_top_of_comp_eq
     (by rw [h.natDegree_A, h.natDegree_B]; exact h.coprime.symm) h.comp_eq
-    (by rw [natDegree_comp, h.natDegree_G, h.natDegree_A]; exact Nat.mul_pos h.pos_m h.pos_n)
     (by rw [natDegree_comp, h.natDegree_G, h.natDegree_A, Nat.cast_mul, hG, hH]
         exact mul_ne_zero (hcast _) (hcast _))
   have hdQ : Q.natDegree ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hG; omega

@@ -47,9 +47,8 @@ local notation "↑ₚ" p => algebraMap K[X] (_root_.RatFunc K) p
 /-- For commuting `f, g`, the composite `f ∘ g` lies in `K(f) ∩ K(g)`. -/
 theorem exists_mem_inf_of_comp_comm [CharZero K] {f g : K[X]} (hf : 0 < f.natDegree)
     (hg : 0 < g.natDegree) (hfg : f.comp g = g.comp f) :
-    ∃ P : K[X], 0 < P.natDegree ∧ (P.natDegree : K) ≠ 0 ∧
-      (↑ₚ P) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯ := by
-  refine ⟨f.comp g, by rw [natDegree_comp]; positivity, by
+    ∃ P : K[X], (P.natDegree : K) ≠ 0 ∧ (↑ₚ P) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯ := by
+  refine ⟨f.comp g, by
     rw [natDegree_comp]; exact_mod_cast (Nat.mul_pos hf hg).ne', ?_, ?_⟩
   · rw [hfg]
     exact RatFunc.comp_mem_adjoin g f
@@ -60,12 +59,12 @@ polynomial `g₁`. -/
 theorem exists_comp_eq_of_comp_comm_of_dvd [CharZero K] {f g : K[X]} (hf : 0 < f.natDegree)
     (hg : 0 < g.natDegree) (hfg : f.comp g = g.comp f) (hdvd : f.natDegree ∣ g.natDegree) :
     ∃ g₁ : K[X], g = g₁.comp f := by
-  obtain ⟨A, -, hA, -, hAdeg, -⟩ := RatFunc.engstrom hf hg (exists_mem_inf_of_comp_comm hf hg hfg)
+  obtain ⟨A, -, hA, -, hAdeg, -⟩ := RatFunc.engstrom (exists_mem_inf_of_comp_comm hf hg hfg)
   rw [Nat.lcm_eq_right hdvd] at hAdeg
   have hAf : (↑ₚ A) ∈ K⟮↑ₚ f⟯ := (hA ▸ mem_adjoin_simple_self K _ : (↑ₚ A) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯).1
   have hAg : (↑ₚ A) ∈ K⟮↑ₚ g⟯ := (hA ▸ mem_adjoin_simple_self K _ : (↑ₚ A) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯).2
-  obtain ⟨u, hu⟩ := (RatFunc.mem_adjoin_polynomial_iff hg A).mp hAg
-  obtain ⟨w, hw⟩ := (RatFunc.mem_adjoin_polynomial_iff hf A).mp hAf
+  obtain ⟨u, hu⟩ := (RatFunc.mem_adjoin_polynomial_iff g A).mp hAg
+  obtain ⟨w, hw⟩ := (RatFunc.mem_adjoin_polynomial_iff f A).mp hAf
   have hu1 : u.natDegree = 1 := by
     have := congrArg natDegree hu
     rw [natDegree_comp, hAdeg] at this
@@ -80,11 +79,11 @@ theorem exists_comp_eq_comp_of_comp_comm [CharZero K] {f g : K[X]} (hf : 0 < f.n
     (hg : 0 < g.natDegree) (hfg : f.comp g = g.comp f) :
     ∃ h f₀ g₀ : K[X], h.natDegree = Nat.gcd f.natDegree g.natDegree ∧ f = f₀.comp h ∧
       g = g₀.comp h := by
-  obtain ⟨-, B, -, hB, -, hBdeg⟩ := RatFunc.engstrom hf hg (exists_mem_inf_of_comp_comm hf hg hfg)
+  obtain ⟨-, B, -, hB, -, hBdeg⟩ := RatFunc.engstrom (exists_mem_inf_of_comp_comm hf hg hfg)
   have hB0 : 0 < B.natDegree := by rw [hBdeg]; exact Nat.gcd_pos_of_pos_left _ hf
-  obtain ⟨f₀, hf₀⟩ := (RatFunc.mem_adjoin_polynomial_iff hB0 f).mp
+  obtain ⟨f₀, hf₀⟩ := (RatFunc.mem_adjoin_polynomial_iff B f).mp
     (hB ▸ subset_adjoin K _ (Set.mem_insert _ _))
-  obtain ⟨g₀, hg₀⟩ := (RatFunc.mem_adjoin_polynomial_iff hB0 g).mp
+  obtain ⟨g₀, hg₀⟩ := (RatFunc.mem_adjoin_polynomial_iff B g).mp
     (hB ▸ subset_adjoin K _ (Set.mem_insert_of_mem _ rfl))
   exact ⟨B, f₀, g₀, hBdeg, hf₀, hg₀⟩
 

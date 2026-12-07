@@ -607,15 +607,19 @@ theorem signVariationsAtBot_fourierSequence_le (f : R[X]) :
   simp
 
 
-/-- **Budan–Fourier theorem.** Let `a < b` in a real closed field. The number of sign
+/-- **Budan–Fourier theorem.** Let `a ≤ b` in a real closed field. The number of sign
 variations of `Der(f) = (f, f', …, f⁽ⁿ⁾)` at `a` exceeds that at `b` by the number of roots of
 `f` in `(a, b]`, counted with multiplicity, plus a nonnegative even number (Basu–Pollack–Roy,
-Theorem 2.35, pp. 44–45). No hypothesis on `f(a)`, `f(b)` is needed; for `f = 0` both counts
-vanish. -/
-theorem budan_fourier (f : R[X]) {a b : R} (hab : a < b) :
+Theorem 2.35, pp. 44–45, for `a < b`). No hypothesis on `f(a)`, `f(b)` is needed; for `f = 0`
+both counts vanish, and for `a = b` the interval is empty and the even number is `0`. -/
+theorem budan_fourier (f : R[X]) {a b : R} (hab : a ≤ b) :
     ∃ k : ℕ, signVariationsAt (fourierSequence f) a =
       signVariationsAt (fourierSequence f) b + f.roots.countP (fun x => a < x ∧ x ≤ b) +
         2 * k := by
+  rcases hab.eq_or_lt with rfl | hab
+  · exact ⟨0, by
+      rw [Multiset.countP_eq_zero.2 fun _ _ hx => (hx.1.trans_le hx.2).false, add_zero,
+        mul_zero, add_zero]⟩
   by_cases hf : f = 0
   · exact ⟨0, by simp [hf, fourierSequence_of_natDegree_eq_zero natDegree_zero]⟩
   set P := (fourierSequence f).prod
@@ -665,7 +669,7 @@ theorem budan_fourier_atTop (f : R[X]) (a : R) :
   obtain ⟨B, hB, hroots⟩ := exists_atTop (fourierSequence f) fun _ hq =>
     ne_zero_of_mem_fourierSequence hf hq
   have hb : a < max a B + 1 := by linarith [le_max_left a B]
-  obtain ⟨k, hk⟩ := budan_fourier f hb
+  obtain ⟨k, hk⟩ := budan_fourier f hb.le
   refine ⟨k, ?_⟩
   rw [hk, hB _ (by linarith [le_max_right a B])]
   congr 2
@@ -687,7 +691,7 @@ theorem budan_fourier_atBot (f : R[X]) (b : R) :
   obtain ⟨B, hB, hroots⟩ := exists_atBot (fourierSequence f) fun _ hq =>
     ne_zero_of_mem_fourierSequence hf hq
   have ha : min b B - 1 < b := by linarith [min_le_left b B]
-  obtain ⟨k, hk⟩ := budan_fourier f ha
+  obtain ⟨k, hk⟩ := budan_fourier f ha.le
   refine ⟨k, ?_⟩
   rw [← hB (min b B - 1) (by linarith [min_le_right b B]), hk]
   congr 2
@@ -723,14 +727,14 @@ of the Fourier sequence. Their parity parts need real closedness: for `f = x² -
 sequence `(x² - 2, 2x, 2)` has one sign variation at `0`, none at `2`, and `f` has no root in
 `(0, 2] ∩ ℚ`. -/
 
-/-- **Budan–Fourier inequality.** Let `a < b` in an ordered field. The number of roots of `f`
+/-- **Budan–Fourier inequality.** Let `a ≤ b` in an ordered field. The number of roots of `f`
 in `(a, b]`, counted with multiplicity, is at most the drop of the sign variations of
 `Der(f) = (f, f', …, f⁽ⁿ⁾)` from `a` to `b` (Basu–Pollack–Roy, Theorem 2.35, pp. 44–45). -/
-theorem budan_fourier_le (f : R[X]) {a b : R} (hab : a < b) :
+theorem budan_fourier_le (f : R[X]) {a b : R} (hab : a ≤ b) :
     signVariationsAt (fourierSequence f) b + f.roots.countP (fun x => a < x ∧ x ≤ b) ≤
       signVariationsAt (fourierSequence f) a := by
   obtain ⟨Rc, _, _, _, _, φ, hφ, -⟩ := TauCeti.RealClosure.exists_realClosure R
-  obtain ⟨k, hk⟩ := budan_fourier (f.map φ) (hφ hab)
+  obtain ⟨k, hk⟩ := budan_fourier (f.map φ) (hφ.monotone hab)
   rw [fourierSequence_map hφ.injective, signVariationsAt_map _ _ hφ,
     signVariationsAt_map _ _ hφ] at hk
   have h := countP_roots_le_countP_roots_map (fun y => φ a < y ∧ y ≤ φ b) hφ.injective f
@@ -789,17 +793,17 @@ theorem budan_fourier_atBot_atTop_of_card_roots_eq_natDegree (f : R[X])
   omega
 
 /-- **Budan–Fourier theorem, exact case.** If all roots of `f` lie in the ordered field `R`,
-the drop of the sign variations of `Der(f)` from `a` to `b` is exactly the number of roots in
-`(a, b]` (Basu–Pollack–Roy, Remark 2.38, p. 47). -/
+the drop of the sign variations of `Der(f)` from `a` to `b`, for `a ≤ b`, is exactly the number
+of roots in `(a, b]` (Basu–Pollack–Roy, Remark 2.38, p. 47). -/
 theorem budan_fourier_of_card_roots_eq_natDegree (f : R[X])
-    (hf : Multiset.card f.roots = f.natDegree) {a b : R} (hab : a < b) :
+    (hf : Multiset.card f.roots = f.natDegree) {a b : R} (hab : a ≤ b) :
     signVariationsAt (fourierSequence f) a =
       signVariationsAt (fourierSequence f) b + f.roots.countP (fun x => a < x ∧ x ≤ b) := by
   have h₁ := budan_fourier_atBot_le f a
   have h₂ := budan_fourier_le f hab
   have h₃ := budan_fourier_atTop_le f b
   have hc := Multiset.card_eq_countP_add_countP (· ≤ a) f.roots
-  have hs := countP_Ioi_eq_add f.roots hab.le
+  have hs := countP_Ioi_eq_add f.roots hab
   simp only [not_le] at hc
   have := signVariationsAtBot_fourierSequence_le f
   omega

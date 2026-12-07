@@ -19,7 +19,7 @@ import POLY.Composition.Luroth
 /-!
 # Engstrom's theorem
 
-Let `F` be a field and `G, H ∈ F[x]` nonconstant. **Engstrom's theorem** says that if
+Let `F` be a field and `G, H ∈ F[x]`. **Engstrom's theorem** says that if
 `F(G) ∩ F(H)` contains a nonconstant polynomial of degree prime to `char F`, then
 `F(G) ∩ F(H) = F(A)` and `F(G, H) = F(B)` for polynomials `A, B` with
 `deg A = lcm(deg G, deg H)` and `deg B = gcd(deg G, deg H)`.
@@ -271,8 +271,8 @@ theorem natDegree_eq_lcm_of_inf_eq {G H Q : F[X]} (hGm : G.Monic) (hHm : H.Monic
     Q.natDegree = Nat.lcm G.natDegree H.natDegree := by
   have hQ : 0 < Q.natDegree := Nat.pos_of_ne_zero fun h ↦ hQF (by rw [h, Nat.cast_zero])
   have hQmem : (↑ₚ Q) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ := hK ▸ mem_adjoin_simple_self F _
-  obtain ⟨U, hU⟩ := (mem_adjoin_polynomial_iff hG Q).mp hQmem.1
-  obtain ⟨V, hV⟩ := (mem_adjoin_polynomial_iff hH Q).mp hQmem.2
+  obtain ⟨U, hU⟩ := (mem_adjoin_polynomial_iff G Q).mp hQmem.1
+  obtain ⟨V, hV⟩ := (mem_adjoin_polynomial_iff H Q).mp hQmem.2
   have hN1 := congrArg natDegree hU
   have hN2 := congrArg natDegree hV
   rw [natDegree_comp] at hN1 hN2
@@ -291,7 +291,7 @@ theorem natDegree_eq_lcm_of_inf_eq {G H Q : F[X]} (hGm : G.Monic) (hHm : H.Monic
   obtain ⟨C, D, -, -, hCdeg, -, hCD⟩ := exists_comp_eq_comp_of_comp_eq hGm hHm
     (monic_of_monic_comp (hU ▸ hQm) hGm hG) (monic_of_monic_comp (hV ▸ hQm) hHm hH) hG hH
     (hU.symm.trans hV) hrF hUdeg hVdeg (by rw [hn', hm']; ring)
-  obtain ⟨E, hE⟩ := (mem_adjoin_polynomial_iff hQ _).mp
+  obtain ⟨E, hE⟩ := (mem_adjoin_polynomial_iff Q _).mp
     (hK ▸ ⟨comp_mem_adjoin C G, hCD ▸ comp_mem_adjoin D H⟩ : (↑ₚ (C.comp G)) ∈ F⟮↑ₚ Q⟯)
   have hE' := congrArg natDegree hE
   rw [natDegree_comp, natDegree_comp, hCdeg, hr] at hE'
@@ -311,10 +311,10 @@ theorem natDegree_eq_lcm_of_inf_eq {G H Q : F[X]} (hGm : G.Monic) (hHm : H.Monic
 theorem natDegree_eq_gcd_of_adjoin_pair_eq {G H Q B : F[X]} (hHm : H.Monic)
     (hG : 0 < G.natDegree) (hH : 0 < H.natDegree) (hQm : Q.Monic)
     (hK : F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ = F⟮↑ₚ Q⟯) (hQdeg : Q.natDegree = Nat.lcm G.natDegree H.natDegree)
-    (hB0 : 0 < B.natDegree) (hL : F⟮↑ₚ G, ↑ₚ H⟯ = F⟮↑ₚ B⟯) :
+    (hL : F⟮↑ₚ G, ↑ₚ H⟯ = F⟮↑ₚ B⟯) :
     B.natDegree = Nat.gcd G.natDegree H.natDegree := by
   have hQmem : (↑ₚ Q) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ := hK ▸ mem_adjoin_simple_self F _
-  obtain ⟨V, hV⟩ := (mem_adjoin_polynomial_iff hH Q).mp hQmem.2
+  obtain ⟨V, hV⟩ := (mem_adjoin_polynomial_iff H Q).mp hQmem.2
   obtain ⟨g, n', m', hg, hn'0, hn', hm', hgcd, hl⟩ := exists_gcd_lcm_eq (m := H.natDegree) hG
   have hVdeg : V.natDegree = n' := by
     have e := congrArg natDegree hV
@@ -324,9 +324,9 @@ theorem natDegree_eq_gcd_of_adjoin_pair_eq {G H Q B : F[X]} (hHm : H.Monic)
     ring
   have hGB : F⟮↑ₚ G⟯ ≤ F⟮↑ₚ B⟯ :=
     hL ▸ adjoin.mono F _ _ (Set.singleton_subset_iff.mpr (Set.mem_insert _ _))
-  obtain ⟨G₁, hG₁⟩ := (mem_adjoin_polynomial_iff hB0 G).mp
+  obtain ⟨G₁, hG₁⟩ := (mem_adjoin_polynomial_iff B G).mp
     (hL ▸ subset_adjoin F _ (Set.mem_insert _ _))
-  obtain ⟨H₁, hH₁⟩ := (mem_adjoin_polynomial_iff hB0 H).mp
+  obtain ⟨H₁, hH₁⟩ := (mem_adjoin_polynomial_iff B H).mp
     (hL ▸ subset_adjoin F _ (Set.mem_insert_of_mem _ rfl))
   have hbn : B.natDegree ∣ G.natDegree :=
     Dvd.intro_left _ (by rw [hG₁, natDegree_comp])
@@ -353,24 +353,37 @@ theorem engstrom_of_monic {G H : F[X]} (hGm : G.Monic) (hHm : H.Monic) (hG : 0 <
   obtain ⟨Q₀, hQ₀, hK⟩ := exists_polynomial_eq_adjoin ⟨P, hP0, hPmem⟩
   obtain ⟨Q, hQm, hQdeg, hQK⟩ := exists_monic_adjoin_eq hQ₀
   rw [← hQK] at hK
-  obtain ⟨W, hW⟩ := (mem_adjoin_polynomial_iff (hQdeg ▸ hQ₀) P).mp (hK ▸ hPmem)
+  obtain ⟨W, hW⟩ := (mem_adjoin_polynomial_iff Q P).mp (hK ▸ hPmem)
   have hQF : (Q.natDegree : F) ≠ 0 := by
     intro h0; apply hPchar; rw [hW, natDegree_comp, Nat.cast_mul, h0, mul_zero]
   have hA := natDegree_eq_lcm_of_inf_eq hGm hHm hG hH hQm hK hQF
   obtain ⟨B, hB0, hL⟩ := exists_polynomial_eq_adjoin (K := F⟮↑ₚ G, ↑ₚ H⟯)
     ⟨G, hG, subset_adjoin F _ (Set.mem_insert _ _)⟩
-  exact ⟨Q, B, hK, hL, hA, natDegree_eq_gcd_of_adjoin_pair_eq hHm hG hH hQm hK hA hB0 hL⟩
+  exact ⟨Q, B, hK, hL, hA, natDegree_eq_gcd_of_adjoin_pair_eq hHm hG hH hQm hK hA hL⟩
 
-/-- **Engstrom's theorem.** Let `G, H ∈ F[x]` be nonconstant, and suppose `F(G) ∩ F(H)`
-contains a nonconstant polynomial whose degree is not divisible by `char F`. Then
-`F(G) ∩ F(H) = F(A)` and `F(G, H) = F(B)` for polynomials `A, B` with
-`deg A = lcm(deg G, deg H)` and `deg B = gcd(deg G, deg H)` (Schinzel, Theorem 5, p. 18). -/
-theorem engstrom {G H : F[X]} (hG : 0 < G.natDegree) (hH : 0 < H.natDegree)
-    (hP : ∃ P : F[X], 0 < P.natDegree ∧ (P.natDegree : F) ≠ 0 ∧
-      (↑ₚ P) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯) :
+/-- If `F(G)` contains a nonconstant polynomial, then the polynomial `G` is nonconstant. -/
+theorem natDegree_pos_of_mem_adjoin {G P : F[X]} (hP : 0 < P.natDegree)
+    (hmem : (↑ₚ P) ∈ F⟮↑ₚ G⟯) : 0 < G.natDegree := by
+  obtain ⟨g, rfl⟩ := (mem_adjoin_polynomial_iff G P).mp hmem
+  rw [natDegree_comp] at hP
+  exact Nat.pos_of_mul_pos_left hP
+
+/-- **Engstrom's theorem.** Let `G, H ∈ F[x]`, and suppose `F(G) ∩ F(H)` contains a polynomial
+whose degree is not `0` in `F`, that is, a nonconstant polynomial whose degree is not divisible
+by `char F`; then `G` and `H` are nonconstant. Then `F(G) ∩ F(H) = F(A)` and `F(G, H) = F(B)`
+for polynomials `A, B` with `deg A = lcm(deg G, deg H)` and `deg B = gcd(deg G, deg H)`
+(Schinzel, Theorem 5, p. 18). -/
+theorem engstrom {G H : F[X]}
+    (hP : ∃ P : F[X], (P.natDegree : F) ≠ 0 ∧ (↑ₚ P) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯) :
     ∃ A B : F[X], F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ = F⟮↑ₚ A⟯ ∧ F⟮↑ₚ G, ↑ₚ H⟯ = F⟮↑ₚ B⟯ ∧
       A.natDegree = Nat.lcm G.natDegree H.natDegree ∧
       B.natDegree = Nat.gcd G.natDegree H.natDegree := by
+  obtain ⟨P, hPchar, hPmem⟩ := hP
+  have hP0 : 0 < P.natDegree := Nat.pos_of_ne_zero fun h ↦ hPchar (by rw [h, Nat.cast_zero])
+  have hG := natDegree_pos_of_mem_adjoin hP0 hPmem.1
+  have hH := natDegree_pos_of_mem_adjoin hP0 hPmem.2
+  have hP : ∃ P : F[X], 0 < P.natDegree ∧ (P.natDegree : F) ≠ 0 ∧
+      (↑ₚ P) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ := ⟨P, hP0, hPchar, hPmem⟩
   obtain ⟨G', hG'm, hG'deg, hG'eq⟩ := exists_monic_adjoin_eq hG
   obtain ⟨H', hH'm, hH'deg, hH'eq⟩ := exists_monic_adjoin_eq hH
   rw [← hG'eq, ← hH'eq] at hP
@@ -395,12 +408,12 @@ theorem natDegree_eq_one_of_adjoin_eq_top {p : F[X]} (h : F⟮↑ₚ p⟯ = ⊤)
 /-- **Engstrom's theorem when `F(G, H) = F(t)`.** Then `deg G` and `deg H` are coprime and
 `F(G) ∩ F(H) = F(A)` with `deg A = deg G · deg H` (Schinzel, Theorem 5 and Corollary 1,
 pp. 18–20). -/
-theorem engstrom_of_adjoin_eq_top {G H : F[X]} (hG : 0 < G.natDegree) (hH : 0 < H.natDegree)
-    (hP : ∃ P : F[X], 0 < P.natDegree ∧ (P.natDegree : F) ≠ 0 ∧
-      (↑ₚ P) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯) (htop : F⟮↑ₚ G, ↑ₚ H⟯ = ⊤) :
+theorem engstrom_of_adjoin_eq_top {G H : F[X]}
+    (hP : ∃ P : F[X], (P.natDegree : F) ≠ 0 ∧ (↑ₚ P) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯)
+    (htop : F⟮↑ₚ G, ↑ₚ H⟯ = ⊤) :
     ∃ A : F[X], F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ = F⟮↑ₚ A⟯ ∧ A.natDegree = G.natDegree * H.natDegree ∧
       Nat.Coprime G.natDegree H.natDegree := by
-  obtain ⟨A, B, hA, hB, hAdeg, hBdeg⟩ := engstrom hG hH hP
+  obtain ⟨A, B, hA, hB, hAdeg, hBdeg⟩ := engstrom hP
   have hcop : Nat.Coprime G.natDegree H.natDegree := by
     rw [Nat.Coprime, ← hBdeg]
     exact natDegree_eq_one_of_adjoin_eq_top (hB ▸ htop)
@@ -437,7 +450,7 @@ private theorem le_one_of_eq_mul_mul {x e a : ℕ} (hx : 0 < x) (h : x = e * (a 
 Theorem 7, p. 22). -/
 theorem indecomposable_of_inf_eq {G H P₁ f : F[X]} (hG : 0 < G.natDegree)
     (hH : Indecomposable H) (hinf : F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ = F⟮↑ₚ (P₁.comp G)⟯)
-    (hP₁ : P₁.natDegree = H.natDegree) (hf : 0 < f.natDegree) (hfc : (f.natDegree : F) ≠ 0)
+    (hP₁ : P₁.natDegree = H.natDegree) (hfc : (f.natDegree : F) ≠ 0)
     (hfmem : (↑ₚ f) ∈ F⟮↑ₚ (P₁.comp G)⟯) : Indecomposable P₁ := by
   refine indecomposable_iff.mpr ⟨hP₁ ▸ hH.two_le_natDegree, fun a₁ a₂ ha ↦ ?_⟩
   rcases Nat.eq_zero_or_pos a₂.natDegree with h0 | ha₂
@@ -453,7 +466,7 @@ theorem indecomposable_of_inf_eq {G H P₁ f : F[X]} (hG : 0 < G.natDegree)
   · left
     have hKH : (↑ₚ (a₂.comp G)) ∈ F⟮↑ₚ H⟯ := h ▸ subset_adjoin F _ (Set.mem_insert_of_mem _ rfl)
     have hKA : (↑ₚ (a₂.comp G)) ∈ F⟮↑ₚ (P₁.comp G)⟯ := hinf ▸ ⟨comp_mem_adjoin a₂ G, hKH⟩
-    obtain ⟨e, he⟩ := (mem_adjoin_polynomial_iff hA0 _).mp hKA
+    obtain ⟨e, he⟩ := (mem_adjoin_polynomial_iff _ _).mp hKA
     have hd := congrArg natDegree he
     simp only [natDegree_comp, ha] at hd
     exact le_one_of_eq_mul_mul (Nat.mul_pos ha₂ hG) (hd.trans (by ring))
@@ -462,9 +475,9 @@ theorem indecomposable_of_inf_eq {G H P₁ f : F[X]} (hG : 0 < G.natDegree)
       adjoin_simple_le_iff.mpr (hA ▸ comp_mem_adjoin a₁ _)
     have hfH : F⟮↑ₚ (P₁.comp G)⟯ ≤ F⟮↑ₚ H⟯ := hinf ▸ inf_le_right
     have hH0 : 0 < H.natDegree := by have := hH.two_le_natDegree; omega
-    obtain ⟨A', hA', hA'deg, -⟩ := engstrom_of_adjoin_eq_top hH0 hK
-      ⟨f, hf, hfc, hfH hfmem, hfK hfmem⟩ h
-    obtain ⟨e, he⟩ := (mem_adjoin_polynomial_iff (by rw [hA'deg]; exact Nat.mul_pos hH0 hK) _).mp
+    obtain ⟨A', hA', hA'deg, -⟩ := engstrom_of_adjoin_eq_top
+      ⟨f, hfc, hfH hfmem, hfK hfmem⟩ h
+    obtain ⟨e, he⟩ := (mem_adjoin_polynomial_iff A' _).mp
       (hA' ▸ ⟨hAmem.2, hA ▸ comp_mem_adjoin a₁ _⟩ : (↑ₚ (P₁.comp G)) ∈ F⟮↑ₚ A'⟯)
     have hd := congrArg natDegree he
     rw [natDegree_comp, natDegree_comp, hA'deg, natDegree_comp, hP₁] at hd
@@ -476,20 +489,20 @@ Then `deg G` and `deg H` are coprime and there are indecomposable `P₁, P₂` w
 `P₁ ∘ G = P₂ ∘ H`, `deg P₁ = deg H`, `deg P₂ = deg G`, and `f = E ∘ P₁ ∘ G` for some `E`
 (Schinzel, proof of Theorem 7, Case 2, p. 22). -/
 theorem exists_comp_eq_comp_of_adjoin_ne {G H f : F[X]} (hG : Indecomposable G)
-    (hH : Indecomposable H) (hne : F⟮↑ₚ G⟯ ≠ F⟮↑ₚ H⟯) (hf : 0 < f.natDegree)
+    (hH : Indecomposable H) (hne : F⟮↑ₚ G⟯ ≠ F⟮↑ₚ H⟯)
     (hfc : (f.natDegree : F) ≠ 0) (hfG : (↑ₚ f) ∈ F⟮↑ₚ G⟯) (hfH : (↑ₚ f) ∈ F⟮↑ₚ H⟯) :
     ∃ P₁ P₂ E : F[X], P₁.comp G = P₂.comp H ∧ Indecomposable P₁ ∧ Indecomposable P₂ ∧
       P₁.natDegree = H.natDegree ∧ P₂.natDegree = G.natDegree ∧
       Nat.Coprime G.natDegree H.natDegree ∧ f = E.comp (P₁.comp G) := by
   have hG0 : 0 < G.natDegree := by have := hG.two_le_natDegree; omega
   have hH0 : 0 < H.natDegree := by have := hH.two_le_natDegree; omega
-  obtain ⟨A, hinf, hAdeg, hcop⟩ := engstrom_of_adjoin_eq_top hG0 hH0 ⟨f, hf, hfc, hfG, hfH⟩
+  obtain ⟨A, hinf, hAdeg, hcop⟩ := engstrom_of_adjoin_eq_top ⟨f, hfc, hfG, hfH⟩
     (adjoin_pair_eq_top_of_indecomposable hG hH hne)
   have hAmem : (↑ₚ A) ∈ F⟮↑ₚ G⟯ ⊓ F⟮↑ₚ H⟯ := hinf ▸ mem_adjoin_simple_self F _
-  obtain ⟨P₁, hP₁⟩ := (mem_adjoin_polynomial_iff hG0 A).mp hAmem.1
-  obtain ⟨P₂, hP₂⟩ := (mem_adjoin_polynomial_iff hH0 A).mp hAmem.2
+  obtain ⟨P₁, hP₁⟩ := (mem_adjoin_polynomial_iff G A).mp hAmem.1
+  obtain ⟨P₂, hP₂⟩ := (mem_adjoin_polynomial_iff H A).mp hAmem.2
   have hA0 : 0 < A.natDegree := by rw [hAdeg]; positivity
-  obtain ⟨E, hE⟩ := (mem_adjoin_polynomial_iff hA0 f).mp (hinf ▸ ⟨hfG, hfH⟩)
+  obtain ⟨E, hE⟩ := (mem_adjoin_polynomial_iff A f).mp (hinf ▸ ⟨hfG, hfH⟩)
   have hd₁ : P₁.natDegree = H.natDegree := by
     have := congrArg natDegree hP₁
     rw [natDegree_comp, hAdeg, mul_comm] at this
@@ -499,8 +512,8 @@ theorem exists_comp_eq_comp_of_adjoin_ne {G H f : F[X]} (hG : Indecomposable G)
     rw [natDegree_comp, hAdeg] at this
     exact (Nat.eq_of_mul_eq_mul_right hH0 this).symm
   refine ⟨P₁, P₂, E, hP₁.symm.trans hP₂, ?_, ?_, hd₁, hd₂, hcop, hP₁ ▸ hE⟩
-  · exact indecomposable_of_inf_eq hG0 hH (hP₁ ▸ hinf) hd₁ hf hfc (hP₁ ▸ hinf ▸ ⟨hfG, hfH⟩)
-  · exact indecomposable_of_inf_eq hH0 hG (by rw [inf_comm, hinf, hP₂]) hd₂ hf hfc
+  · exact indecomposable_of_inf_eq hG0 hH (hP₁ ▸ hinf) hd₁ hfc (hP₁ ▸ hinf ▸ ⟨hfG, hfH⟩)
+  · exact indecomposable_of_inf_eq hH0 hG (by rw [inf_comm, hinf, hP₂]) hd₂ hfc
       (hP₂ ▸ hinf ▸ ⟨hfG, hfH⟩)
 
 end RatFunc

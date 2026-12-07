@@ -492,8 +492,10 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-real-roots-counting-and-isolation
 
 * **7.9. Vincent's theorem.** Let $K$ be an archimedean ordered field and $f\in K[x]$
   squarefree of degree $n\ge1$, let
-  $a_0\ge0$ and $a_1,a_2,\ldots\ge1$ be integers, and let $p_m/q_m$ be the convergents of
-  $[a_0;a_1,a_2,\ldots]$ with $p_{-1}=1$, $q_{-1}=0$. Then for all sufficiently large $m$ the
+  $a_0\in K$ and let $a_1,a_2,\ldots$ be a finite or infinite sequence of elements $\ge1$ of
+  $K$ (classically integers, with $a_0\ge0$), and let $p_m/q_m$ be the convergents of
+  $[a_0;a_1,a_2,\ldots]$ with $p_{-1}=1$, $q_{-1}=0$, continued constantly from the last one if
+  the sequence ends. Then for all sufficiently large $m$ the
   polynomial $(q_my+q_{m-1})^nf((p_my+p_{m-1})/(q_my+q_{m-1}))$ has at most one sign variation,
   so the open interval between $p_{m-1}/q_{m-1}$ and $p_m/q_m$ contains at most one root of
   $f$, as item 7.3 decides. Mathlib supplies continued-fraction convergents and Descartes'
@@ -1341,7 +1343,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#17-composition-and-decomposition-of
   $(g_i\circ\lambda,\lambda^{-1}\circ g_{i+1})$ with $\lambda$ linear, or replacing adjacent
   factors $(a,b)$ by $(c,d)$ with $a\circ b=c\circ d$, $\deg a=\deg d$, $\deg b=\deg c$ and
   $\gcd(\deg a,\deg b)=1$. (b) If $f$ is indecomposable over $F$, it is indecomposable over every
-  extension field. (c) (Engstrom) If $G,H\in F[x]$ are nonconstant and $F(G)\cap F(H)$ contains a
+  extension field. (c) (Engstrom) If $G,H\in F[x]$ and $F(G)\cap F(H)$ contains a
   nonconstant polynomial of degree prime to $\mathop{\mathrm{char}}F$, then
   $F(G)\cap F(H)=F(A)$ and $F(G,H)=F(B)$ with $\deg A=\mathop{\mathrm{lcm}}(\deg G,\deg H)$ and
   $\deg B=\gcd(\deg G,\deg H)$; the degree hypothesis cannot be dropped, as the decompositions
