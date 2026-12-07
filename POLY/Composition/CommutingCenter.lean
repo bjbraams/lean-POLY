@@ -40,8 +40,10 @@ namespace POLY
 
 namespace Polynomial
 
+variable {K : Type*} [Field K]
+
 /-- The coefficient of `x^{ab-1}` in `Bᵃ`, `b = deg B ≥ 1`, `a ≥ 1`. -/
-theorem coeff_pow_mul_natDegree_sub_one {B : ℂ[X]} (hB : 1 ≤ B.natDegree) {a : ℕ}
+theorem coeff_pow_mul_natDegree_sub_one {B : K[X]} (hB : 1 ≤ B.natDegree) {a : ℕ}
     (ha : 1 ≤ a) : (B ^ a).coeff (a * B.natDegree - 1) =
       a * B.leadingCoeff ^ (a - 1) * B.nextCoeff := by
   have hB0 : B ≠ 0 := by rintro rfl; simp at hB
@@ -62,7 +64,7 @@ theorem coeff_pow_mul_natDegree_sub_one {B : ℂ[X]} (hB : 1 ≤ B.natDegree) {a
 
 /-- **The next coefficient of a composite.** For `deg A ≥ 1` and `deg B ≥ 2`,
 `nextCoeff (A ∘ B) = lc(A) · deg A · lc(B)^{deg A - 1} · nextCoeff B`. -/
-theorem nextCoeff_comp {A B : ℂ[X]} (hA : 1 ≤ A.natDegree) (hB : 2 ≤ B.natDegree) :
+theorem nextCoeff_comp {A B : K[X]} (hA : 1 ≤ A.natDegree) (hB : 2 ≤ B.natDegree) :
     (A.comp B).nextCoeff =
       A.leadingCoeff * A.natDegree * B.leadingCoeff ^ (A.natDegree - 1) * B.nextCoeff := by
   have hdeg : (A.comp B).natDegree = A.natDegree * B.natDegree := natDegree_comp
@@ -82,11 +84,11 @@ theorem nextCoeff_comp {A B : ℂ[X]} (hA : 1 ≤ A.natDegree) (hB : 2 ≤ B.nat
 
 /-- **The next coefficient after a linear substitution.**
 `nextCoeff (A(mx + e)) = m^{deg A - 1} (nextCoeff A + deg A · lc(A) · e)`. -/
-theorem nextCoeff_comp_C_mul_X_add_C {A : ℂ[X]} (hA : 1 ≤ A.natDegree) {m : ℂ} (hm : m ≠ 0)
-    (e : ℂ) : (A.comp (C m * X + C e)).nextCoeff =
+theorem nextCoeff_comp_C_mul_X_add_C {A : K[X]} (hA : 1 ≤ A.natDegree) {m : K} (hm : m ≠ 0)
+    (e : K) : (A.comp (C m * X + C e)).nextCoeff =
       m ^ (A.natDegree - 1) * (A.nextCoeff + A.natDegree * A.leadingCoeff * e) := by
   set a := A.natDegree
-  have hlin : (C m * X + C e : ℂ[X]) = (X + C e).comp (C m * X) := by simp
+  have hlin : (C m * X + C e : K[X]) = (X + C e).comp (C m * X) := by simp
   have hdeg₁ : (A.comp (X + C e)).natDegree = a := by
     rw [natDegree_comp, natDegree_X_add_C, mul_one]
   have hdeg : (A.comp (C m * X + C e)).natDegree = a := by
@@ -111,23 +113,23 @@ theorem nextCoeff_comp_C_mul_X_add_C {A : ℂ[X]} (hA : 1 ≤ A.natDegree) {m : 
 
 /-- **Composing with a centred polynomial.** If `deg B ≥ 2` and `B` is centred, then `A ∘ B` is
 centred. -/
-theorem nextCoeff_comp_eq_zero {A B : ℂ[X]} (hA : 1 ≤ A.natDegree) (hB : 2 ≤ B.natDegree)
+theorem nextCoeff_comp_eq_zero {A B : K[X]} (hA : 1 ≤ A.natDegree) (hB : 2 ≤ B.natDegree)
     (hB0 : B.nextCoeff = 0) : (A.comp B).nextCoeff = 0 := by
   rw [nextCoeff_comp hA hB, hB0, mul_zero]
 
 /-- **Cancelling a left factor.** If `A ∘ B` is centred, `deg A ≥ 1` and `deg B ≥ 2`, then `B`
 is centred. -/
-theorem nextCoeff_eq_zero_of_comp {A B : ℂ[X]} (hA : 1 ≤ A.natDegree) (hB : 2 ≤ B.natDegree)
-    (h : (A.comp B).nextCoeff = 0) : B.nextCoeff = 0 := by
+theorem nextCoeff_eq_zero_of_comp [CharZero K] {A B : K[X]} (hA : 1 ≤ A.natDegree)
+    (hB : 2 ≤ B.natDegree) (h : (A.comp B).nextCoeff = 0) : B.nextCoeff = 0 := by
   rw [nextCoeff_comp hA hB] at h
   have hA0 : A.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hA)
   have hB0 : B.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hB)
-  have hn : (A.natDegree : ℂ) ≠ 0 := by exact_mod_cast (by omega : A.natDegree ≠ 0)
+  have hn : (A.natDegree : K) ≠ 0 := by exact_mod_cast (by omega : A.natDegree ≠ 0)
   simpa [hA0, hB0, hn] using h
 
 /-- **A centred right factor.** If `S` is centred of degree `≥ 1`, `L` is linear and `L ∘ S ∘ M`
 is centred with `M = m x + e` and `deg S ≥ 2`, then `e = 0`. -/
-theorem coeff_zero_eq_zero_of_nextCoeff_comp {L S M : ℂ[X]} (hL : L.natDegree = 1)
+theorem coeff_zero_eq_zero_of_nextCoeff_comp [CharZero K] {L S M : K[X]} (hL : L.natDegree = 1)
     (hS : 2 ≤ S.natDegree) (hS0 : S.nextCoeff = 0) (hM : M.natDegree = 1)
     (h : (L.comp (S.comp M)).nextCoeff = 0) : M.coeff 0 = 0 := by
   have hm : M.coeff 1 ≠ 0 := by
@@ -137,12 +139,12 @@ theorem coeff_zero_eq_zero_of_nextCoeff_comp {L S M : ℂ[X]} (hL : L.natDegree 
   rw [eq_X_add_C_of_natDegree_le_one hM.le, nextCoeff_comp_C_mul_X_add_C (by omega) hm, hS0,
     zero_add] at h'
   have hlc : S.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hS)
-  have hn : (S.natDegree : ℂ) ≠ 0 := by exact_mod_cast (by omega : S.natDegree ≠ 0)
+  have hn : (S.natDegree : K) ≠ 0 := by exact_mod_cast (by omega : S.natDegree ≠ 0)
   simpa [hm, hlc, hn] using h'
 
 /-- **Commuting with a centred polynomial.** If `F ∘ G = G ∘ F` with `deg F, deg G ≥ 2` and `F`
 is centred, then `G` is centred. -/
-theorem nextCoeff_eq_zero_of_comp_comm {F G : ℂ[X]} (hF : 2 ≤ F.natDegree)
+theorem nextCoeff_eq_zero_of_comp_comm [CharZero K] {F G : K[X]} (hF : 2 ≤ F.natDegree)
     (hG : 2 ≤ G.natDegree) (hFG : F.comp G = G.comp F) (hF0 : F.nextCoeff = 0) :
     G.nextCoeff = 0 := by
   have h := congrArg nextCoeff hFG
@@ -150,7 +152,7 @@ theorem nextCoeff_eq_zero_of_comp_comm {F G : ℂ[X]} (hF : 2 ≤ F.natDegree)
   exact nextCoeff_eq_zero_of_comp (by omega) hG h
 
 /-- Commuting `f ∘ h, g ∘ h` give commuting `h ∘ f, h ∘ g`. -/
-theorem comp_comp_comm_of_comp_comm {f g h : ℂ[X]} (hh : 0 < h.natDegree)
+theorem comp_comp_comm_of_comp_comm {f g h : K[X]} (hh : 0 < h.natDegree)
     (hfg : (f.comp h).comp (g.comp h) = (g.comp h).comp (f.comp h)) :
     f.comp (h.comp g) = g.comp (h.comp f) := by
   refine comp_right_cancel ?_ hh
@@ -159,10 +161,10 @@ theorem comp_comp_comm_of_comp_comm {f g h : ℂ[X]} (hh : 0 < h.natDegree)
 /-- **Centred common right components.** Let `F, G` commute with `deg F = dp`, `deg G = dq`,
 `p, q ≥ 2` coprime. Then `F = f ∘ h`, `G = g ∘ h` with `deg h = d`, `deg f = p`, `deg g = q`,
 and `f, g` centred. -/
-theorem exists_centred_comp_eq_comp {F G : ℂ[X]} {d p q : ℕ} (hd : 1 ≤ d) (hp : 2 ≤ p)
+theorem exists_centred_comp_eq_comp [CharZero K] {F G : K[X]} {d p q : ℕ} (hd : 1 ≤ d) (hp : 2 ≤ p)
     (hq : 2 ≤ q) (hpq : Nat.Coprime p q) (hF : F.natDegree = d * p) (hG : G.natDegree = d * q)
     (hFG : F.comp G = G.comp F) :
-    ∃ h f g : ℂ[X], h.natDegree = d ∧ f.natDegree = p ∧ g.natDegree = q ∧ F = f.comp h ∧
+    ∃ h f g : K[X], h.natDegree = d ∧ f.natDegree = p ∧ g.natDegree = q ∧ F = f.comp h ∧
       G = g.comp h ∧ f.nextCoeff = 0 ∧ g.nextCoeff = 0 := by
   obtain ⟨h₀, f₀, g₀, hh₀, rfl, rfl⟩ := exists_comp_eq_comp_of_comp_comm
     (by rw [hF]; exact Nat.mul_pos (by omega) (by omega))
@@ -176,7 +178,7 @@ theorem exists_centred_comp_eq_comp {F G : ℂ[X]} {d p q : ℕ} (hd : 1 ≤ d) 
     exact Nat.eq_of_mul_eq_mul_left (by omega) hG
   have hlc : f₀.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hf₀; omega)
   set t := -f₀.nextCoeff / (p * f₀.leadingCoeff)
-  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
+  have hp0 : (p : K) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
   set f := f₀.comp (X + C t)
   set g := g₀.comp (X + C t)
   set h := (X - C t).comp h₀
@@ -212,9 +214,8 @@ theorem exists_centred_comp_eq_comp {F G : ℂ[X]} {d p q : ℕ} (hd : 1 ≤ d) 
 
 /-- **The level relation.** If `F = f₀ ∘ h₀` and `G = g₀ ∘ h₀` commute and
 `h₀ ∘ f₀ = f₁ ∘ h₁`, `h₀ ∘ g₀ = g₁ ∘ h₁`, then `f₀ ∘ g₁ = g₀ ∘ f₁`. -/
-theorem comp_eq_comp_of_level {f₀ g₀ h₀ f₁ g₁ h₁ : ℂ[X]} (hh₀ : 0 < h₀.natDegree)
-    (hh₁ : 0 < h₁.natDegree)
-    (hFG : (f₀.comp h₀).comp (g₀.comp h₀) = (g₀.comp h₀).comp (f₀.comp h₀))
+theorem comp_eq_comp_of_level {f₀ g₀ h₀ f₁ g₁ h₁ : K[X]} (hh₀ : 0 < h₀.natDegree)
+    (hh₁ : 0 < h₁.natDegree) (hFG : (f₀.comp h₀).comp (g₀.comp h₀) = (g₀.comp h₀).comp (f₀.comp h₀))
     (hf : h₀.comp f₀ = f₁.comp h₁) (hg : h₀.comp g₀ = g₁.comp h₁) :
     f₀.comp g₁ = g₀.comp f₁ := by
   have hc := comp_comp_comm_of_comp_comm hh₀ hFG

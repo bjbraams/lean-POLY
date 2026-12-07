@@ -6,10 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Algebra.Squarefree.Basic
+public import Mathlib.FieldTheory.Separable
 public import Mathlib.RingTheory.Polynomial.Content
 public import Mathlib.RingTheory.Radical.Basic
 
-import Mathlib.FieldTheory.Perfect
 import Mathlib.RingTheory.Polynomial.Radical
 
 /-!
@@ -23,11 +23,17 @@ monic irreducible factors of `f` of multiplicity exactly `i`. This file defines 
 * existence: `f = ∏_{1 ≤ i ≤ deg f} gᵢⁱ`, with `gᵢ` monic, squarefree, pairwise coprime, and
   `gᵢ = 1` for `i > deg f`;
 * uniqueness: any decomposition with these properties consists of the `gᵢ`;
-* in characteristic `0`: `gcd(f, f') = g₂ g₃² ⋯ gₘ^(m-1)` and `f / gcd(f, f') = g₁ ⋯ gₘ`;
-* correctness of **Yun's algorithm**: with `u = gcd(f, f')`, `v₁ = f / u`, `w₁ = f' / u` and, for
-  `i ≥ 1`, `gᵢ = gcd(vᵢ, wᵢ - vᵢ')`, `vᵢ₊₁ = vᵢ / gᵢ`, `wᵢ₊₁ = (wᵢ - vᵢ') / gᵢ`, the computed
-  `gᵢ` are the squarefree factors, through the invariants `vᵢ = gᵢ ⋯ gₘ` and
-  `wᵢ - vᵢ' = ∑_{j ≥ i} (j - i) gⱼ' ∏_{k ≥ i, k ≠ j} gₖ`.
+* if `ringChar F = 0` or `deg f < ringChar F` (in particular in characteristic `0`):
+  `gcd(f, f') = g₂ g₃² ⋯ gₘ^(m-1)` and `f / gcd(f, f') = g₁ ⋯ gₘ`;
+* under the same hypothesis, correctness of **Yun's algorithm**: with `u = gcd(f, f')`,
+  `v₁ = f / u`, `w₁ = f' / u` and, for `i ≥ 1`, `gᵢ = gcd(vᵢ, wᵢ - vᵢ')`, `vᵢ₊₁ = vᵢ / gᵢ`,
+  `wᵢ₊₁ = (wᵢ - vᵢ') / gᵢ`, the computed `gᵢ` are the squarefree factors, through the
+  invariants `vᵢ = gᵢ ⋯ gₘ` and `wᵢ - vᵢ' = ∑_{j ≥ i} (j - i) gⱼ' ∏_{k ≥ i, k ≠ j} gₖ`.
+
+The hypothesis `ringChar F = 0 ∨ deg f < ringChar F` makes every multiplicity `j ≤ deg f`
+nonzero in `F` and every irreducible factor of `f` separable. It cannot be dropped: over `𝔽_ℓ`
+the polynomial `f = Xˡ` has `f' = 0`, so `gcd(f, f') = f` and Yun's algorithm returns only
+trivial factors.
 
 The last invariant is the identity `wᵢ - vᵢ' = gᵢ (vᵢ / gᵢ) ∑_{j ≥ i} (j - i) gⱼ' / gⱼ` of the
 synopsis with the denominators cleared. The number of operations is not formalized. Here `gcd`
@@ -263,11 +269,63 @@ theorem prod_squarefreeFactor_pow_sub_one_eq_divRadical {f : F[X]} (hf : f.Monic
   rw [← pow_succ', Nat.sub_add_cancel (Finset.mem_Icc.mp hi).1]
 
 omit [DecidableEq F] in
-/-- Over a field of characteristic `0`, if `p` is irreducible, `j ≥ 1` and `f = pʲ h` with
-`p ∤ h`, then `pʲ ∤ f'`: the multiplicity of `p` drops by exactly one under differentiation. -/
-theorem not_pow_dvd_derivative [CharZero F] {p h : F[X]} (hp : Irreducible p) {j : ℕ}
-    (hj : 1 ≤ j) (hph : ¬p ∣ h) : ¬p ^ j ∣ derivative (p ^ j * h) := by
-  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
+/-- If `ringChar F = 0` or `deg f < ringChar F`, then every `n` with `0 < n ≤ deg f` is nonzero
+in `F`. -/
+theorem natCast_ne_zero_of_le_natDegree {f : F[X]}
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) {n : ℕ} (hn0 : n ≠ 0)
+    (hn : n ≤ f.natDegree) : (n : F) ≠ 0 := by
+  rw [Ne, ringChar.spec]
+  intro hdvd
+  rcases hchar with h | h
+  · rw [h, zero_dvd_iff] at hdvd
+    exact hn0 hdvd
+  · have := Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) hdvd
+    omega
+
+omit [DecidableEq F] in
+/-- An irreducible polynomial whose degree is nonzero in `F` is separable. -/
+theorem separable_of_natCast_natDegree_ne_zero {p : F[X]} (hp : Irreducible p)
+    (hd : (p.natDegree : F) ≠ 0) : p.Separable := by
+  refine (separable_iff_derivative_ne_zero hp).mpr fun h0 ↦ ?_
+  have hpos := hp.natDegree_pos
+  have h := congrArg (fun q : F[X] ↦ q.coeff (p.natDegree - 1)) h0
+  simp only [coeff_derivative, coeff_zero] at h
+  rw [← Nat.cast_add_one, Nat.sub_add_cancel hpos, coeff_natDegree, mul_eq_zero,
+    leadingCoeff_eq_zero] at h
+  exact h.elim hp.ne_zero hd
+
+omit [DecidableEq F] in
+/-- If `ringChar F = 0` or `deg f < ringChar F`, then every irreducible divisor of `f ≠ 0` is
+separable. -/
+theorem separable_of_irreducible_of_dvd {f p : F[X]}
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) (hf : f ≠ 0) (hp : Irreducible p)
+    (hpf : p ∣ f) : p.Separable :=
+  separable_of_natCast_natDegree_ne_zero hp <| natCast_ne_zero_of_le_natDegree hchar
+    hp.natDegree_pos.ne' (natDegree_le_of_dvd hpf hf)
+
+/-- If `ringChar F = 0` or `deg f < ringChar F`, then each squarefree factor of `f` is
+separable. Some hypothesis is needed: over `F = 𝔽_p(t)`, the polynomial `f = Xᵖ - t` is
+irreducible, so `g₁ = f`, but `f' = 0`. -/
+theorem separable_squarefreeFactor {f : F[X]}
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) (i : ℕ) :
+    (squarefreeFactor f i).Separable := by
+  rw [squarefreeFactor_def]
+  refine separable_prod' (fun p hp q hq hpq ↦ ?_) fun p hp ↦ ?_
+  · simp only [Finset.mem_filter, Multiset.mem_toFinset] at hp hq
+    exact isCoprime_of_mem_normalizedFactors hp.1 hq.1 hpq
+  · simp only [Finset.mem_filter, Multiset.mem_toFinset] at hp
+    have hf : f ≠ 0 := fun h ↦ by simp [h] at hp
+    exact separable_of_irreducible_of_dvd hchar hf (irreducible_of_normalized_factor p hp.1)
+      (dvd_of_mem_normalizedFactors hp.1)
+
+omit [DecidableEq F] in
+/-- If `p` is irreducible and separable, `j` is nonzero in `F` and `f = pʲ h` with `p ∤ h`, then
+`pʲ ∤ f'`: the multiplicity of `p` drops by exactly one under differentiation. Both hypotheses
+are needed in characteristic `ℓ > 0`: `(Xˡ)' = 0` for `p = X`, `j = ℓ`, `h = 1`; and over
+`𝔽_ℓ(t)`, `(Xˡ - t)' = 0` for the inseparable irreducible `p = Xˡ - t`, `j = 1`, `h = 1`. -/
+theorem not_pow_dvd_derivative {p h : F[X]} (hp : Irreducible p) (hsep : p.Separable) {j : ℕ}
+    (hj : (j : F) ≠ 0) (hph : ¬p ∣ h) : ¬p ^ j ∣ derivative (p ^ j * h) := by
+  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by rcases j with _ | j <;> simp_all⟩
   intro hdvd
   rw [derivative_mul, derivative_pow_succ] at hdvd
   have h1 : p ^ (k + 1) ∣ C ((k : F) + 1) * p ^ k * derivative p * h :=
@@ -276,10 +334,10 @@ theorem not_pow_dvd_derivative [CharZero F] {p h : F[X]} (hp : Irreducible p) {j
     rw [← pow_succ]
     convert h1 using 1
     ring
-  have hu : IsUnit (C ((k : F) + 1)) := isUnit_C.mpr (Nat.cast_add_one_ne_zero k).isUnit
+  have hu : IsUnit (C ((k : F) + 1)) := isUnit_C.mpr (by exact_mod_cast hj : (k : F) + 1 ≠ 0).isUnit
   rcases hp.prime.dvd_or_dvd ((hu.dvd_mul_left).mp
     ((mul_dvd_mul_iff_left (pow_ne_zero k hp.ne_zero)).mp h1')) with h2 | h2
-  · exact hp.not_isUnit (((separable_def p).mp hp.separable).isUnit_of_dvd' dvd_rfl h2)
+  · exact hp.not_isUnit (((separable_def p).mp hsep).isUnit_of_dvd' dvd_rfl h2)
   · exact hph h2
 
 /-- Let `f` be monic and `p` an irreducible divisor of the squarefree factor `gⱼ`. Then
@@ -301,10 +359,13 @@ theorem exists_eq_pow_mul_of_dvd_squarefreeFactor {f p : F[X]} (hf : f.Monic)
       exact hp.not_isUnit ((isCoprime_squarefreeFactor f hij).isUnit_of_dvd'
         (hp.prime.dvd_of_dvd_pow hpi) (hr ▸ dvd_mul_right p r))
 
-/-- **The gcd of `f` and `f'`.** Over a field of characteristic `0`, a monic `f` with squarefree
-factors `gᵢ` satisfies `gcd(f, f') = ∏_{1 ≤ i ≤ deg f} gᵢ^(i-1)`. (von zur Gathen–Gerhard,
+/-- **The gcd of `f` and `f'`.** If `ringChar F = 0` or `deg f < ringChar F` (in particular in
+characteristic `0`, by `ringChar.eq_zero`), a monic `f` with squarefree factors `gᵢ` satisfies
+`gcd(f, f') = ∏_{1 ≤ i ≤ deg f} gᵢ^(i-1)`. The hypothesis cannot be dropped: over `𝔽_ℓ`, the
+polynomial `f = Xˡ` has `gcd(f, f') = Xˡ` but `∏ gᵢ^(i-1) = Xˡ⁻¹`. (von zur Gathen–Gerhard,
 Theorem 14.20, p. 394, and Lemma 14.22, p. 395.) -/
-theorem gcd_derivative_eq_prod_squarefreeFactor_pow [CharZero F] {f : F[X]} (hf : f.Monic) :
+theorem gcd_derivative_eq_prod_squarefreeFactor_pow {f : F[X]} (hf : f.Monic)
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) :
     gcd f (derivative f) = ∏ i ∈ Finset.Icc 1 f.natDegree, squarefreeFactor f i ^ (i - 1) := by
   set u := ∏ i ∈ Finset.Icc 1 f.natDegree, squarefreeFactor f i ^ (i - 1) with hu_def
   have hu : u = EuclideanDomain.divRadical f := prod_squarefreeFactor_pow_sub_one_eq_divRadical hf
@@ -326,7 +387,11 @@ theorem gcd_derivative_eq_prod_squarefreeFactor_pow [CharZero F] {f : F[X]} (hf 
     rw [← prod_squarefreeFactor_eq_radical] at hew
     obtain ⟨j, hj, hpj⟩ := (hp.prime.dvd_finsetProd_iff _).mp (hpe.trans hew)
     obtain ⟨h, hfh, hph⟩ := exists_eq_pow_mul_of_dvd_squarefreeFactor hf hp hj hpj
-    refine not_pow_dvd_derivative hp (Finset.mem_Icc.mp hj).1 hph (hfh ▸ ?_)
+    have hj' := Finset.mem_Icc.mp hj
+    refine not_pow_dvd_derivative hp
+      (separable_of_irreducible_of_dvd hchar hf0 hp (hfh ▸ dvd_mul_of_dvd_left
+        (dvd_pow_self p (by omega)) h))
+      (natCast_ne_zero_of_le_natDegree hchar (by omega) hj'.2) hph (hfh ▸ ?_)
     have h1 : p ^ (j - 1) ∣ u :=
       (pow_dvd_pow_of_dvd hpj _).trans (Finset.dvd_prod_of_mem _ hj)
     have h2 : p ^ j ∣ u * e := by
@@ -339,12 +404,14 @@ theorem gcd_derivative_eq_prod_squarefreeFactor_pow [CharZero F] {f : F[X]} (hf 
     exact monic_normalize hd0
   · rw [he, mul_assoc, IsUnit.mul_val_inv, mul_one]
 
-/-- **The squarefree part.** Over a field of characteristic `0`, a monic `f` satisfies
+/-- **The squarefree part.** If `ringChar F = 0` or `deg f < ringChar F`, a monic `f` satisfies
 `f / gcd(f, f') = ∏_{1 ≤ i ≤ deg f} gᵢ`, the product of the distinct monic irreducible factors
-of `f`. (von zur Gathen–Gerhard, Theorem 14.20, p. 394.) -/
-theorem div_gcd_derivative_eq_prod_squarefreeFactor [CharZero F] {f : F[X]} (hf : f.Monic) :
+of `f`. The hypothesis cannot be dropped: over `𝔽_ℓ`, `f = Xˡ` gives `f / gcd(f, f') = 1`.
+(von zur Gathen–Gerhard, Theorem 14.20, p. 394.) -/
+theorem div_gcd_derivative_eq_prod_squarefreeFactor {f : F[X]} (hf : f.Monic)
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) :
     f / gcd f (derivative f) = ∏ i ∈ Finset.Icc 1 f.natDegree, squarefreeFactor f i := by
-  rw [gcd_derivative_eq_prod_squarefreeFactor_pow hf,
+  rw [gcd_derivative_eq_prod_squarefreeFactor_pow hf hchar,
     prod_squarefreeFactor_pow_sub_one_eq_divRadical hf,
     prod_squarefreeFactor_eq_radical]
   conv_lhs => arg 1; rw [← EuclideanDomain.divRadical_mul_radical (a := f)]
@@ -445,14 +512,16 @@ theorem sum_Icc_squarefreeFactor_eq_mul (f : F[X]) (i : ℕ) :
   · simp [Finset.Icc_eq_empty_of_lt h, Finset.Icc_eq_empty_of_lt (h.trans (Nat.lt_succ_self i))]
 
 omit [DecidableEq F] in
-/-- In characteristic `0`, a positive natural number is a unit of `F[X]`. -/
-theorem isUnit_natCast [CharZero F] {n : ℕ} (hn : n ≠ 0) : IsUnit (n : F[X]) := by
+/-- A natural number that is nonzero in `F` is a unit of `F[X]`. -/
+theorem isUnit_natCast {n : ℕ} (hn : (n : F) ≠ 0) : IsUnit (n : F[X]) := by
   rw [← C_eq_natCast]
-  exact isUnit_C.mpr (Nat.cast_ne_zero.mpr hn).isUnit
+  exact isUnit_C.mpr hn.isUnit
 
-/-- In characteristic `0`, the product `∏_{i < j ≤ deg f} gⱼ` is coprime to
-`∑_{i < j ≤ deg f} (j - i) gⱼ' ∏_{k ≠ j} gₖ`. -/
-theorem isCoprime_prod_Icc_squarefreeFactor [CharZero F] (f : F[X]) (i : ℕ) :
+/-- If `ringChar F = 0` or `deg f < ringChar F`, the product `∏_{i < j ≤ deg f} gⱼ` is coprime
+to `∑_{i < j ≤ deg f} (j - i) gⱼ' ∏_{k ≠ j} gₖ`. The hypothesis cannot be dropped: over `𝔽₂`,
+`f = X²(X + 1)` and `i = 0` give the product `X(X + 1)` and the sum `X`. -/
+theorem isCoprime_prod_Icc_squarefreeFactor {f : F[X]}
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) (i : ℕ) :
     IsCoprime (∏ j ∈ Finset.Icc (i + 1) f.natDegree, squarefreeFactor f j)
       (∑ j ∈ Finset.Icc (i + 1) f.natDegree, ((j - i : ℕ) : F[X]) *
         derivative (squarefreeFactor f j) *
@@ -469,24 +538,27 @@ theorem isCoprime_prod_Icc_squarefreeFactor [CharZero F] (f : F[X]) (i : ℕ) :
   have hterm := (dvd_add_left hrest).mp hpT
   rcases hp.dvd_or_dvd hterm with h1 | h1
   · rcases hp.dvd_or_dvd h1 with h2 | h2
-    · exact hp.not_isUnit (isUnit_of_dvd_unit h2 (isUnit_natCast (by omega)))
-    · have hsep := (separable_def _).mp
-        (PerfectField.separable_iff_squarefree.mpr (squarefree_squarefreeFactor f j))
+    · have hjf := (Finset.mem_Icc.mp hj).2
+      exact hp.not_isUnit (isUnit_of_dvd_unit h2
+        (isUnit_natCast (natCast_ne_zero_of_le_natDegree hchar (by omega) (by omega))))
+    · have hsep := (separable_def _).mp (separable_squarefreeFactor hchar j)
       exact hp.not_isUnit (hsep.isUnit_of_dvd' hpj h2)
   · obtain ⟨k, hk, hpk⟩ := (hp.dvd_finsetProd_iff _).mp h1
     exact hp.not_isUnit ((isCoprime_squarefreeFactor f (Finset.mem_erase.mp hk).1).isUnit_of_dvd'
       hpk hpj)
 
-/-- In characteristic `0`, `gcd(∏_{i ≤ j ≤ deg f} gⱼ, ∑_{i ≤ j ≤ deg f} (j - i) gⱼ' ∏_{k ≠ j} gₖ)`
-is the squarefree factor `gᵢ`. -/
-theorem gcd_prod_Icc_squarefreeFactor [CharZero F] (f : F[X]) (i : ℕ) :
+/-- If `ringChar F = 0` or `deg f < ringChar F`, then
+`gcd(∏_{i ≤ j ≤ deg f} gⱼ, ∑_{i ≤ j ≤ deg f} (j - i) gⱼ' ∏_{k ≠ j} gₖ)` is the squarefree
+factor `gᵢ`. -/
+theorem gcd_prod_Icc_squarefreeFactor {f : F[X]}
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) (i : ℕ) :
     gcd (∏ j ∈ Finset.Icc i f.natDegree, squarefreeFactor f j)
       (∑ j ∈ Finset.Icc i f.natDegree, ((j - i : ℕ) : F[X]) * derivative (squarefreeFactor f j) *
         ∏ k ∈ (Finset.Icc i f.natDegree).erase j, squarefreeFactor f k) =
       squarefreeFactor f i := by
   rw [prod_Icc_squarefreeFactor_eq_mul, sum_Icc_squarefreeFactor_eq_mul, gcd_mul_left,
     (monic_squarefreeFactor f i).normalize_eq_self, ← normalize_gcd,
-    normalize_eq_one.mpr ((gcd_isUnit_iff _ _).mpr (isCoprime_prod_Icc_squarefreeFactor f i)),
+    normalize_eq_one.mpr ((gcd_isUnit_iff _ _).mpr (isCoprime_prod_Icc_squarefreeFactor hchar i)),
     mul_one]
 
 /-- For monic `f` with squarefree factors `gⱼ`,
@@ -508,10 +580,11 @@ theorem derivative_eq_prod_squarefreeFactor_pow_mul {f : F[X]} (hf : f.Monic) :
   rw [← Finset.mul_prod_erase _ _ hj, hpow, derivative_pow, C_eq_natCast]
   ring
 
-/-- **Yun's invariants.** Over a field of characteristic `0`, for monic `f` and `i ≥ 1`,
+/-- **Yun's invariants.** If `ringChar F = 0` or `deg f < ringChar F`, for monic `f` and `i ≥ 1`,
 `vᵢ = ∏_{i ≤ j ≤ deg f} gⱼ` and `wᵢ - vᵢ' = ∑_{i ≤ j ≤ deg f} (j - i) gⱼ' ∏_{k ≠ j} gₖ`.
 (von zur Gathen–Gerhard, Lemma 14.22, p. 395.) -/
-theorem yun_invariants [CharZero F] {f : F[X]} (hf : f.Monic) {i : ℕ} (hi : 1 ≤ i) :
+theorem yun_invariants {f : F[X]} (hf : f.Monic)
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) {i : ℕ} (hi : 1 ≤ i) :
     yunV f i = ∏ j ∈ Finset.Icc i f.natDegree, squarefreeFactor f j ∧
       yunW f i - derivative (yunV f i) =
         ∑ j ∈ Finset.Icc i f.natDegree, ((j - i : ℕ) : F[X]) *
@@ -519,18 +592,18 @@ theorem yun_invariants [CharZero F] {f : F[X]} (hf : f.Monic) {i : ℕ} (hi : 1 
             ∏ k ∈ (Finset.Icc i f.natDegree).erase j, squarefreeFactor f k := by
   induction i, hi using Nat.le_induction with
   | base =>
-    have hV := div_gcd_derivative_eq_prod_squarefreeFactor hf
+    have hV := div_gcd_derivative_eq_prod_squarefreeFactor hf hchar
     refine ⟨by rw [yunV_one, hV], ?_⟩
     have hu0 : ∏ i ∈ Finset.Icc 1 f.natDegree, squarefreeFactor f i ^ (i - 1) ≠ 0 :=
       Finset.prod_ne_zero_iff.mpr fun i _ ↦ pow_ne_zero _ (monic_squarefreeFactor f i).ne_zero
     have h := sum_natCast_mul_derivative_mul_prod_erase_sub (Finset.Icc 1 f.natDegree)
       (squarefreeFactor f) (fun j ↦ j) fun j hj ↦ (Finset.mem_Icc.mp hj).1
-    rw [yunV_one, yunW_one, hV, gcd_derivative_eq_prod_squarefreeFactor_pow hf]
+    rw [yunV_one, yunW_one, hV, gcd_derivative_eq_prod_squarefreeFactor_pow hf hchar]
     conv_lhs => arg 1; arg 1; rw [derivative_eq_prod_squarefreeFactor_pow_mul hf]
     rw [mul_div_cancel_left₀ _ hu0]
     exact h
   | succ i hi ih =>
-    have hg := gcd_prod_Icc_squarefreeFactor f i
+    have hg := gcd_prod_Icc_squarefreeFactor hchar i
     rw [← ih.1, ← ih.2, ← yunFactor_def] at hg
     have hg0 := (monic_squarefreeFactor f i).ne_zero
     have hV : yunV f (i + 1) = ∏ j ∈ Finset.Icc (i + 1) f.natDegree, squarefreeFactor f j := by
@@ -542,31 +615,35 @@ theorem yun_invariants [CharZero F] {f : F[X]} (hf : f.Monic) {i : ℕ} (hi : 1 
     rw [yunW_succ f hi, hg, ih.2, sum_Icc_squarefreeFactor_eq_mul, mul_div_cancel_left₀ _ hg0, hV]
     exact h
 
-/-- **Yun's invariant for `vᵢ`.** Over a field of characteristic `0`, for monic `f` and `i ≥ 1`,
-`vᵢ = ∏_{i ≤ j ≤ deg f} gⱼ`; in particular `vᵢ = 1` exactly from the first index beyond the
-largest multiplicity on. (von zur Gathen–Gerhard, Lemma 14.22, p. 395.) -/
-theorem yunV_eq_prod_squarefreeFactor [CharZero F] {f : F[X]} (hf : f.Monic) {i : ℕ}
-    (hi : 1 ≤ i) : yunV f i = ∏ j ∈ Finset.Icc i f.natDegree, squarefreeFactor f j :=
-  (yun_invariants hf hi).1
+/-- **Yun's invariant for `vᵢ`.** If `ringChar F = 0` or `deg f < ringChar F`, for monic `f` and
+`i ≥ 1`, `vᵢ = ∏_{i ≤ j ≤ deg f} gⱼ`; in particular `vᵢ = 1` exactly from the first index beyond
+the largest multiplicity on. (von zur Gathen–Gerhard, Lemma 14.22, p. 395.) -/
+theorem yunV_eq_prod_squarefreeFactor {f : F[X]} (hf : f.Monic)
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) {i : ℕ} (hi : 1 ≤ i) :
+    yunV f i = ∏ j ∈ Finset.Icc i f.natDegree, squarefreeFactor f j :=
+  (yun_invariants hf hchar hi).1
 
-/-- **Yun's invariant for `wᵢ - vᵢ'`.** Over a field of characteristic `0`, for monic `f` and
-`i ≥ 1`, `wᵢ - vᵢ' = ∑_{i ≤ j ≤ deg f} (j - i) gⱼ' ∏_{i ≤ k ≤ deg f, k ≠ j} gₖ`, that is,
+/-- **Yun's invariant for `wᵢ - vᵢ'`.** If `ringChar F = 0` or `deg f < ringChar F`, for monic
+`f` and `i ≥ 1`, `wᵢ - vᵢ' = ∑_{i ≤ j ≤ deg f} (j - i) gⱼ' ∏_{i ≤ k ≤ deg f, k ≠ j} gₖ`, that is,
 `gᵢ (vᵢ / gᵢ) ∑_{j ≥ i} (j - i) gⱼ' / gⱼ` with denominators cleared. (von zur Gathen–Gerhard,
 Lemma 14.22, p. 395.) -/
-theorem yunW_sub_derivative_yunV [CharZero F] {f : F[X]} (hf : f.Monic) {i : ℕ} (hi : 1 ≤ i) :
+theorem yunW_sub_derivative_yunV {f : F[X]} (hf : f.Monic)
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) {i : ℕ} (hi : 1 ≤ i) :
     yunW f i - derivative (yunV f i) =
       ∑ j ∈ Finset.Icc i f.natDegree, ((j - i : ℕ) : F[X]) * derivative (squarefreeFactor f j) *
         ∏ k ∈ (Finset.Icc i f.natDegree).erase j, squarefreeFactor f k :=
-  (yun_invariants hf hi).2
+  (yun_invariants hf hchar hi).2
 
-/-- **Correctness of Yun's algorithm.** Over a field of characteristic `0`, for monic `f` and
-`i ≥ 1`, the factor `gᵢ = gcd(vᵢ, wᵢ - vᵢ')` computed by Yun's algorithm is the `i`-th
-squarefree factor of `f`. (von zur Gathen–Gerhard, Algorithm 14.21 and Theorem 14.23,
-pp. 395–396.) -/
-theorem yunFactor_eq_squarefreeFactor [CharZero F] {f : F[X]} (hf : f.Monic) {i : ℕ}
-    (hi : 1 ≤ i) : yunFactor f i = squarefreeFactor f i := by
-  rw [yunFactor_def, (yun_invariants hf hi).2, (yun_invariants hf hi).1,
-    gcd_prod_Icc_squarefreeFactor]
+/-- **Correctness of Yun's algorithm.** If `ringChar F = 0` or `deg f < ringChar F` (in
+particular in characteristic `0`), for monic `f` and `i ≥ 1`, the factor `gᵢ = gcd(vᵢ, wᵢ - vᵢ')`
+computed by Yun's algorithm is the `i`-th squarefree factor of `f`. The hypothesis cannot be
+dropped: over `𝔽_ℓ`, `f = Xˡ` has `f' = 0`, so `v₁ = 1` and every computed factor is `1`, while
+`gₗ = X`. (von zur Gathen–Gerhard, Algorithm 14.21 and Theorem 14.23, pp. 395–396.) -/
+theorem yunFactor_eq_squarefreeFactor {f : F[X]} (hf : f.Monic)
+    (hchar : ringChar F = 0 ∨ f.natDegree < ringChar F) {i : ℕ} (hi : 1 ≤ i) :
+    yunFactor f i = squarefreeFactor f i := by
+  rw [yunFactor_def, (yun_invariants hf hchar hi).2, (yun_invariants hf hchar hi).1,
+    gcd_prod_Icc_squarefreeFactor hchar]
 
 end Polynomial
 

@@ -19,10 +19,17 @@ the cardinality `(p.rootSet K).ncard` of its root set. This file states (synopsi
 
 * **Mason–Stothers**: if `a, b, c ∈ F[X]` are coprime with `a + b + c = 0` and `a', b', c'` are
   not all `0`, then `max(deg a, deg b, deg c) ≤ n₀(abc) - 1`;
-* **Fermat's equation for polynomials**: in characteristic `0`, if `u, v, w` are coprime and not
-  all constant then `uⁿ + vⁿ = wⁿ` forces `n ≤ 2`;
-* **Davenport's inequality**: in characteristic `0`, if `f, g` are coprime and nonconstant then
-  `deg(f³ - g²) ≥ deg f / 2 + 1`, with equality for `f = X² + 2`, `g = X³ + 3X`.
+* **Fermat's equation for polynomials**: if `n` is nonzero in `F` and `u, v, w` are coprime and
+  not all constant, then `uⁿ + vⁿ = wⁿ` forces `n ≤ 2`;
+* **Davenport's inequality**: if `2` and `3` are nonzero in `F` and `f, g` are coprime and
+  nonconstant, then `deg(f³ - g²) ≥ deg f / 2 + 1`, with equality for `f = X² + 2`,
+  `g = X³ + 3X` whenever `3 ≠ 0` in `F`.
+
+All three hold in characteristic `0`; in characteristic `ℓ > 0` the hypotheses are needed, as
+`Xˡ + 1 = (X + 1)ˡ`, `(X²)³ - (X³ + 1)² = 1` in characteristic `2` and
+`(X² + 1)³ - (X³)² = 1` in characteristic `3` show. In Davenport's inequality the case
+`f' = g' = 0` of positive characteristic is reduced to smaller degree by writing `f` and `g` as
+polynomials in `Xˡ` (infinite descent).
 
 Mathlib's `Polynomial.abc` is the bound with the degree of the radical in place of `n₀(abc)`,
 and `Polynomial.flt` is Fermat's equation for nonzero entries; over an imperfect field the degree
@@ -33,7 +40,7 @@ equivalent to pairwise coprimality.
 ## Main results
 
 * `POLY.Polynomial.mason_stothers`: the Mason–Stothers theorem with `n₀(abc)`.
-* `POLY.Polynomial.fermat_le_two`: Fermat's equation for polynomials in characteristic `0`.
+* `POLY.Polynomial.fermat_le_two`: Fermat's equation for polynomials.
 * `POLY.Polynomial.davenport`: Davenport's inequality.
 * `POLY.Polynomial.natDegree_davenport_example`: the equality case.
 
@@ -122,10 +129,12 @@ theorem mason_stothers (K : Type*) [Field K] [IsAlgClosed K] [Algebra F K] {a b 
   · omega
   · tauto
 
-/-- **Fermat's equation for polynomials.** Over a field of characteristic `0`, if `u` and `v` are
-coprime, `u, v, w` are not all constant and `uⁿ + vⁿ = wⁿ`, then `n ≤ 2`. (Lang, p. 195;
+/-- **Fermat's equation for polynomials.** If `n` is nonzero in `F` (for instance in
+characteristic `0`), `u` and `v` are coprime, `u, v, w` are not all constant and
+`uⁿ + vⁿ = wⁿ`, then `n ≤ 2`. The hypothesis on `n` cannot be dropped: in characteristic
+`ℓ > 0`, `Xⁿ + 1 = (X + 1)ⁿ` for `n = ℓ` if `ℓ ≥ 3` and for `n = 4` if `ℓ = 2`. (Lang, p. 195;
 Prasolov, Theorem 4.3.3, p. 156.) -/
-theorem fermat_le_two [CharZero F] {u v w : F[X]} {n : ℕ} (huv : IsCoprime u v)
+theorem fermat_le_two {u v w : F[X]} {n : ℕ} (chn : (n : F) ≠ 0) (huv : IsCoprime u v)
     (hconst : 0 < u.natDegree ∨ 0 < v.natDegree ∨ 0 < w.natDegree)
     (h : u ^ n + v ^ n = w ^ n) : n ≤ 2 := by
   classical
@@ -150,24 +159,26 @@ theorem fermat_le_two [CharZero F] {u v w : F[X]} {n : ℕ} (huv : IsCoprime u v
     have hv' : IsUnit v := (isUnit_pow_iff hn0).mp
       (hcop.isUnit_of_dvd' ⟨-1, by rw [h]; ring⟩ dvd_rfl)
     simp [hunit hu', hunit hv'] at hconst
-  obtain ⟨h1, h2, h3⟩ := Polynomial.flt hn (by exact_mod_cast hn0) hu hv hw huv h
+  obtain ⟨h1, h2, h3⟩ := Polynomial.flt hn chn hu hv hw huv h
   omega
 
-/-- **Davenport's inequality.** Over a field of characteristic `0`, if `f` and `g` are coprime
-and nonconstant, then `deg(f³ - g²) ≥ deg f / 2 + 1`. (Lang, p. 195; Prasolov, Theorem 4.3.2,
-p. 155.) -/
-theorem davenport [CharZero F] {f g : F[X]} (hfg : IsCoprime f g) (hf : 0 < f.natDegree)
-    (hg : 0 < g.natDegree) : f.natDegree + 2 ≤ 2 * (f ^ 3 - g ^ 2).natDegree := by
+/-- Davenport's inequality holds unless `f' = g' = 0`, if `2` and `3` are nonzero in `F`. -/
+private theorem davenport_or_derivative_eq_zero (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
+    {f g : F[X]} (hfg : IsCoprime f g) (hf : 0 < f.natDegree) (hg : 0 < g.natDegree) :
+    f.natDegree + 2 ≤ 2 * (f ^ 3 - g ^ 2).natDegree ∨
+      (derivative f = 0 ∧ derivative g = 0) := by
   classical
   have hf0 : f ≠ 0 := fun h ↦ by simp [h] at hf
   have hg0 : g ≠ 0 := fun h ↦ by simp [h] at hg
   have hf3 : (f ^ 3).natDegree = 3 * f.natDegree := by rw [natDegree_pow]
   have hg2 : (g ^ 2).natDegree = 2 * g.natDegree := by rw [natDegree_pow]
   rcases lt_trichotomy (3 * f.natDegree) (2 * g.natDegree) with hlt | heq | hlt
-  · rw [natDegree_sub_eq_right_of_natDegree_lt (by omega)]
+  · left
+    rw [natDegree_sub_eq_right_of_natDegree_lt (by omega)]
     omega
   swap
-  · rw [natDegree_sub_eq_left_of_natDegree_lt (by omega)]
+  · left
+    rw [natDegree_sub_eq_left_of_natDegree_lt (by omega)]
     omega
   set h := f ^ 3 - g ^ 2 with hh
   have hh0 : h ≠ 0 := fun h0 ↦ by
@@ -176,9 +187,9 @@ theorem davenport [CharZero F] {f g : F[X]} (hfg : IsCoprime f g) (hf : 0 < f.na
       (hh ▸ dvd_pow_self f three_ne_zero)
     have := natDegree_eq_zero_of_isUnit hu
     omega
-  have key := Polynomial.abc (pow_ne_zero 3 hf0) (neg_ne_zero.mpr (pow_ne_zero 2 hg0))
-    (neg_ne_zero.mpr hh0) (hfg.pow.neg_right) (by rw [hh]; ring)
-  rcases key with ⟨h1, -, -⟩ | ⟨h1, -, -⟩
+  refine (Polynomial.abc (pow_ne_zero 3 hf0) (neg_ne_zero.mpr (pow_ne_zero 2 hg0))
+    (neg_ne_zero.mpr hh0) (hfg.pow.neg_right) (by rw [hh]; ring)).imp (fun ⟨h1, _, _⟩ ↦ ?_)
+    fun ⟨h1, h2', _⟩ ↦ ?_
   · have hdvd : radical (f ^ 3 * -g ^ 2 * -h) ∣ f * g * h := by
       refine radical_mul_dvd.trans (mul_dvd_mul (radical_mul_dvd.trans (mul_dvd_mul ?_ ?_))
         (by rw [UniqueFactorizationDomain.radical_neg]; exact radical_dvd_self))
@@ -189,11 +200,46 @@ theorem davenport [CharZero F] {f g : F[X]} (hfg : IsCoprime f g) (hf : 0 < f.na
     have hle := natDegree_le_of_dvd hdvd (mul_ne_zero (mul_ne_zero hf0 hg0) hh0)
     rw [natDegree_mul (mul_ne_zero hf0 hg0) hh0, natDegree_mul hf0 hg0] at hle
     omega
-  · rw [derivative_pow, mul_eq_zero, mul_eq_zero, C_eq_zero, pow_eq_zero_iff two_ne_zero] at h1
-    simp only [Nat.cast_ofNat, OfNat.ofNat_ne_zero, false_or] at h1
-    rcases h1 with h1 | h1
-    · exact absurd h1 hf0
-    · exact absurd (derivative_eq_zero.mp h1) (by omega)
+  · rw [derivative_neg, neg_eq_zero] at h2'
+    exact ⟨(derivative_pow_eq_zero (n := 3) (by exact_mod_cast h3)).mp h1,
+      (derivative_pow_eq_zero (n := 2) (by exact_mod_cast h2)).mp h2'⟩
+
+/-- **Davenport's inequality.** If `2` and `3` are nonzero in `F` (for instance in
+characteristic `0`), `f` and `g` are coprime and nonconstant, then
+`deg(f³ - g²) ≥ deg f / 2 + 1`. Both hypotheses are needed: in characteristic `2`,
+`(X²)³ - (X³ + 1)² = 1`, and in characteristic `3`, `(X² + 1)³ - (X³)² = 1`. (Lang, p. 195;
+Prasolov, Theorem 4.3.2, p. 155.) -/
+theorem davenport (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) {f g : F[X]} (hfg : IsCoprime f g)
+    (hf : 0 < f.natDegree) (hg : 0 < g.natDegree) :
+    f.natDegree + 2 ≤ 2 * (f ^ 3 - g ^ 2).natDegree := by
+  rcases eq_or_ne (ringChar F) 0 with h0 | hp
+  · have : CharZero F := charZero_of_inj_zero fun n ↦ by
+      rw [ringChar.spec, h0]
+      exact zero_dvd_iff.mp
+    refine (davenport_or_derivative_eq_zero h2 h3 hfg hf hg).resolve_right fun h ↦ ?_
+    have := derivative_eq_zero.mp h.1
+    omega
+  obtain ⟨d, hd⟩ : ∃ d, f.natDegree = d := ⟨_, rfl⟩
+  induction d using Nat.strong_induction_on generalizing f g with
+  | _ d ih =>
+    rcases davenport_or_derivative_eq_zero h2 h3 hfg hf hg with h | ⟨hf', hg'⟩
+    · exact h
+    have hp2 : 2 ≤ ringChar F := by
+      have : ringChar F ≠ 1 := CharP.ringChar_ne_one
+      omega
+    have hfe := expand_contract (ringChar F) hf' hp
+    have hge := expand_contract (ringChar F) hg' hp
+    set f₁ := contract (ringChar F) f
+    set g₁ := contract (ringChar F) g
+    have hdf : f.natDegree = f₁.natDegree * ringChar F := by rw [← natDegree_expand, hfe]
+    have hdg : g.natDegree = g₁.natDegree * ringChar F := by rw [← natDegree_expand, hge]
+    have hdh : (f ^ 3 - g ^ 2).natDegree = (f₁ ^ 3 - g₁ ^ 2).natDegree * ringChar F := by
+      rw [← natDegree_expand, map_sub, map_pow, map_pow, hfe, hge]
+    have hf₁ : 0 < f₁.natDegree := Nat.pos_of_mul_pos_right (hdf ▸ hf)
+    have key := ih f₁.natDegree (by nlinarith) ((isCoprime_expand hp).mp (by rwa [hfe, hge]))
+      hf₁ (Nat.pos_of_mul_pos_right (hdg ▸ hg)) rfl
+    rw [hdf, hdh]
+    nlinarith
 
 /-- The identity `(X² + 2)³ - (X³ + 3X)² = 3X² + 8`, over any commutative ring. -/
 theorem davenport_example {R : Type*} [CommRing R] :
@@ -201,9 +247,11 @@ theorem davenport_example {R : Type*} [CommRing R] :
   simp only [map_ofNat]
   ring
 
-/-- **Equality in Davenport's inequality.** In characteristic `0`, `f = X² + 2` and
-`g = X³ + 3X` satisfy `deg(f³ - g²) = deg f / 2 + 1`. (Prasolov, Theorem 4.3.2, p. 155.) -/
-theorem natDegree_davenport_example [CharZero F] :
+/-- **Equality in Davenport's inequality.** If `3` is nonzero in `F` (for instance in
+characteristic `0`), `f = X² + 2` and `g = X³ + 3X` satisfy `deg(f³ - g²) = deg f / 2 + 1`. The
+hypothesis is needed: in characteristic `3`, `f³ - g² = 3X² + 8 = 2` is constant. (Prasolov,
+Theorem 4.3.2, p. 155.) -/
+theorem natDegree_davenport_example (h3 : (3 : F) ≠ 0) :
     2 * ((X ^ 2 + C 2) ^ 3 - (X ^ 3 + C 3 * X) ^ 2 : F[X]).natDegree =
       (X ^ 2 + C 2 : F[X]).natDegree + 2 := by
   rw [davenport_example]

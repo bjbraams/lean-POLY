@@ -364,7 +364,9 @@ private theorem mem_range_of_notMem_badCone {y : FormIdx 4 → ℝ}
   rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ htpos.ne', one_smul, add_sub_cancel]
 
 /-- **Hilbert's theorem on ternary quartics**, in coordinates: every positive definite real
-ternary quartic form is a sum of three squares of quadratic forms. -/
+ternary quartic form is a sum of three squares of quadratic forms. This is the analytic step of
+the proof over `ℝ`; the statement over every real closed field is
+`POLY.MvPolynomial.exists_sum_three_sq_of_pos`. -/
 theorem mem_range_sumSqMap_of_pos {y : FormIdx 4 → ℝ}
     (hy : ∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < eval x (formPoly 4 y)) : y ∈ Set.range sumSqMap := by
   have hsub := dense_compl_badCone.open_subset_closure_inter isOpen_pos

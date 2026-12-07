@@ -13,8 +13,9 @@ import POLY.Composition.Luroth
 /-!
 # The Euclidean descent for commuting polynomials
 
-If `f ∘ g = g ∘ f`, then `f ∘ g` lies in `ℂ(f) ∩ ℂ(g)`, so Engstrom's theorem applies:
-`ℂ(f) ∩ ℂ(g) = ℂ(A)` with `deg A = lcm(deg f, deg g)` and `ℂ(f, g) = ℂ(B)` with
+Let `K` be a field of characteristic zero. If `f, g ∈ K[x]` satisfy `f ∘ g = g ∘ f`, then
+`f ∘ g` lies in `K(f) ∩ K(g)`, so Engstrom's theorem applies:
+`K(f) ∩ K(g) = K(A)` with `deg A = lcm(deg f, deg g)` and `K(f, g) = K(B)` with
 `deg B = gcd(deg f, deg g)`. When `deg f ∣ deg g` the first statement gives `g = g₁ ∘ f`, and
 `g₁` again commutes with `f`. Repeating this step as in the Euclidean algorithm reduces Ritt's
 theorem on commuting polynomials to the case of a linear polynomial, treated in
@@ -39,13 +40,15 @@ namespace POLY
 
 namespace Polynomial
 
-local notation "↑ₚ" p => algebraMap ℂ[X] (_root_.RatFunc ℂ) p
+variable {K : Type*} [Field K]
 
-/-- For commuting `f, g`, the composite `f ∘ g` lies in `ℂ(f) ∩ ℂ(g)`. -/
-theorem exists_mem_inf_of_comp_comm {f g : ℂ[X]} (hf : 0 < f.natDegree) (hg : 0 < g.natDegree)
-    (hfg : f.comp g = g.comp f) :
-    ∃ P : ℂ[X], 0 < P.natDegree ∧ (P.natDegree : ℂ) ≠ 0 ∧
-      (↑ₚ P) ∈ ℂ⟮↑ₚ f⟯ ⊓ ℂ⟮↑ₚ g⟯ := by
+local notation "↑ₚ" p => algebraMap K[X] (_root_.RatFunc K) p
+
+/-- For commuting `f, g`, the composite `f ∘ g` lies in `K(f) ∩ K(g)`. -/
+theorem exists_mem_inf_of_comp_comm [CharZero K] {f g : K[X]} (hf : 0 < f.natDegree)
+    (hg : 0 < g.natDegree) (hfg : f.comp g = g.comp f) :
+    ∃ P : K[X], 0 < P.natDegree ∧ (P.natDegree : K) ≠ 0 ∧
+      (↑ₚ P) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯ := by
   refine ⟨f.comp g, by rw [natDegree_comp]; positivity, by
     rw [natDegree_comp]; exact_mod_cast (Nat.mul_pos hf hg).ne', ?_, ?_⟩
   · rw [hfg]
@@ -54,13 +57,13 @@ theorem exists_mem_inf_of_comp_comm {f g : ℂ[X]} (hf : 0 < f.natDegree) (hg : 
 
 /-- **Divisible degrees.** If `f, g` commute and `deg f ∣ deg g`, then `g = g₁ ∘ f` for a
 polynomial `g₁`. -/
-theorem exists_comp_eq_of_comp_comm_of_dvd {f g : ℂ[X]} (hf : 0 < f.natDegree)
+theorem exists_comp_eq_of_comp_comm_of_dvd [CharZero K] {f g : K[X]} (hf : 0 < f.natDegree)
     (hg : 0 < g.natDegree) (hfg : f.comp g = g.comp f) (hdvd : f.natDegree ∣ g.natDegree) :
-    ∃ g₁ : ℂ[X], g = g₁.comp f := by
+    ∃ g₁ : K[X], g = g₁.comp f := by
   obtain ⟨A, -, hA, -, hAdeg, -⟩ := RatFunc.engstrom hf hg (exists_mem_inf_of_comp_comm hf hg hfg)
   rw [Nat.lcm_eq_right hdvd] at hAdeg
-  have hAf : (↑ₚ A) ∈ ℂ⟮↑ₚ f⟯ := (hA ▸ mem_adjoin_simple_self ℂ _ : (↑ₚ A) ∈ ℂ⟮↑ₚ f⟯ ⊓ ℂ⟮↑ₚ g⟯).1
-  have hAg : (↑ₚ A) ∈ ℂ⟮↑ₚ g⟯ := (hA ▸ mem_adjoin_simple_self ℂ _ : (↑ₚ A) ∈ ℂ⟮↑ₚ f⟯ ⊓ ℂ⟮↑ₚ g⟯).2
+  have hAf : (↑ₚ A) ∈ K⟮↑ₚ f⟯ := (hA ▸ mem_adjoin_simple_self K _ : (↑ₚ A) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯).1
+  have hAg : (↑ₚ A) ∈ K⟮↑ₚ g⟯ := (hA ▸ mem_adjoin_simple_self K _ : (↑ₚ A) ∈ K⟮↑ₚ f⟯ ⊓ K⟮↑ₚ g⟯).2
   obtain ⟨u, hu⟩ := (RatFunc.mem_adjoin_polynomial_iff hg A).mp hAg
   obtain ⟨w, hw⟩ := (RatFunc.mem_adjoin_polynomial_iff hf A).mp hAf
   have hu1 : u.natDegree = 1 := by
@@ -73,31 +76,31 @@ theorem exists_comp_eq_of_comp_comm_of_dvd {f g : ℂ[X]} (hf : 0 < f.natDegree)
 
 /-- **A common right component.** Commuting nonconstant `f, g` can be written `f = f₀ ∘ h`,
 `g = g₀ ∘ h` with `deg h = gcd(deg f, deg g)`. -/
-theorem exists_comp_eq_comp_of_comp_comm {f g : ℂ[X]} (hf : 0 < f.natDegree)
+theorem exists_comp_eq_comp_of_comp_comm [CharZero K] {f g : K[X]} (hf : 0 < f.natDegree)
     (hg : 0 < g.natDegree) (hfg : f.comp g = g.comp f) :
-    ∃ h f₀ g₀ : ℂ[X], h.natDegree = Nat.gcd f.natDegree g.natDegree ∧ f = f₀.comp h ∧
+    ∃ h f₀ g₀ : K[X], h.natDegree = Nat.gcd f.natDegree g.natDegree ∧ f = f₀.comp h ∧
       g = g₀.comp h := by
   obtain ⟨-, B, -, hB, -, hBdeg⟩ := RatFunc.engstrom hf hg (exists_mem_inf_of_comp_comm hf hg hfg)
   have hB0 : 0 < B.natDegree := by rw [hBdeg]; exact Nat.gcd_pos_of_pos_left _ hf
   obtain ⟨f₀, hf₀⟩ := (RatFunc.mem_adjoin_polynomial_iff hB0 f).mp
-    (hB ▸ subset_adjoin ℂ _ (Set.mem_insert _ _))
+    (hB ▸ subset_adjoin K _ (Set.mem_insert _ _))
   obtain ⟨g₀, hg₀⟩ := (RatFunc.mem_adjoin_polynomial_iff hB0 g).mp
-    (hB ▸ subset_adjoin ℂ _ (Set.mem_insert_of_mem _ rfl))
+    (hB ▸ subset_adjoin K _ (Set.mem_insert_of_mem _ rfl))
   exact ⟨B, f₀, g₀, hBdeg, hf₀, hg₀⟩
 
 /-- Cancelling a common right factor in a commutation: if `f` commutes with `g₁ ∘ f`, then `f`
 commutes with `g₁`. -/
-theorem comp_comm_of_comp_comm_comp {f g₁ : ℂ[X]} (hf : 0 < f.natDegree)
+theorem comp_comm_of_comp_comm_comp {f g₁ : K[X]} (hf : 0 < f.natDegree)
     (h : f.comp (g₁.comp f) = (g₁.comp f).comp f) : f.comp g₁ = g₁.comp f :=
   comp_right_cancel (by rw [comp_assoc, h, comp_assoc]) hf
 
-/-- **The Euclidean descent.** If Ritt's normal form holds for all commuting pairs of degrees
-`≥ 2` neither of which divides the other, then it holds for all commuting `f, g` with
-`deg f ≥ 2` and `deg g ≥ 1`. -/
-theorem rittCommutingNormalForm_of_forall_not_dvd
-    (hC : ∀ f g : ℂ[X], 2 ≤ f.natDegree → 2 ≤ g.natDegree → ¬f.natDegree ∣ g.natDegree →
+/-- **The Euclidean descent.** Let `K` be algebraically closed of characteristic zero. If Ritt's
+normal form holds for all commuting pairs of degrees `≥ 2` neither of which divides the other, then
+it holds for all commuting `f, g` with `deg f ≥ 2` and `deg g ≥ 1`. -/
+theorem rittCommutingNormalForm_of_forall_not_dvd [IsAlgClosed K] [CharZero K]
+    (hC : ∀ f g : K[X], 2 ≤ f.natDegree → 2 ≤ g.natDegree → ¬f.natDegree ∣ g.natDegree →
       ¬g.natDegree ∣ f.natDegree → f.comp g = g.comp f → RittCommutingNormalForm f g)
-    {f g : ℂ[X]} (hf : 2 ≤ f.natDegree) (hg : 1 ≤ g.natDegree) (hfg : f.comp g = g.comp f) :
+    {f g : K[X]} (hf : 2 ≤ f.natDegree) (hg : 1 ≤ g.natDegree) (hfg : f.comp g = g.comp f) :
     RittCommutingNormalForm f g := by
   induction hN : f.natDegree + g.natDegree using Nat.strong_induction_on generalizing f g with
   | _ N ih =>

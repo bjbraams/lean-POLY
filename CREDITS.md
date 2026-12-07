@@ -39,6 +39,17 @@ listed below by topic; the module docstrings credit them where they are used.
   with `equivalent_binaryNormalForm_of_mem_unitValueSet`.
   [RealRoots](POLY/RealRoots.lean)
   [Positivity](POLY/Positivity.lean)
+- The projection theorem over every real closed field uses TauCeti's sign determination
+  `SignDetermination.sampleProduct`, `exists_mem_signSamples_sign_eq` and `fullInverse` with
+  `Polynomial.fullInverse_mulVec_tarskiQuery`, the parametric Tarski queries
+  `isSemialgebraic_setOf_tarskiQuery_map_eval` and degree strata
+  `isSemialgebraic_setOf_natDegree_map_eval_eq`, the semialgebraic-set API `IsSemialgebraic`
+  with `exists_eq_setOf_sign_eval`, and the class `HasSemialgebraicProjections` with
+  `hasSemialgebraicProjections_iff_forall_definable_isSemialgebraic` and
+  `exists_isQF_realize_iff`. The root counts over ordered fields use the sign variations
+  `signVariationsAt_map`, `signVariationsAtTop_map` and `signVariationsAtBot_map` along
+  embeddings into a real closure.
+  [Semialgebraic](POLY/Semialgebraic.lean)
 - Cyclotomic polynomials and finite fields use TauCeti's computable cyclotomic coefficients
   `TauCeti.cyclotomicCoeffs` with `TauCeti.ofCoeffList_reverse_cyclotomicCoeffs`, the existence
   of monic irreducible polynomials of every degree `TauCeti.exists_monic_irreducible_natDegree_eq`,

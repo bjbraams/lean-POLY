@@ -14,8 +14,8 @@ If a rational function `R = A / B` satisfies `R ∘ P = R ∘ Q` for polynomials
 positive degrees, then `R` is constant: the degrees of `A(P) B(Q)` and `A(Q) B(P)` differ unless
 `deg A = deg B`, and subtracting a multiple of `B` from `A` lowers `deg A`. Applied to the
 logarithmic derivative `x H'/H` and to the Pell quotient `(1 - H²)/((1 - x²) H'²)`, this shows that
-a polynomial `H` with `H(c₁ xᵖ) = a₁ Kᵖ` and `H(c₂ x^q) = a₂ K^q` is a monomial, and that a
-polynomial `V` with `V(± Tₚ(βx)) = ± Tₚ(K)` and `V(± T_q(γx)) = ± T_q(K)`, `β² = γ²`, is `±T_d`.
+a polynomial `H` with `H(c₁ xᵖ) = a₁ Wᵖ` and `H(c₂ x^q) = a₂ W^q` is a monomial, and that a
+polynomial `V` with `V(± Tₚ(βx)) = ± Tₚ(W)` and `V(± T_q(γx)) = ± T_q(W)`, `β² = γ²`, is `±T_d`.
 In particular the polynomials commuting with `a xᴺ` are monomials and those commuting with
 `± T_N` are `± Tₖ`.
 
@@ -37,11 +37,13 @@ namespace POLY
 
 namespace Polynomial
 
+variable {K : Type*} [Field K]
+
 /-! ### The ratio lemma -/
 
 /-- If `A(P) B(Q) = A(Q) B(P)` with `A, B ≠ 0` and `P, Q` of different positive degrees, then
 `deg A = deg B`. -/
-theorem natDegree_eq_of_comp_mul_comp_eq {A B P Q : ℂ[X]} (hA : A ≠ 0) (hB : B ≠ 0)
+theorem natDegree_eq_of_comp_mul_comp_eq {A B P Q : K[X]} (hA : A ≠ 0) (hB : B ≠ 0)
     (hP : 1 ≤ P.natDegree) (hQ : 1 ≤ Q.natDegree) (hPQ : P.natDegree ≠ Q.natDegree)
     (h : A.comp P * B.comp Q = A.comp Q * B.comp P) : A.natDegree = B.natDegree := by
   have e := congrArg natDegree h
@@ -58,9 +60,9 @@ theorem natDegree_eq_of_comp_mul_comp_eq {A B P Q : ℂ[X]} (hA : A ≠ 0) (hB :
 /-- **The ratio lemma.** If `A(P) B(Q) = A(Q) B(P)` with `B ≠ 0` and `P, Q` of different
 positive degrees, then `A = c B` for a constant `c`; that is, a rational function `R` with
 `R ∘ P = R ∘ Q` is constant. -/
-theorem exists_eq_C_mul_of_comp_mul_comp_eq {A B P Q : ℂ[X]} (hB : B ≠ 0)
+theorem exists_eq_C_mul_of_comp_mul_comp_eq {A B P Q : K[X]} (hB : B ≠ 0)
     (hP : 1 ≤ P.natDegree) (hQ : 1 ≤ Q.natDegree) (hPQ : P.natDegree ≠ Q.natDegree)
-    (h : A.comp P * B.comp Q = A.comp Q * B.comp P) : ∃ c : ℂ, A = C c * B := by
+    (h : A.comp P * B.comp Q = A.comp Q * B.comp P) : ∃ c : K, A = C c * B := by
   set c := A.coeff B.natDegree / B.leadingCoeff
   refine ⟨c, ?_⟩
   set A' := A - C c * B with hA'
@@ -78,7 +80,7 @@ theorem exists_eq_C_mul_of_comp_mul_comp_eq {A B P Q : ℂ[X]} (hB : B ≠ 0)
 /-! ### Monomials -/
 
 /-- A polynomial with `x H' = c H` is a monomial. -/
-theorem eq_C_mul_X_pow_of_X_mul_derivative_eq {H : ℂ[X]} {c : ℂ}
+theorem eq_C_mul_X_pow_of_X_mul_derivative_eq [CharZero K] {H : K[X]} {c : K}
     (h : X * derivative H = C c * H) : H = C H.leadingCoeff * X ^ H.natDegree := by
   ext i
   have hi := congrArg (fun p ↦ p.coeff i) h
@@ -113,32 +115,32 @@ theorem eq_C_mul_X_pow_of_X_mul_derivative_eq {H : ℂ[X]} {c : ℂ}
       exact mul_right_cancel₀ hl (by linear_combination hn.symm)
   exact hik (by exact_mod_cast hci.symm.trans hcn)
 
-/-- From `H(c xᵖ) = a Kᵖ` one gets `(x H')(c xᵖ) K = H(c xᵖ) (x K')`. -/
-theorem X_mul_derivative_comp_mul_eq {H K : ℂ[X]} {p : ℕ} {c a : ℂ} (hp : 1 ≤ p)
-    (h : H.comp (C c * X ^ p) = C a * K ^ p) :
-    (X * derivative H).comp (C c * X ^ p) * K = H.comp (C c * X ^ p) * (X * derivative K) := by
+/-- From `H(c xᵖ) = a Wᵖ` one gets `(x H')(c xᵖ) W = H(c xᵖ) (x W')`. -/
+theorem X_mul_derivative_comp_mul_eq [CharZero K] {H W : K[X]} {p : ℕ} {c a : K} (hp : 1 ≤ p)
+    (h : H.comp (C c * X ^ p) = C a * W ^ p) :
+    (X * derivative H).comp (C c * X ^ p) * W = H.comp (C c * X ^ p) * (X * derivative W) := by
   have hd := congrArg derivative h
   rw [derivative_comp, derivative_C_mul, derivative_C_mul, derivative_X_pow, derivative_pow] at hd
-  have hp0 : (C (p : ℂ)) ≠ 0 := by simpa using (by omega : p ≠ 0)
-  have hXp : (X : ℂ[X]) ^ p = X * X ^ (p - 1) := by rw [← pow_succ', Nat.sub_add_cancel hp]
-  have hKp : K ^ p = K * K ^ (p - 1) := by rw [← pow_succ', Nat.sub_add_cancel hp]
+  have hp0 : (C (p : K)) ≠ 0 := by simpa using (by omega : p ≠ 0)
+  have hXp : (X : K[X]) ^ p = X * X ^ (p - 1) := by rw [← pow_succ', Nat.sub_add_cancel hp]
+  have hKp : W ^ p = W * W ^ (p - 1) := by rw [← pow_succ', Nat.sub_add_cancel hp]
   apply mul_left_cancel₀ hp0
   simp only [mul_comp, X_comp, h]
-  linear_combination (X * K) * hd +
-    (C (p : ℂ) * C c * (derivative H).comp (C c * X ^ p) * K) * hXp -
-    (C (p : ℂ) * C a * X * derivative K) * hKp
+  linear_combination (X * W) * hd +
+    (C (p : K) * C c * (derivative H).comp (C c * X ^ p) * W) * hXp -
+    (C (p : K) * C a * X * derivative W) * hKp
 
-/-- **Monomial semiconjugacy.** If `H(c₁ xᵖ) = a₁ Kᵖ` and `H(c₂ x^q) = a₂ K^q` with `p ≠ q`
-positive and `K ≠ 0`, then `H` is a monomial. -/
-theorem eq_C_mul_X_pow_of_comp_C_mul_X_pow_eq {H K : ℂ[X]} {p q : ℕ} {c₁ c₂ a₁ a₂ : ℂ}
-    (hp : 1 ≤ p) (hq : 1 ≤ q) (hpq : p ≠ q) (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0) (hK : K ≠ 0)
-    (h₁ : H.comp (C c₁ * X ^ p) = C a₁ * K ^ p) (h₂ : H.comp (C c₂ * X ^ q) = C a₂ * K ^ q) :
+/-- **Monomial semiconjugacy.** If `H(c₁ xᵖ) = a₁ Wᵖ` and `H(c₂ x^q) = a₂ W^q` with `p ≠ q`
+positive and `W ≠ 0`, then `H` is a monomial. -/
+theorem eq_C_mul_X_pow_of_comp_C_mul_X_pow_eq [CharZero K] {H W : K[X]} {p q : ℕ} {c₁ c₂ a₁ a₂ : K}
+    (hp : 1 ≤ p) (hq : 1 ≤ q) (hpq : p ≠ q) (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0) (hK : W ≠ 0)
+    (h₁ : H.comp (C c₁ * X ^ p) = C a₁ * W ^ p) (h₂ : H.comp (C c₂ * X ^ q) = C a₂ * W ^ q) :
     H = C H.leadingCoeff * X ^ H.natDegree := by
   rcases eq_or_ne H 0 with rfl | hH
   · simp
   have e₁ := X_mul_derivative_comp_mul_eq hp h₁
   have e₂ := X_mul_derivative_comp_mul_eq hq h₂
-  have hdeg : ∀ (c : ℂ) (n : ℕ), c ≠ 0 → (C c * X ^ n : ℂ[X]).natDegree = n := fun c n hc ↦ by
+  have hdeg : ∀ (c : K) (n : ℕ), c ≠ 0 → (C c * X ^ n : K[X]).natDegree = n := fun c n hc ↦ by
     rw [natDegree_C_mul_X_pow _ _ hc]
   have hr : (X * derivative H).comp (C c₁ * X ^ p) * H.comp (C c₂ * X ^ q) =
       (X * derivative H).comp (C c₂ * X ^ q) * H.comp (C c₁ * X ^ p) := by
@@ -149,74 +151,75 @@ theorem eq_C_mul_X_pow_of_comp_C_mul_X_pow_eq {H K : ℂ[X]} {p q : ℕ} {c₁ c
   exact eq_C_mul_X_pow_of_X_mul_derivative_eq hc
 
 /-- **Polynomials commuting with `a xᴺ`** are monomials, for `N ≥ 2` and `a ≠ 0`. -/
-theorem eq_C_mul_X_pow_of_comp_comm {g : ℂ[X]} {N : ℕ} {a : ℂ} (hN : 2 ≤ N) (ha : a ≠ 0)
+theorem eq_C_mul_X_pow_of_comp_comm [CharZero K] {g : K[X]} {N : ℕ} {a : K} (hN : 2 ≤ N)
+    (ha : a ≠ 0)
     (h : g.comp (C a * X ^ N) = (C a * X ^ N).comp g) : g = C g.leadingCoeff * X ^ g.natDegree := by
   rcases eq_or_ne g 0 with rfl | hg
   · simp
   refine eq_C_mul_X_pow_of_comp_C_mul_X_pow_eq (p := N) (q := 1) (c₂ := 1) (a₁ := a) (a₂ := 1)
-    (K := g) (by omega) le_rfl (by omega) ha one_ne_zero hg ?_ ?_
+    (W := g) (by omega) le_rfl (by omega) ha one_ne_zero hg ?_ ?_
   · rw [h, mul_comp, C_comp, X_pow_comp]
   · simp
 
 /-! ### Chebyshev polynomials -/
 
 /-- The Pell identity `(1 - x²) Tₙ'² = n² (1 - Tₙ²)` composed with `β x`. -/
-theorem one_sub_sq_mul_derivative_chebyshev_T_comp_sq (n : ℕ) (β : ℂ) :
-    (1 - C β ^ 2 * X ^ 2) * ((derivative (Chebyshev.T ℂ n)).comp (C β * X)) ^ 2 =
-      (n : ℂ[X]) ^ 2 * (1 - ((Chebyshev.T ℂ n).comp (C β * X)) ^ 2) := by
-  have h := congrArg (fun p ↦ p.comp (C β * X)) (one_sub_X_sq_mul_derivative_chebyshev_T_sq n)
+theorem one_sub_sq_mul_derivative_chebyshev_T_comp_sq [CharZero K] (n : ℕ) (β : K) :
+    (1 - C β ^ 2 * X ^ 2) * ((derivative (Chebyshev.T K n)).comp (C β * X)) ^ 2 =
+      (n : K[X]) ^ 2 * (1 - ((Chebyshev.T K n).comp (C β * X)) ^ 2) := by
+  have h := congrArg (fun p ↦ p.comp (C β * X)) (one_sub_X_sq_mul_derivative_chebyshev_T_sq K n)
   simp only [mul_comp, sub_comp, one_comp, pow_comp, X_comp, natCast_comp] at h
   rw [← h, mul_pow]
 
-/-- The key identity for the Chebyshev semiconjugacy: if `V(s₀ Tₚ(βx)) = s₁ Tₚ(K)` with
+/-- The key identity for the Chebyshev semiconjugacy: if `V(s₀ Tₚ(βx)) = s₁ Tₚ(W)` with
 `s₀² = s₁² = 1`, then the Pell quotient `A/B`, `A = 1 - V²`, `B = (1 - x²) V'²`, satisfies
-`A(P) (1 - β² x²) K'² = B(P) β² (1 - K²)` at `P = s₀ Tₚ(βx)`. -/
-theorem pell_quotient_comp_eq {V K : ℂ[X]} {p : ℕ} {β s₀ s₁ : ℂ} (hp : 1 ≤ p)
+`A(P) (1 - β² x²) W'² = B(P) β² (1 - W²)` at `P = s₀ Tₚ(βx)`. -/
+theorem pell_quotient_comp_eq [CharZero K] {V W : K[X]} {p : ℕ} {β s₀ s₁ : K} (hp : 1 ≤ p)
     (hs₀ : s₀ ^ 2 = 1) (hs₁ : s₁ ^ 2 = 1)
-    (h : V.comp (C s₀ * (Chebyshev.T ℂ p).comp (C β * X)) = C s₁ * (Chebyshev.T ℂ p).comp K) :
-    (1 - V ^ 2).comp (C s₀ * (Chebyshev.T ℂ p).comp (C β * X)) *
-        ((1 - C β ^ 2 * X ^ 2) * derivative K ^ 2) =
-      ((1 - X ^ 2) * derivative V ^ 2).comp (C s₀ * (Chebyshev.T ℂ p).comp (C β * X)) *
-        (C β ^ 2 * (1 - K ^ 2)) := by
+    (h : V.comp (C s₀ * (Chebyshev.T K p).comp (C β * X)) = C s₁ * (Chebyshev.T K p).comp W) :
+    (1 - V ^ 2).comp (C s₀ * (Chebyshev.T K p).comp (C β * X)) *
+        ((1 - C β ^ 2 * X ^ 2) * derivative W ^ 2) =
+      ((1 - X ^ 2) * derivative V ^ 2).comp (C s₀ * (Chebyshev.T K p).comp (C β * X)) *
+        (C β ^ 2 * (1 - W ^ 2)) := by
   have hd := congrArg derivative h
   rw [derivative_comp, derivative_C_mul, derivative_C_mul, derivative_comp, derivative_comp,
     derivative_C_mul, derivative_X, mul_one] at hd
   have pβ := one_sub_sq_mul_derivative_chebyshev_T_comp_sq p β
-  have pK := congrArg (fun q ↦ q.comp K) (one_sub_X_sq_mul_derivative_chebyshev_T_sq p)
+  have pK := congrArg (fun q ↦ q.comp W) (one_sub_X_sq_mul_derivative_chebyshev_T_sq K p)
   simp only [mul_comp, sub_comp, one_comp, pow_comp, X_comp, natCast_comp] at pK
   have hs₀' : C s₀ ^ 2 = 1 := by rw [← C_pow, hs₀, C_1]
   have hs₁' : C s₁ ^ 2 = 1 := by rw [← C_pow, hs₁, C_1]
-  have hp0 : ((p : ℂ[X]) ^ 2) ≠ 0 := by
+  have hp0 : ((p : K[X]) ^ 2) ≠ 0 := by
     rw [← C_eq_natCast, ← C_pow]
     simpa using (by omega : p ≠ 0)
   apply mul_left_cancel₀ hp0
   simp only [mul_comp, sub_comp, one_comp, pow_comp, X_comp, h]
-  set T := Chebyshev.T ℂ p
+  set T := Chebyshev.T K p
   set u := (derivative V).comp (C s₀ * T.comp (C β * X))
   set a := (derivative T).comp (C β * X)
-  set b := (derivative T).comp K
-  set t := T.comp K
+  set b := (derivative T).comp W
+  set t := T.comp W
   set w := T.comp (C β * X)
-  set M := (1 - C β ^ 2 * X ^ 2) * derivative K ^ 2
-  set N := 1 - K ^ 2
-  linear_combination (-(p : ℂ[X]) ^ 2 * t ^ 2 * M - (1 - C β ^ 2 * X ^ 2) * N *
-      derivative K ^ 2 * b ^ 2) * hs₁' - M * pK -
-    (1 - C β ^ 2 * X ^ 2) * N * (C s₀ * (C β * a) * u + C s₁ * (derivative K * b)) * hd +
+  set M := (1 - C β ^ 2 * X ^ 2) * derivative W ^ 2
+  set N := 1 - W ^ 2
+  linear_combination (-(p : K[X]) ^ 2 * t ^ 2 * M - (1 - C β ^ 2 * X ^ 2) * N *
+      derivative W ^ 2 * b ^ 2) * hs₁' - M * pK -
+    (1 - C β ^ 2 * X ^ 2) * N * (C s₀ * (C β * a) * u + C s₁ * (derivative W * b)) * hd +
     ((1 - C β ^ 2 * X ^ 2) * N * (C β * a * u) ^ 2 +
-      (p : ℂ[X]) ^ 2 * w ^ 2 * u ^ 2 * C β ^ 2 * N) * hs₀' + u ^ 2 * C β ^ 2 * N * pβ
+      (p : K[X]) ^ 2 * w ^ 2 * u ^ 2 * C β ^ 2 * N) * hs₀' + u ^ 2 * C β ^ 2 * N * pβ
 
 /-- The leading coefficients in the Pell identity: if `1 - V² = c (1 - x²) V'²` with
 `deg V = d ≥ 1`, then `(1 - x²) V'² = d² (1 - V²)`. -/
-theorem pell_of_one_sub_sq_eq {V : ℂ[X]} {c : ℂ} (hV : 1 ≤ V.natDegree)
+theorem pell_of_one_sub_sq_eq {V : K[X]} {c : K} (hV : 1 ≤ V.natDegree)
     (h : 1 - V ^ 2 = C c * ((1 - X ^ 2) * derivative V ^ 2)) :
-    (1 - X ^ 2) * derivative V ^ 2 = (V.natDegree : ℂ[X]) ^ 2 * (1 - V ^ 2) := by
+    (1 - X ^ 2) * derivative V ^ 2 = (V.natDegree : K[X]) ^ 2 * (1 - V ^ 2) := by
   have hlc : V.coeff V.natDegree ≠ 0 :=
     leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hV)
   set d := V.natDegree with hd
   have hV' : (derivative V).natDegree ≤ d - 1 := (natDegree_derivative_le V).trans (by omega)
   have e1 : (derivative V ^ 2).coeff (2 * d) = 0 :=
     coeff_eq_zero_of_natDegree_lt ((natDegree_pow_le_of_le 2 hV').trans_lt (by omega))
-  have e2 : (derivative V ^ 2).coeff (2 * d - 2) = ((d : ℂ) * V.coeff d) ^ 2 := by
+  have e2 : (derivative V ^ 2).coeff (2 * d - 2) = ((d : K) * V.coeff d) ^ 2 := by
     rw [show 2 * d - 2 = 2 * (d - 1) by omega, coeff_pow_of_natDegree_le hV', coeff_derivative,
       Nat.sub_add_cancel hV, Nat.cast_sub hV, Nat.cast_one, sub_add_cancel]
     ring
@@ -227,34 +230,34 @@ theorem pell_of_one_sub_sq_eq {V : ℂ[X]} {c : ℂ} (hV : 1 ≤ V.natDegree)
   have h2 : 2 ≤ 2 * d := by omega
   simp only [coeff_sub, coeff_one, coeff_C_mul, sub_mul, one_mul, coeff_X_pow_mul', e1, e2, e3,
     h1, h2, ite_true, ite_false] at hcoeff
-  have hcd : c * (d : ℂ) ^ 2 = 1 := by
-    have : V.coeff d ^ 2 * (c * (d : ℂ) ^ 2 - 1) = 0 := by linear_combination hcoeff
+  have hcd : c * (d : K) ^ 2 = 1 := by
+    have : V.coeff d ^ 2 * (c * (d : K) ^ 2 - 1) = 0 := by linear_combination hcoeff
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left (pow_ne_zero 2 hlc))
-  have hd2 : ((d : ℂ[X]) ^ 2) = C ((d : ℂ) ^ 2) := by simp
+  have hd2 : ((d : K[X]) ^ 2) = C ((d : K) ^ 2) := by simp
   rw [hd2, h, ← mul_assoc, ← C_mul, mul_comm _ c, hcd, C_1, one_mul]
 
-/-- **Chebyshev semiconjugacy.** Let `V, K ∈ ℂ[x]` with `deg V ≥ 1` and `K' ≠ 0`, let
+/-- **Chebyshev semiconjugacy.** Let `V, W ∈ K[x]` with `deg V ≥ 1` and `W' ≠ 0`, let
 `p ≠ q` be positive, `β² = γ² ≠ 0`, and `s₀, s₁, t₀, t₁ ∈ {1, -1}`. If
-`V(s₀ Tₚ(βx)) = s₁ Tₚ(K)` and `V(t₀ T_q(γx)) = t₁ T_q(K)`, then `V = ±T_d`, `d = deg V`. -/
-theorem eq_chebyshev_T_or_eq_neg_of_comp_eq {V K : ℂ[X]} {p q : ℕ} {β γ s₀ s₁ t₀ t₁ : ℂ}
-    (hp : 1 ≤ p) (hq : 1 ≤ q) (hpq : p ≠ q) (hβ : β ≠ 0) (hβγ : β ^ 2 = γ ^ 2)
+`V(s₀ Tₚ(βx)) = s₁ Tₚ(W)` and `V(t₀ T_q(γx)) = t₁ T_q(W)`, then `V = ±T_d`, `d = deg V`. -/
+theorem eq_chebyshev_T_or_eq_neg_of_comp_eq [CharZero K] {V W : K[X]} {p q : ℕ}
+    {β γ s₀ s₁ t₀ t₁ : K} (hp : 1 ≤ p) (hq : 1 ≤ q) (hpq : p ≠ q) (hβ : β ≠ 0) (hβγ : β ^ 2 = γ ^ 2)
     (hs₀ : s₀ ^ 2 = 1) (hs₁ : s₁ ^ 2 = 1) (ht₀ : t₀ ^ 2 = 1) (ht₁ : t₁ ^ 2 = 1)
-    (hV : 1 ≤ V.natDegree) (hK : derivative K ≠ 0)
-    (h₁ : V.comp (C s₀ * (Chebyshev.T ℂ p).comp (C β * X)) = C s₁ * (Chebyshev.T ℂ p).comp K)
-    (h₂ : V.comp (C t₀ * (Chebyshev.T ℂ q).comp (C γ * X)) = C t₁ * (Chebyshev.T ℂ q).comp K) :
-    V = Chebyshev.T ℂ V.natDegree ∨ V = -Chebyshev.T ℂ V.natDegree := by
+    (hV : 1 ≤ V.natDegree) (hK : derivative W ≠ 0)
+    (h₁ : V.comp (C s₀ * (Chebyshev.T K p).comp (C β * X)) = C s₁ * (Chebyshev.T K p).comp W)
+    (h₂ : V.comp (C t₀ * (Chebyshev.T K q).comp (C γ * X)) = C t₁ * (Chebyshev.T K q).comp W) :
+    V = Chebyshev.T K V.natDegree ∨ V = -Chebyshev.T K V.natDegree := by
   have e₁ := pell_quotient_comp_eq hp hs₀ hs₁ h₁
   have e₂ := pell_quotient_comp_eq hq ht₀ ht₁ h₂
   rw [← C_pow, ← hβγ, C_pow] at e₂
   have hγ : γ ≠ 0 := by
     rintro rfl
     exact hβ (pow_eq_zero_iff two_ne_zero |>.mp (by rw [hβγ]; ring))
-  have hdeg : ∀ (n : ℕ) (s b : ℂ), s ^ 2 = 1 → b ≠ 0 →
-      (C s * (Chebyshev.T ℂ n).comp (C b * X)).natDegree = n := fun n s b hs hb ↦ by
+  have hdeg : ∀ (n : ℕ) (s b : K), s ^ 2 = 1 → b ≠ 0 →
+      (C s * (Chebyshev.T K n).comp (C b * X)).natDegree = n := fun n s b hs hb ↦ by
     have hs0 : s ≠ 0 := by rintro rfl; simp at hs
     rw [natDegree_C_mul hs0, natDegree_comp, natDegree_C_mul_X _ hb, Chebyshev.natDegree_T]
     simp
-  have hM : (1 - C β ^ 2 * X ^ 2) * derivative K ^ 2 ≠ 0 := by
+  have hM : (1 - C β ^ 2 * X ^ 2) * derivative W ^ 2 ≠ 0 := by
     refine mul_ne_zero (fun h0 ↦ ?_) (pow_ne_zero 2 hK)
     have := congrArg (eval 0) h0
     simp at this
@@ -263,22 +266,22 @@ theorem eq_chebyshev_T_or_eq_neg_of_comp_eq {V K : ℂ[X]} {p q : ℕ} {β γ s�
     have := congrArg (eval 0) h0
     simp at this
   obtain ⟨c, hc⟩ := exists_eq_C_mul_of_comp_mul_comp_eq hB (A := 1 - V ^ 2)
-    (P := C s₀ * (Chebyshev.T ℂ p).comp (C β * X)) (Q := C t₀ * (Chebyshev.T ℂ q).comp (C γ * X))
+    (P := C s₀ * (Chebyshev.T K p).comp (C β * X)) (Q := C t₀ * (Chebyshev.T K q).comp (C γ * X))
     (by rw [hdeg _ _ _ hs₀ hβ]; exact hp) (by rw [hdeg _ _ _ ht₀ hγ]; exact hq)
     (by rw [hdeg _ _ _ hs₀ hβ, hdeg _ _ _ ht₀ hγ]; exact hpq) (mul_right_cancel₀ hM (by
       linear_combination ((1 - X ^ 2) * derivative V ^ 2).comp
-          (C t₀ * (Chebyshev.T ℂ q).comp (C γ * X)) * e₁ -
-        ((1 - X ^ 2) * derivative V ^ 2).comp (C s₀ * (Chebyshev.T ℂ p).comp (C β * X)) * e₂))
+          (C t₀ * (Chebyshev.T K q).comp (C γ * X)) * e₁ -
+        ((1 - X ^ 2) * derivative V ^ 2).comp (C s₀ * (Chebyshev.T K p).comp (C β * X)) * e₂))
   exact eq_chebyshev_T_or_eq_neg_of_pell hV rfl (pell_of_one_sub_sq_eq hV hc)
 
-/-- **Polynomials commuting with `± T_N`.** For `N ≥ 2` and `σ² = 1`, a complex polynomial `g` of
-degree `k ≥ 1` commuting with `σ T_N` is `Tₖ` or `-Tₖ`. -/
-theorem eq_chebyshev_T_or_of_comp_comm {g : ℂ[X]} {N : ℕ} {σ : ℂ} (hN : 2 ≤ N)
+/-- **Polynomials commuting with `± T_N`.** For `N ≥ 2` and `σ² = 1`, a polynomial `g` over a field
+of characteristic zero, of degree `k ≥ 1`, commuting with `σ T_N` is `Tₖ` or `-Tₖ`. -/
+theorem eq_chebyshev_T_or_of_comp_comm [CharZero K] {g : K[X]} {N : ℕ} {σ : K} (hN : 2 ≤ N)
     (hσ : σ ^ 2 = 1) (hg : 1 ≤ g.natDegree)
-    (h : g.comp (C σ * Chebyshev.T ℂ N) = (C σ * Chebyshev.T ℂ N).comp g) :
-    g = Chebyshev.T ℂ g.natDegree ∨ g = -Chebyshev.T ℂ g.natDegree := by
+    (h : g.comp (C σ * Chebyshev.T K N) = (C σ * Chebyshev.T K N).comp g) :
+    g = Chebyshev.T K g.natDegree ∨ g = -Chebyshev.T K g.natDegree := by
   refine eq_chebyshev_T_or_eq_neg_of_comp_eq (p := N) (q := 1) (β := 1) (γ := 1) (s₀ := σ)
-    (s₁ := σ) (t₀ := 1) (t₁ := 1) (K := g) (by omega) le_rfl (by omega) one_ne_zero rfl hσ hσ
+    (s₁ := σ) (t₀ := 1) (t₁ := 1) (W := g) (by omega) le_rfl (by omega) one_ne_zero rfl hσ hσ
     (one_pow 2) (one_pow 2) hg (derivative_ne_zero.mpr (by omega)) ?_ ?_
   · rw [C_1, one_mul, comp_X, h, mul_comp, C_comp]
   · simp

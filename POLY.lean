@@ -17,6 +17,7 @@ public import POLY.Invariants
 public import POLY.Positivity
 public import POLY.IntegerPolynomial
 public import POLY.Composition
+public import POLY.Semialgebraic
 
 /-!
 # POLY

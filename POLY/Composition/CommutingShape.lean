@@ -10,8 +10,6 @@ public import POLY.Composition.Descent
 public import POLY.Composition.DicksonFactor
 public import POLY.Composition.RittSecondNecessity
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
-
 /-!
 # Rigidity of monomials and Dickson polynomials
 
@@ -46,16 +44,18 @@ namespace POLY
 
 namespace Polynomial
 
+variable {K : Type*} [Field K]
+
 /-- `Dₙ(x, α²) = αⁿ Dₙ(x/α, 1)` for `α ≠ 0`. -/
-theorem dickson_one_sq_eq {α : ℂ} (hα : α ≠ 0) (n : ℕ) :
+theorem dickson_one_sq_eq {α : K} (hα : α ≠ 0) (n : ℕ) :
     dickson 1 (α ^ 2) n = (C (α ^ n) * X).comp ((dickson 1 1 n).comp (C α⁻¹ * X)) := by
-  have h := congrArg (·.comp (C α⁻¹ * X)) (dickson_one_comp_C_mul_X α (1 : ℂ) n)
+  have h := congrArg (·.comp (C α⁻¹ * X)) (dickson_one_comp_C_mul_X α (1 : K) n)
   simp only [mul_one, comp_assoc, mul_comp, C_comp, X_comp, ← mul_assoc, ← C_mul,
     mul_inv_cancel₀ hα, C_1, one_mul, comp_X] at h
   rw [h, mul_comp, C_comp, X_comp]
 
 /-- The coefficients of `L ∘ W` for linear `L = a x + b` in degrees `k ≥ 1`. -/
-theorem coeff_comp_of_natDegree_eq_one {L : ℂ[X]} (hL : L.natDegree = 1) (W : ℂ[X]) {k : ℕ}
+theorem coeff_comp_of_natDegree_eq_one {L : K[X]} (hL : L.natDegree = 1) (W : K[X]) {k : ℕ}
     (hk : 1 ≤ k) : (L.comp W).coeff k = L.leadingCoeff * W.coeff k := by
   rw [leadingCoeff, hL]
   conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hL.le]
@@ -63,57 +63,56 @@ theorem coeff_comp_of_natDegree_eq_one {L : ℂ[X]} (hL : L.natDegree = 1) (W : 
     ite_eq_right_of_eq_false _ _ (by simp; omega), add_zero]
 
 /-- The leading coefficient of a linear polynomial is nonzero. -/
-theorem leadingCoeff_ne_zero_of_natDegree_eq_one {L : ℂ[X]} (hL : L.natDegree = 1) :
+theorem leadingCoeff_ne_zero_of_natDegree_eq_one {L : K[X]} (hL : L.natDegree = 1) :
     L.leadingCoeff ≠ 0 :=
   leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hL)
 
 /-- **Rigidity of monomials.** If `L` is linear, `q ≥ 1` and `L ∘ x^q = x^q ∘ λx`, then
 `L = λ^q x`. -/
-theorem eq_C_mul_X_of_comp_X_pow_eq {L : ℂ[X]} {q : ℕ} {w : ℂ} (hL : L.natDegree = 1)
+theorem eq_C_mul_X_of_comp_X_pow_eq {L : K[X]} {q : ℕ} {w : K} (hL : L.natDegree = 1)
     (hq : 1 ≤ q) (h : L.comp (X ^ q) = (X ^ q).comp (C w * X)) : L = C (w ^ q) * X := by
   rw [eq_X_add_C_of_natDegree_le_one hL.le] at h ⊢
   simp only [add_comp, mul_comp, C_comp, X_comp, X_pow_comp, mul_pow, ← C_pow] at h
-  have h1 := congrArg (fun P : ℂ[X] ↦ P.coeff q) h
-  have h0 := congrArg (fun P : ℂ[X] ↦ P.coeff 0) h
+  have h1 := congrArg (fun P : K[X] ↦ P.coeff q) h
+  have h0 := congrArg (fun P : K[X] ↦ P.coeff 0) h
   generalize w ^ q = t at h1 h0 ⊢
   simp [show q ≠ 0 by omega, eq_comm (a := 0), coeff_C] at h1 h0
   rw [← h1, h0, C_0, add_zero]
 
 /-- The normalized Dickson polynomial `D_q = D_q(x, 1)` is monic of degree `q` for `q ≥ 1`. -/
 theorem coeff_dickson_one_one_self {q : ℕ} (hq : q ≠ 0) :
-    (dickson 1 (1 : ℂ) q).coeff q = 1 := by
-  have hD := isMonicOfDegree_dickson_one (1 : ℂ) hq
+    (dickson 1 (1 : K) q).coeff q = 1 := by
+  have hD := isMonicOfDegree_dickson_one (1 : K) hq
   have := hD.leadingCoeff_eq
   rwa [leadingCoeff, hD.natDegree_eq] at this
 
 /-- The coefficient of `x^{q-2}` in `D_q(x, 1)` is `-q`, for `q ≥ 3`. -/
 theorem coeff_dickson_one_one_sub_two {q : ℕ} (hq : 3 ≤ q) :
-    (dickson 1 (1 : ℂ) q).coeff (q - 2) = -(q : ℂ) := by
+    (dickson 1 (1 : K) q).coeff (q - 2) = -(q : K) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hq
   rw [show k + 3 - 2 = k + 1 by omega, coeff_dickson_one_sub_two, mul_one]
 
 /-- **Rigidity of Dickson polynomials.** If `L` is linear, `q ≥ 3`, `λ ≠ 0` and
 `L ∘ D_q = D_q ∘ λx`, then `λ² = 1` and `L = λ^q x`. -/
-theorem eq_C_mul_X_of_comp_dickson_eq {L : ℂ[X]} {q : ℕ} {w : ℂ} (hL : L.natDegree = 1)
-    (hq : 3 ≤ q) (hw : w ≠ 0)
-    (h : L.comp (dickson 1 1 q) = (dickson 1 1 q).comp (C w * X)) :
+theorem eq_C_mul_X_of_comp_dickson_eq [CharZero K] {L : K[X]} {q : ℕ} {w : K} (hL : L.natDegree = 1)
+    (hq : 3 ≤ q) (hw : w ≠ 0) (h : L.comp (dickson 1 1 q) = (dickson 1 1 q).comp (C w * X)) :
     w ^ 2 = 1 ∧ L = C (w ^ q) * X := by
-  have h1 := congrArg (fun P : ℂ[X] ↦ P.coeff q) h
-  have h2 := congrArg (fun P : ℂ[X] ↦ P.coeff (q - 2)) h
+  have h1 := congrArg (fun P : K[X] ↦ P.coeff q) h
+  have h2 := congrArg (fun P : K[X] ↦ P.coeff (q - 2)) h
   simp only [coeff_comp_of_natDegree_eq_one hL _ (show 1 ≤ q by omega),
     coeff_comp_of_natDegree_eq_one hL _ (show 1 ≤ q - 2 by omega), coeff_comp_C_mul_X,
     coeff_dickson_one_one_self (show q ≠ 0 by omega), coeff_dickson_one_one_sub_two hq,
     mul_one] at h1 h2
-  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast (show q ≠ 0 by omega)
+  have hq0 : (q : K) ≠ 0 := by exact_mod_cast (show q ≠ 0 by omega)
   have hw2 : w ^ 2 = 1 := by
     have e : w ^ q = w ^ (q - 2) * w ^ 2 := by rw [← pow_add]; congr 1; omega
     rw [h1, e] at h2
     have hwq : w ^ (q - 2) ≠ 0 := pow_ne_zero _ hw
-    have : w ^ (q - 2) * (q : ℂ) * (w ^ 2 - 1) = 0 := by linear_combination -h2
+    have : w ^ (q - 2) * (q : K) * (w ^ 2 - 1) = 0 := by linear_combination -h2
     simpa [hwq, hq0, sub_eq_zero] using this
   refine ⟨hw2, ?_⟩
-  have hD : (dickson 1 (1 : ℂ) q).comp (C w * X) = C (w ^ q) * dickson 1 1 q := by
-    have := dickson_one_comp_C_mul_X w (1 : ℂ) q
+  have hD : (dickson 1 (1 : K) q).comp (C w * X) = C (w ^ q) * dickson 1 1 q := by
+    have := dickson_one_comp_C_mul_X w (1 : K) q
     rwa [mul_one, hw2] at this
   rw [hD] at h
   have hL' := eq_X_add_C_of_natDegree_le_one hL.le
@@ -121,33 +120,33 @@ theorem eq_C_mul_X_of_comp_dickson_eq {L : ℂ[X]} {q : ℕ} {w : ℂ} (hL : L.n
   have hlc : L.coeff 1 = w ^ q := by rw [← h1, leadingCoeff, hL]
   rw [hlc] at h
   have h0 : L.coeff 0 = 0 := by
-    have := congrArg (fun P : ℂ[X] ↦ P.coeff 0) h
+    have := congrArg (fun P : K[X] ↦ P.coeff 0) h
     simp only [coeff_add, coeff_C_mul, coeff_C_zero] at this
     linear_combination this
   rw [hL', hlc, h0, C_0, add_zero]
 
 /-- **Dickson polynomials are not monomials.** For linear `L₁, L₂`, `q ≥ 3` and `c ≠ 0`,
 `L₁ ∘ D_q(c x) ≠ L₂ ∘ (e x)^q`. -/
-theorem comp_dickson_ne_comp_X_pow {L₁ L₂ : ℂ[X]} {q : ℕ} {c e : ℂ} (hL₁ : L₁.natDegree = 1)
-    (hL₂ : L₂.natDegree = 1) (hq : 3 ≤ q) (hc : c ≠ 0) :
+theorem comp_dickson_ne_comp_X_pow [CharZero K] {L₁ L₂ : K[X]} {q : ℕ} {c e : K}
+    (hL₁ : L₁.natDegree = 1) (hL₂ : L₂.natDegree = 1) (hq : 3 ≤ q) (hc : c ≠ 0) :
     L₁.comp ((dickson 1 1 q).comp (C c * X)) ≠ L₂.comp ((X ^ q).comp (C e * X)) := by
   intro h
-  have h2 := congrArg (fun P : ℂ[X] ↦ P.coeff (q - 2)) h
+  have h2 := congrArg (fun P : K[X] ↦ P.coeff (q - 2)) h
   simp only [coeff_comp_of_natDegree_eq_one hL₁ _ (show 1 ≤ q - 2 by omega),
     coeff_comp_of_natDegree_eq_one hL₂ _ (show 1 ≤ q - 2 by omega), coeff_comp_C_mul_X,
     coeff_dickson_one_one_sub_two hq, coeff_X_pow, ite_eq_right_of_eq_false _ _
     (show (q - 2 = q) = False by simp; omega), mul_zero] at h2
-  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast (show q ≠ 0 by omega)
+  have hq0 : (q : K) ≠ 0 := by exact_mod_cast (show q ≠ 0 by omega)
   simp [leadingCoeff_ne_zero_of_natDegree_eq_one hL₁, hc, hq0] at h2
 
 /-- **Dorfer–Woracek, Lemma 5.3.** If `s ≥ 1`, `q ≥ 3` and
 `x^s (x + δ)^q = c (x + e)^{s+q} + R` with `deg R ≤ s`, then `δ = 0` and `e = 0`. -/
-theorem eq_zero_of_X_pow_mul_X_add_C_pow_eq {s k : ℕ} {δ e c : ℂ} {R : ℂ[X]} (hs : 1 ≤ s)
-    (hR : R.natDegree ≤ s)
+theorem eq_zero_of_X_pow_mul_X_add_C_pow_eq [CharZero K] {s k : ℕ} {δ e c : K} {R : K[X]}
+    (hs : 1 ≤ s) (hR : R.natDegree ≤ s)
     (h : X ^ s * (X + C δ) ^ (k + 3) = C c * (X + C e) ^ (k + 3 + s) + R) : δ = 0 ∧ e = 0 := by
-  have hc := congrArg (fun P : ℂ[X] ↦ P.coeff (k + 3 + s)) h
-  have h1 := congrArg (fun P : ℂ[X] ↦ P.coeff (k + 2 + s)) h
-  have h2 := congrArg (fun P : ℂ[X] ↦ P.coeff (k + 1 + s)) h
+  have hc := congrArg (fun P : K[X] ↦ P.coeff (k + 3 + s)) h
+  have h1 := congrArg (fun P : K[X] ↦ P.coeff (k + 2 + s)) h
+  have h2 := congrArg (fun P : K[X] ↦ P.coeff (k + 1 + s)) h
   simp only [coeff_X_pow_mul, coeff_add, coeff_C_mul, coeff_X_add_C_pow] at hc h1 h2
   rw [coeff_eq_zero_of_natDegree_lt (by omega)] at hc h1 h2
   simp only [add_zero] at hc h1 h2
@@ -161,20 +160,20 @@ theorem eq_zero_of_X_pow_mul_X_add_C_pow_eq {s k : ℕ} {δ e c : ℂ} {R : ℂ[
   rw [← hc, one_mul, Nat.cast_choose_two, Nat.cast_choose_two] at h2
   rw [← hc, one_mul] at h1
   push_cast at h1 h2
-  have hs0 : (s : ℂ) ≠ 0 := by exact_mod_cast (show s ≠ 0 by omega)
-  have hb : (k : ℂ) + 3 + s ≠ 0 := by exact_mod_cast (show k + 3 + s ≠ 0 by omega)
-  have hkey : e ^ 2 * (((k : ℂ) + 3 + s) * s) = 0 := by
-    linear_combination ((k : ℂ) + 2) * (δ * (k + 3) + e * (k + 3 + s)) * h1 -
-      2 * ((k : ℂ) + 3) * h2
+  have hs0 : (s : K) ≠ 0 := by exact_mod_cast (show s ≠ 0 by omega)
+  have hb : (k : K) + 3 + s ≠ 0 := by exact_mod_cast (show k + 3 + s ≠ 0 by omega)
+  have hkey : e ^ 2 * (((k : K) + 3 + s) * s) = 0 := by
+    linear_combination ((k : K) + 2) * (δ * (k + 3) + e * (k + 3 + s)) * h1 -
+      2 * ((k : K) + 3) * h2
   have he : e = 0 := by simpa [hs0, hb] using hkey
   refine ⟨?_, he⟩
   rw [he] at h1
-  have ha' : (k : ℂ) + 2 + 1 ≠ 0 := by exact_mod_cast (show k + 2 + 1 ≠ 0 by omega)
+  have ha' : (k : K) + 2 + 1 ≠ 0 := by exact_mod_cast (show k + 2 + 1 ≠ 0 by omega)
   simpa [ha'] using h1
 
 /-- **A centred right factor is a scaling.** If `L, M` are linear, `S` is centred of degree
 `≥ 2` and `L ∘ S ∘ M` is centred, then `M = m x`. -/
-theorem eq_C_mul_X_of_nextCoeff_comp {L S M : ℂ[X]} (hL : L.natDegree = 1)
+theorem eq_C_mul_X_of_nextCoeff_comp [CharZero K] {L S M : K[X]} (hL : L.natDegree = 1)
     (hS : 2 ≤ S.natDegree) (hS0 : S.nextCoeff = 0) (hM : M.natDegree = 1)
     (h : (L.comp (S.comp M)).nextCoeff = 0) : M = C (M.coeff 1) * X := by
   have h0 := coeff_zero_eq_zero_of_nextCoeff_comp hL hS hS0 hM h
@@ -182,7 +181,7 @@ theorem eq_C_mul_X_of_nextCoeff_comp {L S M : ℂ[X]} (hL : L.natDegree = 1)
   rw [h0, C_0, add_zero]
 
 /-- The coefficient of `x^(m-1)` in `u xᵐ + v xˢ` vanishes when `s + 2 ≤ m`. -/
-theorem nextCoeff_C_mul_X_pow_add_C_mul_X_pow {m s : ℕ} {u v : ℂ} (hu : u ≠ 0)
+theorem nextCoeff_C_mul_X_pow_add_C_mul_X_pow {m s : ℕ} {u v : K} (hu : u ≠ 0)
     (hs : s + 2 ≤ m) : (C u * X ^ m + C v * X ^ s).nextCoeff = 0 := by
   have hdeg : (C u * X ^ m + C v * X ^ s).natDegree = m := by
     rw [natDegree_add_eq_left_of_natDegree_lt, natDegree_C_mul_X_pow _ _ hu]
@@ -195,12 +194,12 @@ theorem nextCoeff_C_mul_X_pow_add_C_mul_X_pow {m s : ℕ} {u v : ℂ} (hu : u �
 /-- **The power solutions at two levels** (Dorfer–Woracek, Step 6). Let `q ≥ 3`, `s ≥ 1`,
 `p = s + q`, and let `f = u xᵖ + v xˢ` with `u ≠ 0` be of the form `L ∘ (xʳ P(x)^q) ∘ μ` with `L`,
 `μ` linear and `deg P ≤ 1`. Then `v = 0` and `xʳ P(x)^q = κ^q xᵖ`. -/
-theorem eq_C_mul_X_pow_of_comp_eq {f l μ P : ℂ[X]} {q r s : ℕ} {u v : ℂ} (hq : 3 ≤ q)
+theorem eq_C_mul_X_pow_of_comp_eq [CharZero K] {f l μ P : K[X]} {q r s : ℕ} {u v : K} (hq : 3 ≤ q)
     (hs : 1 ≤ s) (hu : u ≠ 0) (hf : f = C u * X ^ (s + q) + C v * X ^ s)
     (hl : l.natDegree = 1) (hμ : μ.natDegree = 1) (hP : P.natDegree ≤ 1) (hP0 : P ≠ 0)
     (hr : r + q * P.natDegree = s + q) (h : f = l.comp ((X ^ r * P ^ q).comp μ)) :
-    v = 0 ∧ ∃ κ : ℂ, κ ≠ 0 ∧ X ^ r * P ^ q = C (κ ^ q) * X ^ (s + q) := by
-  have hmon : ∃ κ : ℂ, κ ≠ 0 ∧ X ^ r * P ^ q = C (κ ^ q) * X ^ (s + q) := by
+    v = 0 ∧ ∃ κ : K, κ ≠ 0 ∧ X ^ r * P ^ q = C (κ ^ q) * X ^ (s + q) := by
+  have hmon : ∃ κ : K, κ ≠ 0 ∧ X ^ r * P ^ q = C (κ ^ q) * X ^ (s + q) := by
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hP with hP' | hP'
     · rw [eq_C_of_natDegree_eq_zero hP'] at hP0 ⊢
       refine ⟨P.coeff 0, fun h0 ↦ hP0 (by rw [h0, C_0]), ?_⟩
@@ -255,9 +254,9 @@ theorem eq_C_mul_X_pow_of_comp_eq {f l μ P : ℂ[X]} {q r s : ℕ} {u v : ℂ} 
   refine ⟨?_, hmon⟩
   obtain ⟨κ, hκ, hW⟩ := hmon
   have hκq : κ ^ q ≠ 0 := pow_ne_zero _ hκ
-  have hS : 2 ≤ (C (κ ^ q) * X ^ (s + q) : ℂ[X]).natDegree := by
+  have hS : 2 ≤ (C (κ ^ q) * X ^ (s + q) : K[X]).natDegree := by
     rw [natDegree_C_mul_X_pow _ _ hκq]; omega
-  have hS0 : (C (κ ^ q) * X ^ (s + q) : ℂ[X]).nextCoeff = 0 := by
+  have hS0 : (C (κ ^ q) * X ^ (s + q) : K[X]).nextCoeff = 0 := by
     rw [nextCoeff_of_natDegree_pos (by omega), natDegree_C_mul_X_pow _ _ hκq, coeff_C_mul_X_pow]
     simp [show s + q - 1 ≠ s + q by omega]
   have hf0 : f.nextCoeff = 0 := by
@@ -275,62 +274,62 @@ theorem eq_C_mul_X_pow_of_comp_eq {f l μ P : ℂ[X]} {q r s : ℕ} {u v : ℂ} 
 
 /-- The *left shape* `f = A ∘ Sₚ ∘ bx`, `g = A ∘ S_q ∘ cx` with a common linear `A`, where
 `S n` is `xⁿ` or `Dₙ(x, 1)`. -/
-def RittLeftShape (S : ℕ → ℂ[X]) (p q : ℕ) (f g : ℂ[X]) : Prop :=
-  ∃ (A : ℂ[X]) (b c : ℂ), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧ f = A.comp ((S p).comp (C b * X)) ∧
+def RittLeftShape (S : ℕ → K[X]) (p q : ℕ) (f g : K[X]) : Prop :=
+  ∃ (A : K[X]) (b c : K), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧ f = A.comp ((S p).comp (C b * X)) ∧
     g = A.comp ((S q).comp (C c * X))
 
 /-- The *level shape* of a solution `f₀ ∘ g₁ = g₀ ∘ f₁`: `f₀ = A ∘ Sₚ ∘ bx`, `g₀ = A ∘ S_q ∘ cx`,
 `bx ∘ g₁ = S_q ∘ ex` and `cx ∘ f₁ = Sₚ ∘ ex`. -/
-def RittLevelShape (S : ℕ → ℂ[X]) (p q : ℕ) (f₀ g₀ f₁ g₁ : ℂ[X]) : Prop :=
-  ∃ (A : ℂ[X]) (b c e : ℂ), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧ e ≠ 0 ∧
+def RittLevelShape (S : ℕ → K[X]) (p q : ℕ) (f₀ g₀ f₁ g₁ : K[X]) : Prop :=
+  ∃ (A : K[X]) (b c e : K), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧ e ≠ 0 ∧
     f₀ = A.comp ((S p).comp (C b * X)) ∧ g₀ = A.comp ((S q).comp (C c * X)) ∧
     (C b * X).comp g₁ = (S q).comp (C e * X) ∧ (C c * X).comp f₁ = (S p).comp (C e * X)
 
 /-- The defining property of `POLY.Polynomial.RittLeftShape`. -/
-theorem rittLeftShape_iff {S : ℕ → ℂ[X]} {p q : ℕ} {f g : ℂ[X]} :
-    RittLeftShape S p q f g ↔ ∃ (A : ℂ[X]) (b c : ℂ), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧
+theorem rittLeftShape_iff {S : ℕ → K[X]} {p q : ℕ} {f g : K[X]} :
+    RittLeftShape S p q f g ↔ ∃ (A : K[X]) (b c : K), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧
       f = A.comp ((S p).comp (C b * X)) ∧ g = A.comp ((S q).comp (C c * X)) :=
   Iff.rfl
 
 /-- The defining property of `POLY.Polynomial.RittLevelShape`. -/
-theorem rittLevelShape_iff {S : ℕ → ℂ[X]} {p q : ℕ} {f₀ g₀ f₁ g₁ : ℂ[X]} :
-    RittLevelShape S p q f₀ g₀ f₁ g₁ ↔ ∃ (A : ℂ[X]) (b c e : ℂ), A.natDegree = 1 ∧ b ≠ 0 ∧
+theorem rittLevelShape_iff {S : ℕ → K[X]} {p q : ℕ} {f₀ g₀ f₁ g₁ : K[X]} :
+    RittLevelShape S p q f₀ g₀ f₁ g₁ ↔ ∃ (A : K[X]) (b c e : K), A.natDegree = 1 ∧ b ≠ 0 ∧
       c ≠ 0 ∧ e ≠ 0 ∧ f₀ = A.comp ((S p).comp (C b * X)) ∧
       g₀ = A.comp ((S q).comp (C c * X)) ∧ (C b * X).comp g₁ = (S q).comp (C e * X) ∧
       (C c * X).comp f₁ = (S p).comp (C e * X) :=
   Iff.rfl
 
 /-- The normalized Dickson polynomial `Dₙ(x, 1)` is centred of degree `n`. -/
-theorem natDegree_dickson_one_one {n : ℕ} (hn : n ≠ 0) : (dickson 1 (1 : ℂ) n).natDegree = n :=
-  (isMonicOfDegree_dickson_one (1 : ℂ) hn).natDegree_eq
+theorem natDegree_dickson_one_one {n : ℕ} (hn : n ≠ 0) : (dickson 1 (1 : K) n).natDegree = n :=
+  (isMonicOfDegree_dickson_one (1 : K) hn).natDegree_eq
 
 /-- The normalized Dickson polynomial `Dₙ(x, 1)` is centred. -/
-theorem nextCoeff_dickson_one_one {n : ℕ} (hn : n ≠ 0) : (dickson 1 (1 : ℂ) n).nextCoeff = 0 := by
+theorem nextCoeff_dickson_one_one {n : ℕ} (hn : n ≠ 0) : (dickson 1 (1 : K) n).nextCoeff = 0 := by
   rw [nextCoeff_of_natDegree_pos (by rw [natDegree_dickson_one_one hn]; omega),
     natDegree_dickson_one_one hn]
   exact coeff_dickson_one_eq_zero_of_odd 1 ⟨n - 1, by omega⟩
 
 /-- `Dₙ(x, (α²)ᵏ) = (αᵏ)ⁿ Dₙ(x / αᵏ, 1)`. -/
-theorem dickson_one_sq_pow_eq {α : ℂ} (hα : α ≠ 0) (k n : ℕ) :
+theorem dickson_one_sq_pow_eq {α : K} (hα : α ≠ 0) (k n : ℕ) :
     dickson 1 ((α ^ 2) ^ k) n =
       (C ((α ^ k) ^ n) * X).comp ((dickson 1 1 n).comp (C (α ^ k)⁻¹ * X)) := by
   rw [← pow_mul, mul_comm 2 k, pow_mul]
   exact dickson_one_sq_eq (pow_ne_zero k hα) n
 
 /-- A linear polynomial composed with linear polynomials is linear. -/
-theorem natDegree_C_mul_X_comp {a : ℂ} (ha : a ≠ 0) {μ : ℂ[X]} (hμ : μ.natDegree = 1) :
+theorem natDegree_C_mul_X_comp {a : K} (ha : a ≠ 0) {μ : K[X]} (hμ : μ.natDegree = 1) :
     ((C a * X).comp μ).natDegree = 1 := by
   rw [natDegree_comp, natDegree_C_mul_X a ha, hμ]
 
 /-- **Left shape of a Dickson solution.** If `f = l ∘ Dₚ(x, a^q) ∘ μ` and
 `g = l ∘ D_q(x, aᵖ) ∘ ν` with `a = α² ≠ 0` are centred, then `(f, g)` has the left shape for
 `Dₙ(x, 1)`, with `bx = (x / α^q) ∘ μ` and `cx = (x / αᵖ) ∘ ν`. -/
-theorem rittLeftShape_dickson {f g l μ ν : ℂ[X]} {p q : ℕ} {α : ℂ} (hα : α ≠ 0) (hp : 2 ≤ p)
-    (hq : 2 ≤ q) (hl : l.natDegree = 1) (hμ : μ.natDegree = 1) (hν : ν.natDegree = 1)
+theorem rittLeftShape_dickson [CharZero K] {f g l μ ν : K[X]} {p q : ℕ} {α : K} (hα : α ≠ 0)
+    (hp : 2 ≤ p) (hq : 2 ≤ q) (hl : l.natDegree = 1) (hμ : μ.natDegree = 1) (hν : ν.natDegree = 1)
     (hf : f = l.comp ((dickson 1 ((α ^ 2) ^ q) p).comp μ))
     (hg : g = l.comp ((dickson 1 ((α ^ 2) ^ p) q).comp ν)) (hf0 : f.nextCoeff = 0)
     (hg0 : g.nextCoeff = 0) :
-    ∃ (A : ℂ[X]) (b c : ℂ), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧
+    ∃ (A : K[X]) (b c : K), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧
       f = A.comp ((dickson 1 1 p).comp (C b * X)) ∧ g = A.comp ((dickson 1 1 q).comp (C c * X)) ∧
       C b * X = (C (α ^ q)⁻¹ * X).comp μ ∧ C c * X = (C (α ^ p)⁻¹ * X).comp ν := by
   have hαq : (α ^ q)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero q hα)
@@ -347,8 +346,8 @@ theorem rittLeftShape_dickson {f g l μ ν : ℂ[X]} {p q : ℕ} {α : ℂ} (hα
   have hg' : g = A.comp ((dickson 1 1 q).comp N) := by
     rw [hg, dickson_one_sq_pow_eq hα, ← pow_mul, mul_comm p q, pow_mul]
     simp only [A, N, comp_assoc]
-  have hDp := natDegree_dickson_one_one (show p ≠ 0 by omega)
-  have hDq := natDegree_dickson_one_one (show q ≠ 0 by omega)
+  have hDp := natDegree_dickson_one_one (K := K) (show p ≠ 0 by omega)
+  have hDq := natDegree_dickson_one_one (K := K) (show q ≠ 0 by omega)
   have hM0 := eq_C_mul_X_of_nextCoeff_comp hA (by omega)
     (nextCoeff_dickson_one_one (show p ≠ 0 by omega)) hM (hf' ▸ hf0)
   have hN0 := eq_C_mul_X_of_nextCoeff_comp hA (by omega)
@@ -359,7 +358,7 @@ theorem rittLeftShape_dickson {f g l μ ν : ℂ[X]} {p q : ℕ} {α : ℂ} (hα
   · rw [← hN]; exact leadingCoeff_ne_zero_of_natDegree_eq_one hN
 
 /-- `(x / a) ∘ (a x) ∘ W = W`. -/
-theorem C_inv_mul_X_comp_C_mul_X_comp {a : ℂ} (ha : a ≠ 0) (W : ℂ[X]) :
+theorem C_inv_mul_X_comp_C_mul_X_comp {a : K} (ha : a ≠ 0) (W : K[X]) :
     (C a⁻¹ * X).comp ((C a * X).comp W) = W := by
   simp only [mul_comp, C_comp, X_comp, ← mul_assoc, ← C_mul, inv_mul_cancel₀ ha, C_1, one_mul]
 
@@ -367,8 +366,8 @@ theorem C_inv_mul_X_comp_C_mul_X_comp {a : ℂ} (ha : a ≠ 0) (W : ℂ[X]) :
 `f₀ = l₁ ∘ Dₚ(x, a^q) ∘ μ`, `μ ∘ g₁ = D_q(x, a) ∘ l₂`, `g₀ = l₁ ∘ D_q(x, aᵖ) ∘ ν`,
 `ν ∘ f₁ = Dₚ(x, a) ∘ l₂` with `a = α² ≠ 0` and `f₀, g₀, g₁` centred has the level shape for
 `Dₙ(x, 1)`. -/
-theorem rittLevelShape_dickson {f₀ g₀ f₁ g₁ l₁ l₂ μ ν : ℂ[X]} {p q : ℕ} {α : ℂ} (hα : α ≠ 0)
-    (hp : 2 ≤ p) (hq : 2 ≤ q) (hl₁ : l₁.natDegree = 1) (hl₂ : l₂.natDegree = 1)
+theorem rittLevelShape_dickson [CharZero K] {f₀ g₀ f₁ g₁ l₁ l₂ μ ν : K[X]} {p q : ℕ} {α : K}
+    (hα : α ≠ 0) (hp : 2 ≤ p) (hq : 2 ≤ q) (hl₁ : l₁.natDegree = 1) (hl₂ : l₂.natDegree = 1)
     (hμ : μ.natDegree = 1) (hν : ν.natDegree = 1) (hg₁q : g₁.natDegree = q)
     (hf₀ : f₀ = l₁.comp ((dickson 1 ((α ^ 2) ^ q) p).comp μ))
     (hg₁ : μ.comp g₁ = (dickson 1 (α ^ 2) q).comp l₂)
@@ -397,23 +396,23 @@ theorem rittLevelShape_dickson {f₀ g₀ f₁ g₁ l₁ l₂ μ ν : ℂ[X]} {p
   exact ⟨A, b, c, E.coeff 1, hA, hb, hc, he, hf, hg, hE0 ▸ hbg, hE0 ▸ hcf⟩
 
 /-- `xⁿ` is centred for `n ≥ 2`. -/
-theorem nextCoeff_X_pow_eq_zero {n : ℕ} (hn : 2 ≤ n) : (X ^ n : ℂ[X]).nextCoeff = 0 := by
+theorem nextCoeff_X_pow_eq_zero {n : ℕ} (hn : 2 ≤ n) : (X ^ n : K[X]).nextCoeff = 0 := by
   rw [nextCoeff_of_natDegree_pos (by rw [natDegree_X_pow]; omega), natDegree_X_pow, coeff_X_pow]
   simp [show n - 1 ≠ n by omega]
 
 /-- `κ xⁿ` is centred for `n ≥ 2`. -/
-theorem nextCoeff_C_mul_X_pow_eq_zero {n : ℕ} (hn : 2 ≤ n) (κ : ℂ) :
-    (C κ * X ^ n : ℂ[X]).nextCoeff = 0 := by
+theorem nextCoeff_C_mul_X_pow_eq_zero {n : ℕ} (hn : 2 ≤ n) (κ : K) :
+    (C κ * X ^ n : K[X]).nextCoeff = 0 := by
   rw [nextCoeff_C_mul, nextCoeff_X_pow_eq_zero hn, mul_zero]
 
 /-- **Left shape of a monomial solution.** If `f = l ∘ (κ^q xᵖ) ∘ μ` and `g = l ∘ x^q ∘ ν` are
 centred, `κ ≠ 0` and `p, q ≥ 2`, then `(f, g)` has the left shape for `xⁿ`, with `bx = μ` and
 `cx = (x / κ) ∘ ν`. -/
-theorem rittLeftShape_X_pow {f g l μ ν : ℂ[X]} {p q : ℕ} {κ : ℂ} (hκ : κ ≠ 0) (hp : 2 ≤ p)
-    (hq : 2 ≤ q) (hl : l.natDegree = 1) (hμ : μ.natDegree = 1) (hν : ν.natDegree = 1)
+theorem rittLeftShape_X_pow [CharZero K] {f g l μ ν : K[X]} {p q : ℕ} {κ : K} (hκ : κ ≠ 0)
+    (hp : 2 ≤ p) (hq : 2 ≤ q) (hl : l.natDegree = 1) (hμ : μ.natDegree = 1) (hν : ν.natDegree = 1)
     (hf : f = l.comp ((C (κ ^ q) * X ^ p).comp μ)) (hg : g = l.comp ((X ^ q).comp ν))
     (hf0 : f.nextCoeff = 0) (hg0 : g.nextCoeff = 0) :
-    ∃ (A : ℂ[X]) (b c : ℂ), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧
+    ∃ (A : K[X]) (b c : K), A.natDegree = 1 ∧ b ≠ 0 ∧ c ≠ 0 ∧
       f = A.comp ((X ^ p).comp (C b * X)) ∧ g = A.comp ((X ^ q).comp (C c * X)) ∧
       C b * X = μ ∧ C c * X = (C κ⁻¹ * X).comp ν := by
   have hκq : κ ^ q ≠ 0 := pow_ne_zero q hκ
@@ -442,8 +441,8 @@ theorem rittLeftShape_X_pow {f g l μ ν : ℂ[X]} {p q : ℕ} {κ : ℂ} (hκ :
 `f₀ ∘ g₁ = g₀ ∘ f₁` and `f₁ ∘ g₂ = g₁ ∘ f₂` are power solutions of Ritt's second theorem, with
 `3 ≤ q < p < 2q` and `f₀, g₀, f₁, g₁` centred, then the first level has the level shape and
 `(f₁, g₁)` the left shape for `xⁿ`. -/
-theorem rittLevelShape_X_pow {f₀ g₀ f₁ g₁ l₁ l₂ μ ν P l₁' μ' ν' P' : ℂ[X]} {p q r r' : ℕ}
-    (hq : 3 ≤ q) (hqp : q < p) (hp2 : p < 2 * q) (hf₀p : f₀.natDegree = p)
+theorem rittLevelShape_X_pow [CharZero K] {f₀ g₀ f₁ g₁ l₁ l₂ μ ν P l₁' μ' ν' P' : K[X]}
+    {p q r r' : ℕ} (hq : 3 ≤ q) (hqp : q < p) (hp2 : p < 2 * q) (hf₀p : f₀.natDegree = p)
     (hf₁p : f₁.natDegree = p) (hg₁q : g₁.natDegree = q) (hl₁ : l₁.natDegree = 1)
     (hl₂ : l₂.natDegree = 1) (hμ : μ.natDegree = 1) (hν : ν.natDegree = 1)
     (hl₁' : l₁'.natDegree = 1) (hμ' : μ'.natDegree = 1) (hν' : ν'.natDegree = 1)
@@ -489,9 +488,9 @@ theorem rittLevelShape_X_pow {f₀ g₀ f₁ g₁ l₁ l₂ μ ν P l₁' μ' ν
     rw [← hl₂0, ← hf₁, hν0]
     simp only [mul_comp, C_comp, X_comp, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hn, C_1, one_mul]
   -- the monomial forms of both levels
-  obtain ⟨κ, hκ, hG₀, hB₀, κ', hκ', hG₀'⟩ : ∃ κ : ℂ, κ ≠ 0 ∧
+  obtain ⟨κ, hκ, hG₀, hB₀, κ', hκ', hG₀'⟩ : ∃ κ : K, κ ≠ 0 ∧
       X ^ r * P ^ q = C (κ ^ q) * X ^ (s + q) ∧ X ^ r * P.comp (X ^ q) = C κ * X ^ (s + q) ∧
-      ∃ κ' : ℂ, κ' ≠ 0 ∧ X ^ r' * P' ^ q = C (κ' ^ q) * X ^ (s + q) := by
+      ∃ κ' : K, κ' ≠ 0 ∧ X ^ r' * P' ^ q = C (κ' ^ q) * X ^ (s + q) := by
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hPd with hP' | hP'
     · rw [hP', mul_zero, add_zero] at hr
       subst hr
@@ -535,23 +534,24 @@ theorem rittLevelShape_X_pow {f₀ g₀ f₁ g₁ l₁ l₂ μ ν P l₁' μ' ν
     rittLeftShape_X_pow hκ (by omega) (by omega) hl₁ hμ hν hf₀ hg₀ hf₀0 hg₀0
   refine ⟨⟨A, b, c, ℓ, hA, hb, hc, hℓ, hf, hg, ?_, ?_⟩, ?_⟩
   · rw [hbμ, hg₁, ← hl₂0]
-  · rw [hcν, comp_assoc, hf₁, ← hl₂0, show (C κ * X ^ (s + q) : ℂ[X]) =
+  · rw [hcν, comp_assoc, hf₁, ← hl₂0, show (C κ * X ^ (s + q) : K[X]) =
       (C κ * X).comp (X ^ (s + q)) by rw [mul_comp, C_comp, X_comp], comp_assoc,
       C_inv_mul_X_comp_C_mul_X_comp hκ]
   · obtain ⟨A', b', c', hA', hb', hc', hf', hg', -, -⟩ :=
       rittLeftShape_X_pow hκ' (by omega) (by omega) hl₁' hμ' hν' hf₁' hg₁' hf₁0 hg₁0
     exact ⟨A', b', c', hA', hb', hc', hf', hg'⟩
 
-/-- **The normal forms of Ritt's second theorem over `ℂ`.** A Ritt solution is either a power
-solution or a Dickson solution `Dₘ(x, aⁿ), Dₙ(x, a), Dₙ(x, aᵐ), Dₘ(x, a)` with `a = α² ≠ 0`. -/
-theorem IsRittSolution.exists_pow_or_dickson {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
-    {G A H B : ℂ[X]} (h : IsRittSolution m n G A H B) :
-    ∃ l₁ l₂ μ ν : ℂ[X], l₁.natDegree = 1 ∧ l₂.natDegree = 1 ∧ μ.natDegree = 1 ∧
+/-- **The normal forms of Ritt's second theorem over an algebraically closed field.** A Ritt
+solution is either a power solution or a Dickson solution
+`Dₘ(x, aⁿ), Dₙ(x, a), Dₙ(x, aᵐ), Dₘ(x, a)` with `a = α² ≠ 0`. -/
+theorem IsRittSolution.exists_pow_or_dickson [IsAlgClosed K] {m n : ℕ} (hm : 1 ≤ m)
+    (hn : 1 ≤ n) {G A H B : K[X]} (h : IsRittSolution m n G A H B) :
+    ∃ l₁ l₂ μ ν : K[X], l₁.natDegree = 1 ∧ l₂.natDegree = 1 ∧ μ.natDegree = 1 ∧
       ν.natDegree = 1 ∧
-      ((∃ (P : ℂ[X]) (r : ℕ), r + n * P.natDegree = m ∧ G = l₁.comp ((X ^ r * P ^ n).comp μ) ∧
+      ((∃ (P : K[X]) (r : ℕ), r + n * P.natDegree = m ∧ G = l₁.comp ((X ^ r * P ^ n).comp μ) ∧
           μ.comp A = (X ^ n).comp l₂ ∧ H = l₁.comp ((X ^ n).comp ν) ∧
           ν.comp B = (X ^ r * P.comp (X ^ n)).comp l₂) ∨
-        ∃ α : ℂ, α ≠ 0 ∧ G = l₁.comp ((dickson 1 ((α ^ 2) ^ n) m).comp μ) ∧
+        ∃ α : K, α ≠ 0 ∧ G = l₁.comp ((dickson 1 ((α ^ 2) ^ n) m).comp μ) ∧
           μ.comp A = (dickson 1 (α ^ 2) n).comp l₂ ∧
           H = l₁.comp ((dickson 1 ((α ^ 2) ^ m) n).comp ν) ∧
           ν.comp B = (dickson 1 (α ^ 2) m).comp l₂) := by
@@ -574,7 +574,7 @@ theorem IsRittSolution.exists_pow_or_dickson {m n : ℕ} (hm : 1 ≤ m) (hn : 1 
 
 /-- A linear right factor `l` with `μ ∘ g = Sₙ ∘ l`, `g` centred and `Sₙ` centred of degree
 `≥ 2`, is a scaling. -/
-theorem eq_C_mul_X_of_comp_eq_comp {g μ l S : ℂ[X]} (hμ : μ.natDegree = 1)
+theorem eq_C_mul_X_of_comp_eq_comp [CharZero K] {g μ l S : K[X]} (hμ : μ.natDegree = 1)
     (hl : l.natDegree = 1) (hS : 2 ≤ S.natDegree) (hS0 : S.nextCoeff = 0)
     (hg : 2 ≤ g.natDegree) (hg0 : g.nextCoeff = 0) (h : μ.comp g = S.comp l) :
     l = C (l.coeff 1) * X := by
@@ -586,8 +586,8 @@ theorem eq_C_mul_X_of_comp_eq_comp {g μ l S : ℂ[X]} (hμ : μ.natDegree = 1)
 `f₀ ∘ g₁ = g₀ ∘ f₁` and `f₁ ∘ g₂ = g₁ ∘ f₂` be Ritt solutions with `f₀, g₀, f₁, g₁` centred. Then
 for `Sₙ = xⁿ` or for `Sₙ = Dₙ(x, 1)` the first level has the level shape and `(f₁, g₁)` the left
 shape. -/
-theorem rittLevelShape_of_isRittSolution {p q : ℕ} (hq : 3 ≤ q) (hqp : q < p)
-    (hp2 : p < 2 * q) {f₀ g₀ f₁ g₁ f₂ g₂ : ℂ[X]} (hf₀p : f₀.natDegree = p)
+theorem rittLevelShape_of_isRittSolution [IsAlgClosed K] [CharZero K] {p q : ℕ} (hq : 3 ≤ q)
+    (hqp : q < p) (hp2 : p < 2 * q) {f₀ g₀ f₁ g₁ f₂ g₂ : K[X]} (hf₀p : f₀.natDegree = p)
     (hf₁p : f₁.natDegree = p) (hg₁q : g₁.natDegree = q) (hf₀0 : f₀.nextCoeff = 0)
     (hg₀0 : g₀.nextCoeff = 0) (hf₁0 : f₁.nextCoeff = 0) (hg₁0 : g₁.nextCoeff = 0)
     (h₀ : IsRittSolution p q f₀ g₁ g₀ f₁) (h₁ : IsRittSolution p q f₁ g₂ g₁ f₂) :

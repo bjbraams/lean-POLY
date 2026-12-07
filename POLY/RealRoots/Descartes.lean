@@ -10,6 +10,8 @@ public import TauCeti.Algebra.Polynomial.Sturm.Infinity
 public import TauCeti.Algebra.Polynomial.Sturm.OneSided
 public import TauCeti.Data.List.SignVariations
 
+import TauCeti.FieldTheory.RealClosure.Basic
+
 /-!
 # Descartes' rule of signs and the Budan–Fourier theorem
 
@@ -21,6 +23,11 @@ rule, its consequences for `Var(f) ∈ {0, 1}`, and the equality for polynomials
 roots are real (synopsis item 7.3), and the Budan–Fourier theorem (synopsis item 7.4), which
 counts the roots in a half-open interval `(a, b]` by the drop of the sign variations of the
 sequence of derivatives `Der(f) = (f, f', …, f⁽ⁿ⁾)`.
+
+The inequalities and the exact cases (all roots in the coefficient field) hold over every
+ordered field; the parity statements and the consequences of `Var(f) = 1` need a real closed
+field. For `f = x² - 2` over `ℚ`, `Var(f) = 1` and the sequence `(x² - 2, 2x, 2)` has one sign
+variation at `0` and none at `2`, while `f` has no root in `ℚ`.
 
 Sign variations of a list of polynomials at a point, at `+∞` and at `-∞` are TauCeti's
 `TauCeti.Sturm.signVariationsAt`, `TauCeti.Sturm.signVariationsAtTop` and
@@ -41,9 +48,12 @@ and the parities of the degrees. The hypothesis that all roots of `f ∈ R[x]` i
   exactly one positive root, which is simple.
 * `POLY.Polynomial.signVariations_eq_countP_pos_of_card_roots_eq_natDegree`: equality
   `Var(f) = pos(f)` when all roots are real.
-* `POLY.Polynomial.budan_fourier` and its variants at `±∞`: `Var(Der f; a) - Var(Der f; b)` is
-  the number of roots in `(a, b]` plus a nonnegative even number, with equality when all roots
-  are real.
+* `POLY.Polynomial.budan_fourier_le` and its variants at `±∞`: over an ordered field, the
+  number of roots in `(a, b]` is at most `Var(Der f; a) - Var(Der f; b)`, with equality when all
+  roots lie in the field (`POLY.Polynomial.budan_fourier_of_card_roots_eq_natDegree`).
+* `POLY.Polynomial.budan_fourier` and its variants at `±∞`: over a real closed field,
+  `Var(Der f; a) - Var(Der f; b)` is the number of roots in `(a, b]` plus a nonnegative even
+  number.
 
 ## Proofs
 
@@ -61,8 +71,11 @@ at `c` by the multiplicity of `c` as a root of `f` plus a nonnegative even numbe
 one-sided signs `Polynomial.derivSignRight` and `Polynomial.derivSignLeft`. Between consecutive
 roots of the derivatives the variations are constant (TauCeti's
 `TauCeti.Sturm.signVariationsAt_const`), and the theorem follows by induction on the number of
-such roots in the interval. Descartes' rule is the case `a = 0` on `(0, +∞)`. The exact cases
-use the bound `Var(Der f; -∞) ≤ deg f`.
+such roots in the interval. Descartes' rule is the case `a = 0` on `(0, +∞)`. Over an ordered
+field `K` the inequalities follow by passing to a real closure of `K` (TauCeti's
+`TauCeti.RealClosure.exists_realClosure`): the roots of `f` in `K` are among those in the real
+closure, and the order embedding keeps the sign variations of the Fourier sequence. The exact
+cases use the bound `Var(Der f; -∞) ≤ deg f`.
 
 ## References
 
@@ -217,6 +230,33 @@ end OrderedDomain
 
 end DescartesExact
 
+section OrderEmbedding
+
+variable [CommRing R] [LinearOrder R] {S : Type*} [CommRing S] [LinearOrder S]
+
+/-- A strictly monotone ring homomorphism keeps the sign variations of the coefficients. -/
+theorem signVariations_map {φ : R →+* S} (hφ : StrictMono φ) (f : R[X]) :
+    (f.map φ).signVariations = f.signVariations := by
+  by_cases hf : f = 0
+  · simp [hf]
+  have h : (f.map φ).coeffList = f.coeffList.map φ := by
+    rw [coeffList_of_ne_zero ((Polynomial.map_ne_zero_iff hφ.injective).2 hf),
+      coeffList_of_ne_zero hf, natDegree_map_eq_of_injective hφ.injective, List.map_map]
+    simp [Function.comp_def]
+  rw [Polynomial.signVariations, Polynomial.signVariations, h,
+    List.signVariations_map fun x => hφ.sign_comp x]
+
+omit [LinearOrder R] [LinearOrder S] in
+/-- Under an injective ring homomorphism of domains, the roots of `f` satisfying `p ∘ φ` are
+among the roots of `f.map φ` satisfying `p`, counted with multiplicity. -/
+theorem countP_roots_le_countP_roots_map [IsDomain R] [IsDomain S] (p : S → Prop)
+    [DecidablePred p] {φ : R →+* S} (hφ : Function.Injective φ) (f : R[X]) :
+    f.roots.countP (fun x => p (φ x)) ≤ (f.map φ).roots.countP p := by
+  rw [Multiset.countP_eq_card_filter, ← Multiset.countP_map]
+  exact Multiset.countP_le_of_le _ (map_roots_le_of_injective f hφ)
+
+end OrderEmbedding
+
 section BudanFourier
 
 section Semiring
@@ -241,6 +281,12 @@ theorem fourierSequence_eq_cons (f : R[X]) :
     fourierSequence f = f :: (List.range f.natDegree).map fun i => derivative^[i + 1] f := by
   rw [fourierSequence_def, List.range_succ_eq_map, List.map_cons, List.map_map]
   rfl
+
+/-- The Fourier sequence commutes with an injective ring homomorphism. -/
+theorem fourierSequence_map {S : Type*} [Semiring S] {φ : R →+* S} (hφ : Function.Injective φ)
+    (f : R[X]) : fourierSequence (f.map φ) = (fourierSequence f).map (Polynomial.map φ) := by
+  rw [fourierSequence_def, fourierSequence_def, natDegree_map_eq_of_injective hφ, List.map_map]
+  exact List.map_congr_left fun i _ => iterate_derivative_map f φ i
 
 end Semiring
 
@@ -513,6 +559,8 @@ theorem signVariationsAt_fourierSequence_zero (f : R[X]) :
 
 end OrderedField
 
+section RealClosed
+
 variable [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
 
 /-- **Budan–Fourier on an interval free of roots of the derivatives.** -/
@@ -662,59 +710,128 @@ theorem budan_fourier_atBot_atTop (f : R[X]) :
   simp only [not_le] at *
   omega
 
-/-- **Budan–Fourier theorem on the whole line, exact case.** If all roots of `f` lie in `R`,
-the variations of `Der(f)` at `-∞` exceed those at `+∞` by exactly the number of roots
-(Basu–Pollack–Roy, Remark 2.38, p. 47). -/
+end RealClosed
+
+section OrderedField
+
+variable [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+
+/-! The inequality parts of the Budan–Fourier theorem hold over every ordered field: the roots
+of `f` in `R` are among its roots in a real closure of `R` (TauCeti's
+`TauCeti.RealClosure.exists_realClosure`), and the order embedding keeps the sign variations
+of the Fourier sequence. Their parity parts need real closedness: for `f = x² - 2` over `ℚ` the
+sequence `(x² - 2, 2x, 2)` has one sign variation at `0`, none at `2`, and `f` has no root in
+`(0, 2] ∩ ℚ`. -/
+
+/-- **Budan–Fourier inequality.** Let `a < b` in an ordered field. The number of roots of `f`
+in `(a, b]`, counted with multiplicity, is at most the drop of the sign variations of
+`Der(f) = (f, f', …, f⁽ⁿ⁾)` from `a` to `b` (Basu–Pollack–Roy, Theorem 2.35, pp. 44–45). -/
+theorem budan_fourier_le (f : R[X]) {a b : R} (hab : a < b) :
+    signVariationsAt (fourierSequence f) b + f.roots.countP (fun x => a < x ∧ x ≤ b) ≤
+      signVariationsAt (fourierSequence f) a := by
+  obtain ⟨Rc, _, _, _, _, φ, hφ, -⟩ := TauCeti.RealClosure.exists_realClosure R
+  obtain ⟨k, hk⟩ := budan_fourier (f.map φ) (hφ hab)
+  rw [fourierSequence_map hφ.injective, signVariationsAt_map _ _ hφ,
+    signVariationsAt_map _ _ hφ] at hk
+  have h := countP_roots_le_countP_roots_map (fun y => φ a < y ∧ y ≤ φ b) hφ.injective f
+  simp only [hφ.lt_iff_lt, hφ.le_iff_le] at h
+  omega
+
+/-- **Budan–Fourier inequality on `(a, +∞)`.** Over an ordered field, the number of roots of
+`f` greater than `a` is at most the drop of the sign variations of `Der(f)` from `a` to `+∞`
+(Basu–Pollack–Roy, Theorem 2.35, pp. 44–45). -/
+theorem budan_fourier_atTop_le (f : R[X]) (a : R) :
+    signVariationsAtTop (fourierSequence f) + f.roots.countP (a < ·) ≤
+      signVariationsAt (fourierSequence f) a := by
+  obtain ⟨Rc, _, _, _, _, φ, hφ, -⟩ := TauCeti.RealClosure.exists_realClosure R
+  obtain ⟨k, hk⟩ := budan_fourier_atTop (f.map φ) (φ a)
+  rw [fourierSequence_map hφ.injective, signVariationsAt_map _ _ hφ,
+    signVariationsAtTop_map _ _ hφ] at hk
+  have h := countP_roots_le_countP_roots_map (fun y : Rc => φ a < y) hφ.injective f
+  simp only [hφ.lt_iff_lt] at h
+  omega
+
+/-- **Budan–Fourier inequality on `(-∞, b]`.** Over an ordered field, the number of roots of
+`f` at most `b` is at most the drop of the sign variations of `Der(f)` from `-∞` to `b`
+(Basu–Pollack–Roy, Theorem 2.35, pp. 44–45). -/
+theorem budan_fourier_atBot_le (f : R[X]) (b : R) :
+    signVariationsAt (fourierSequence f) b + f.roots.countP (· ≤ b) ≤
+      signVariationsAtBot (fourierSequence f) := by
+  obtain ⟨Rc, _, _, _, _, φ, hφ, -⟩ := TauCeti.RealClosure.exists_realClosure R
+  obtain ⟨k, hk⟩ := budan_fourier_atBot (f.map φ) (φ b)
+  rw [fourierSequence_map hφ.injective, signVariationsAt_map _ _ hφ,
+    signVariationsAtBot_map _ _ hφ] at hk
+  have h := countP_roots_le_countP_roots_map (fun y : Rc => y ≤ φ b) hφ.injective f
+  simp only [hφ.le_iff_le] at h
+  omega
+
+/-- **Budan–Fourier inequality on the whole line.** Over an ordered field, the number of roots
+of `f` is at most the drop of the sign variations of `Der(f)` from `-∞` to `+∞`
+(Basu–Pollack–Roy, Theorem 2.35, pp. 44–45). -/
+theorem budan_fourier_atBot_atTop_le (f : R[X]) :
+    signVariationsAtTop (fourierSequence f) + Multiset.card f.roots ≤
+      signVariationsAtBot (fourierSequence f) := by
+  have h₁ := budan_fourier_atBot_le f 0
+  have h₂ := budan_fourier_atTop_le f 0
+  rw [Multiset.card_eq_countP_add_countP (· ≤ (0 : R))]
+  simp only [not_le] at *
+  omega
+
+/-- **Budan–Fourier theorem on the whole line, exact case.** If all roots of `f` lie in the
+ordered field `R`, the variations of `Der(f)` at `-∞` exceed those at `+∞` by exactly the
+number of roots (Basu–Pollack–Roy, Remark 2.38, p. 47). -/
 theorem budan_fourier_atBot_atTop_of_card_roots_eq_natDegree (f : R[X])
     (hf : Multiset.card f.roots = f.natDegree) :
     signVariationsAtBot (fourierSequence f) =
       signVariationsAtTop (fourierSequence f) + Multiset.card f.roots := by
-  obtain ⟨k, hk⟩ := budan_fourier_atBot_atTop f
+  have := budan_fourier_atBot_atTop_le f
   have := signVariationsAtBot_fourierSequence_le f
   omega
 
-
-/-- **Budan–Fourier theorem, exact case.** If all roots of `f` lie in `R`, the drop of the sign
-variations of `Der(f)` from `a` to `b` is exactly the number of roots in `(a, b]`
-(Basu–Pollack–Roy, Remark 2.38, p. 47). -/
+/-- **Budan–Fourier theorem, exact case.** If all roots of `f` lie in the ordered field `R`,
+the drop of the sign variations of `Der(f)` from `a` to `b` is exactly the number of roots in
+`(a, b]` (Basu–Pollack–Roy, Remark 2.38, p. 47). -/
 theorem budan_fourier_of_card_roots_eq_natDegree (f : R[X])
     (hf : Multiset.card f.roots = f.natDegree) {a b : R} (hab : a < b) :
     signVariationsAt (fourierSequence f) a =
       signVariationsAt (fourierSequence f) b + f.roots.countP (fun x => a < x ∧ x ≤ b) := by
-  obtain ⟨k₁, h₁⟩ := budan_fourier_atBot f a
-  obtain ⟨k₂, h₂⟩ := budan_fourier f hab
-  obtain ⟨k₃, h₃⟩ := budan_fourier_atTop f b
+  have h₁ := budan_fourier_atBot_le f a
+  have h₂ := budan_fourier_le f hab
+  have h₃ := budan_fourier_atTop_le f b
   have hc := Multiset.card_eq_countP_add_countP (· ≤ a) f.roots
   have hs := countP_Ioi_eq_add f.roots hab.le
   simp only [not_le] at hc
   have := signVariationsAtBot_fourierSequence_le f
   omega
 
-/-- **Budan–Fourier theorem on `(a, +∞)`, exact case** (Basu–Pollack–Roy, Remark 2.38,
-p. 47). -/
+/-- **Budan–Fourier theorem on `(a, +∞)`, exact case.** The roots of `f` all lie in the
+ordered field `R` (Basu–Pollack–Roy, Remark 2.38, p. 47). -/
 theorem budan_fourier_atTop_of_card_roots_eq_natDegree (f : R[X])
     (hf : Multiset.card f.roots = f.natDegree) (a : R) :
     signVariationsAt (fourierSequence f) a =
       signVariationsAtTop (fourierSequence f) + f.roots.countP (a < ·) := by
-  obtain ⟨k₁, h₁⟩ := budan_fourier_atBot f a
-  obtain ⟨k₃, h₃⟩ := budan_fourier_atTop f a
+  have h₁ := budan_fourier_atBot_le f a
+  have h₃ := budan_fourier_atTop_le f a
   have hc := Multiset.card_eq_countP_add_countP (· ≤ a) f.roots
   simp only [not_le] at hc
   have := signVariationsAtBot_fourierSequence_le f
   omega
 
-/-- **Budan–Fourier theorem on `(-∞, b]`, exact case** (Basu–Pollack–Roy, Remark 2.38,
-p. 47). -/
+/-- **Budan–Fourier theorem on `(-∞, b]`, exact case.** The roots of `f` all lie in the
+ordered field `R` (Basu–Pollack–Roy, Remark 2.38, p. 47). -/
 theorem budan_fourier_atBot_of_card_roots_eq_natDegree (f : R[X])
     (hf : Multiset.card f.roots = f.natDegree) (b : R) :
     signVariationsAtBot (fourierSequence f) =
       signVariationsAt (fourierSequence f) b + f.roots.countP (· ≤ b) := by
-  obtain ⟨k₁, h₁⟩ := budan_fourier_atBot f b
-  obtain ⟨k₃, h₃⟩ := budan_fourier_atTop f b
+  have h₁ := budan_fourier_atBot_le f b
+  have h₃ := budan_fourier_atTop_le f b
   have hc := Multiset.card_eq_countP_add_countP (· ≤ b) f.roots
   simp only [not_le] at hc
   have := signVariationsAtBot_fourierSequence_le f
   omega
+
+end OrderedField
+
 end BudanFourier
 
 section Descartes

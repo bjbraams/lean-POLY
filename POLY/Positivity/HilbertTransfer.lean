@@ -25,8 +25,8 @@ import POLY.Positivity.QuarticBad
 /-!
 # Hilbert's theorem on ternary quartics over real closed fields
 
-Every psd ternary quartic form is a sum of three squares of quadratic forms. Over `ℝ`, forms
-with a nontrivial zero are handled by Pfister's construction
+Every psd ternary quartic form over a real closed field is a sum of three squares of quadratic
+forms. Over `ℝ`, forms with a nontrivial zero are handled by Pfister's construction
 (`POLY.MvPolynomial.exists_sum_three_sq_of_eval_eq_zero`, valid over every real closed field) and
 positive definite forms by the continuity argument of `POLY.Positivity.QuarticBad`.
 
@@ -44,9 +44,9 @@ contradicting the theorem over `ℝ`.
 
 * `POLY.exists_ringHom_real`: finitely many elements of a real closed field lie in a subring
   with a ring homomorphism to `ℝ`.
-* `POLY.MvPolynomial.exists_ternary_quartic_eq_sum_three_sq`: psd ternary quartics over `ℝ` are
-  sums of three squares of quadratic forms.
-* `POLY.MvPolynomial.exists_sum_three_sq_of_mem_psdForms`: the same over every real closed field.
+* `POLY.MvPolynomial.exists_sum_three_sq_of_mem_psdForms`: psd ternary quartics over a real
+  closed field are sums of three squares of quadratic forms.
+* `POLY.MvPolynomial.exists_sum_three_sq_of_pos`: the positive definite case.
 * `POLY.MvPolynomial.isSumSq_of_mem_psdForms_fin_three`: psd ternary quartics over a real closed
   field are sums of squares.
 
@@ -129,31 +129,30 @@ theorem exists_ringHom_real {R : Type*} [Field R] [LinearOrder R] [IsStrictOrder
 
 namespace MvPolynomial
 
-/-- **Positive definite ternary quartics over `ℝ`.** Every ternary quartic form over `ℝ` that is
-positive on `ℝ³ ∖ {0}` is a sum of three squares of quadratic forms (Hilbert 1888; Prasolov,
-Theorem 7.1.8, p. 253; Pfister–Scheiderer, *An elementary proof of Hilbert's theorem on ternary
-quartics*, J. Algebra 371 (2012)). The proof is the continuity argument along a segment from
-`x⁴ + y⁴ + z⁴` of `POLY.MvPolynomial.mem_range_sumSqMap_of_pos`. -/
-theorem exists_sum_three_sq_of_pos {f : MvPolynomial (Fin 3) ℝ} (hf : f.IsHomogeneous 4)
-    (hpos : ∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < eval x f) :
+/-- Positive definite ternary quartics over `ℝ` are sums of three squares of quadratic forms.
+This is a step of the proof over `ℝ` (the continuity argument along a segment from
+`x⁴ + y⁴ + z⁴` of `POLY.MvPolynomial.mem_range_sumSqMap_of_pos`); the statement over every real
+closed field is `exists_sum_three_sq_of_pos`. -/
+private theorem exists_sum_three_sq_of_pos_real {f : MvPolynomial (Fin 3) ℝ}
+    (hf : f.IsHomogeneous 4) (hpos : ∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < eval x f) :
     ∃ g : Fin 3 → MvPolynomial (Fin 3) ℝ, (∀ i, (g i).IsHomogeneous 2) ∧ f = ∑ i, g i ^ 2 := by
   have hf' := formPoly_formCoord hf
   obtain ⟨g, hg⟩ := mem_range_sumSqMap_of_pos (y := formCoord 4 f) (by rwa [hf'])
   refine ⟨fun i => formPoly 2 (g i), fun i => isHomogeneous_formPoly _, ?_⟩
   rw [← formPoly_sumSqMap, hg, hf']
 
-/-- **Hilbert's theorem on ternary quartics.** Every psd ternary quartic form over `ℝ` is a sum
-of three squares of quadratic forms (Prasolov, Theorem 7.1.8, p. 253). A form with a nontrivial
-zero is handled by `exists_sum_three_sq_of_eval_eq_zero` (Pfister–Scheiderer, Proposition 2.4),
-a positive definite one by `exists_sum_three_sq_of_pos`. -/
-theorem exists_ternary_quartic_eq_sum_three_sq {f : MvPolynomial (Fin 3) ℝ}
+/-- Hilbert's theorem on ternary quartics over `ℝ`: a step of the proof of
+`exists_sum_three_sq_of_mem_psdForms`, which transfers it to every real closed field. A form
+with a nontrivial zero is handled by `exists_sum_three_sq_of_eval_eq_zero`
+(Pfister–Scheiderer, Proposition 2.4), a positive definite one by the continuity argument. -/
+private theorem exists_sum_three_sq_of_mem_psdForms_real {f : MvPolynomial (Fin 3) ℝ}
     (hf : f ∈ psdForms (Fin 3) ℝ 4) :
     ∃ g : Fin 3 → MvPolynomial (Fin 3) ℝ, (∀ i, (g i).IsHomogeneous 2) ∧ f = ∑ i, g i ^ 2 := by
   by_cases hz : ∃ v : Fin 3 → ℝ, v ≠ 0 ∧ eval v f = 0
   · obtain ⟨v, hv, h0⟩ := hz
     exact exists_sum_three_sq_of_eval_eq_zero hf hv h0
   push Not at hz
-  exact exists_sum_three_sq_of_pos (mem_psdForms.1 hf).1 fun x hx =>
+  exact exists_sum_three_sq_of_pos_real (mem_psdForms.1 hf).1 fun x hx =>
     lt_of_le_of_ne ((mem_psdForms.1 hf).2.nonneg x) (hz x hx).symm
 
 /-- The ternary quadratic form with coefficient vector `c`. -/
@@ -227,13 +226,13 @@ private theorem posSemidef_of_mul_eq {K σ : Type*} [Field K] [LinearOrder K]
 
 /-- Over `ℝ`, the coefficient equations of `F = g₀² + g₁² + g₂²` for a psd quartic form `F`
 admit no certificate of insolvability `∑ aⱼ² + 1 + ∑ uₐ Eₐ = 0`, since they have a real
-solution (`exists_ternary_quartic_eq_sum_three_sq`). -/
+solution (`exists_sum_three_sq_of_mem_psdForms_real`). -/
 private theorem not_sum_sq_add_one_add_quadEqn_eq_zero {F : MvPolynomial (Fin 3) ℝ}
     (hF : F ∈ psdForms (Fin 3) ℝ 4) {k : ℕ} (a : Fin k → MvPolynomial (Fin 3 × FormIdx 2) ℝ)
     (u : FormIdx 4 → MvPolynomial (Fin 3 × FormIdx 2) ℝ) :
     ∑ j, a j ^ 2 + 1 + ∑ α, u α * quadEqn F α ≠ 0 := by
   intro h
-  obtain ⟨g, hg, hFg⟩ := exists_ternary_quartic_eq_sum_three_sq hF
+  obtain ⟨g, hg, hFg⟩ := exists_sum_three_sq_of_mem_psdForms_real hF
   set c : Fin 3 × FormIdx 2 → ℝ := fun iv => (g iv.1).coeff (FormIdx.exp iv.2)
   have hc (i : Fin 3) : quadOf (fun v => c (i, v)) = g i := formPoly_formCoord (hg i)
   have hc0 (α : FormIdx 4) : eval c (quadEqn F α) = 0 := by
@@ -254,12 +253,15 @@ private theorem exists_map_eq {σ : Type*} (S : Subring R) {P : MvPolynomial σ 
     (h : ∀ x ∈ P.coeffs, x ∈ S) : ∃ P' : MvPolynomial σ S, map S.subtype P' = P :=
   mem_range_map_iff_coeffs_subset.2 fun x hx => ⟨⟨x, h x hx⟩, rfl⟩
 
-/-- **Hilbert's theorem on ternary quartics over a real closed field.** Every psd ternary quartic
-form over a real closed field is a sum of three squares of quadratic forms. If not, the
-Positivstellensatz gives certificates for `f ≥ 0` and for the insolvability of the coefficient
-equations of `f = g₀² + g₁² + g₂²`; specializing their finitely many coefficients to `ℝ`
-(`POLY.exists_ringHom_real`) gives a psd quartic form over `ℝ` that is not a sum of three
-squares, contradicting `exists_ternary_quartic_eq_sum_three_sq`. -/
+/-- **Hilbert's theorem on ternary quartics.** Every psd ternary quartic form over a real closed
+field is a sum of three squares of quadratic forms (Prasolov, Theorem 7.1.8, p. 253, over `ℝ`;
+Bochnak–Coste–Roy, Theorem 6.3.7, p. 114). The case `R = ℝ` is proved first: a form with a
+nontrivial zero by `exists_sum_three_sq_of_eval_eq_zero`, a positive definite one by the
+continuity argument of `POLY.MvPolynomial.mem_range_sumSqMap_of_pos`. For general `R`, if `f` is
+not a sum of three squares, the Positivstellensatz gives certificates for `f ≥ 0` and for the
+insolvability of the coefficient equations of `f = g₀² + g₁² + g₂²`; specializing their finitely
+many coefficients to `ℝ` (`POLY.exists_ringHom_real`) gives a psd quartic form over `ℝ` that is
+not a sum of three squares, contradicting the case `R = ℝ`. -/
 theorem exists_sum_three_sq_of_mem_psdForms {f : MvPolynomial (Fin 3) R}
     (hf : f ∈ psdForms (Fin 3) R 4) :
     ∃ g : Fin 3 → MvPolynomial (Fin 3) R, (∀ i, (g i).IsHomogeneous 2) ∧ f = ∑ i, g i ^ 2 := by
@@ -317,6 +319,18 @@ theorem exists_sum_three_sq_of_mem_psdForms {f : MvPolynomial (Fin 3) R}
     posSemidef_of_mul_eq m' (fun j => map θ (b' j)) (fun j => map θ (d' j)) h₂'
   exact not_sum_sq_add_one_add_quadEqn_eq_zero (mem_psdForms.2 ⟨hFhom, hFpsd⟩)
     (fun j => map θ (a' j)) (fun α => map θ (u' α)) h₁'
+
+/-- **Positive definite ternary quartics.** Every ternary quartic form over a real closed field
+that is positive on `R³ ∖ {0}` is a sum of three squares of quadratic forms (Hilbert 1888;
+Pfister–Scheiderer, *An elementary proof of Hilbert's theorem on ternary quartics*, J. Algebra
+371 (2012)); a special case of `exists_sum_three_sq_of_mem_psdForms`. -/
+theorem exists_sum_three_sq_of_pos {f : MvPolynomial (Fin 3) R} (hf : f.IsHomogeneous 4)
+    (hpos : ∀ x : Fin 3 → R, x ≠ 0 → 0 < eval x f) :
+    ∃ g : Fin 3 → MvPolynomial (Fin 3) R, (∀ i, (g i).IsHomogeneous 2) ∧ f = ∑ i, g i ^ 2 := by
+  refine exists_sum_three_sq_of_mem_psdForms (mem_psdForms.2 ⟨hf, posSemidef_iff.2 fun x => ?_⟩)
+  rcases eq_or_ne x 0 with rfl | hx
+  · rw [MvPolynomial.eval_zero, MvPolynomial.constantCoeff_eq, hf.coeff_eq_zero (by simp)]
+  · exact (hpos x hx).le
 
 /-- **Hilbert's theorem on ternary quartics, sums of squares.** Over a real closed field, every
 psd ternary quartic form is a sum of squares (`exists_sum_three_sq_of_mem_psdForms`). -/

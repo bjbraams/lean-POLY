@@ -19,25 +19,32 @@ public import POLY.RealRoots.Normal
 import POLY.RealRoots.Descartes
 import TauCeti.Algebra.Polynomial.Homogenize
 import TauCeti.FieldTheory.RealClosure.AlgebraicClosed
+import Mathlib.Algebra.Order.CompleteField
 
 /-!
-# Real root isolation: the theorem of three circles and Vincent's theorem
+# Real root isolation: Descartes' bound on an interval and the theorem of three circles
 
 For `f ∈ R[x]` of degree `n` the *Möbius transform* `(γy + δ)ⁿ f((αy + β)/(γy + δ))` is again a
 polynomial in `y`. For `a < b` the transform `(1 + y)ⁿ f((a + by)/(1 + y))` maps the roots of `f`
 in `(a, b)` to the positive roots, and the number `V_{a,b}(f)` of sign variations of its
 coefficients bounds the number of roots of `f` in `(a, b)` (Descartes' bound on an interval;
 equivalently, `V_{a,b}(f)` is the number of sign variations of the Bernstein coefficients of `f`
-on `[a, b]`). This file states (synopsis item 7.8) that `V_{a,b}(f)` exceeds the number of
-roots in `(a, b)` by an even number, the theorem of three circles, its consequence that
-`V_{a,b}(f)` counts the roots for short intervals, and the termination of the bisection
-(Descartes) method of real root isolation over `ℝ`; and Vincent's theorem (synopsis item 7.9),
-on which the continued-fraction method of real root isolation rests.
+on `[a, b]`). This file states (synopsis item 7.8) that `V_{a,b}(f)` bounds the number of
+roots in `(a, b)` over every ordered field and exceeds it by an even number over a real closed
+field, the theorem of three circles, its consequence that `V_{a,b}(f)` counts the roots for
+short intervals, and the termination of the bisection (Descartes) method of real root isolation
+over archimedean ordered fields. Vincent's theorem (synopsis item 7.9) is in
+`POLY.RealRoots.Vincent`.
+
+The parity statement needs real closedness: for `f = x² - 2` over `ℚ` and `(a, b) = (0, 2)` the
+transform `2y² - 4y - 2` has one sign variation while `f` has no root in `ℚ`. The termination
+of the bisection method is proved over `ℝ` and transferred to an archimedean ordered field by
+its order embedding into `ℝ`; it fails over non-archimedean real closed fields, where two roots
+can be infinitely close.
 
 The complex roots of `f ∈ R[x]` over a real closed field `R` are the roots in
 `R[i] = QuadraticAlgebra R (-1) 0`, which TauCeti proves algebraically closed. Running-time
-bounds for the two isolation methods (in particular the Uspensky–Akritas bound on the number
-of continued-fraction steps) are not formalized.
+bounds for the bisection method are not formalized.
 
 ## Main definitions
 
@@ -48,13 +55,12 @@ of continued-fraction steps) are not formalized.
   circles circumscribe the two equilateral triangles on `[a, b]`.
 * `POLY.Polynomial.mobiusSector a b`: the region of `R[i]` that `x ↦ (x - a)/(b - x)` maps into
   the sector `B` of Basu–Pollack–Roy, Proposition 2.40.
-* `POLY.convergentNum`, `POLY.convergentDen`: numerators and denominators of the convergents
-  of a simple continued fraction.
 
 ## Main results
 
-* `POLY.Polynomial.exists_intervalSignVariations_eq_add_two_mul`: Descartes' bound on an
-  interval.
+* `POLY.Polynomial.countP_roots_le_intervalSignVariations`,
+  `POLY.Polynomial.exists_intervalSignVariations_eq_add_two_mul`: Descartes' bound on an
+  interval, over an ordered field and, with parity, over a real closed field.
 * `POLY.Polynomial.intervalSignVariations_eq_zero_of_diameterDisc`,
   `POLY.Polynomial.intervalSignVariations_eq_one_of_circumscribedDiscs`: the theorem of three
   circles.
@@ -64,14 +70,16 @@ of continued-fraction steps) are not formalized.
   `POLY.Polynomial.intervalSignVariations_eq_countP_of_separated`: for short intervals
   `V_{a,b}(f) ≤ 1` is the number of roots in `(a, b)`.
 * `POLY.Polynomial.exists_forall_intervalSignVariations_le_one`: termination of Descartes'
-  method over `ℝ`.
-* `POLY.Polynomial.vincent`, `POLY.Polynomial.vincent_countP_le_one`: Vincent's theorem.
+  method over an archimedean ordered field.
+* `POLY.Polynomial.exists_strictMono_ringHom_real`: the order embedding of an archimedean
+  ordered field into `ℝ`, used to transfer results proved over `ℝ`.
 
 ## Proofs
 
 The Möbius transform is the evaluation of the homogenization of `f` (TauCeti
 `Polynomial.aeval_homogenize_eq_sum` and `homogenize_multiset_prod_X_sub_C`), so its positive
 roots correspond to the roots of `f` in `(a, b)`; the interval Descartes bound then follows from
+Mathlib's `Polynomial.roots_countP_pos_le_signVariations` and, with parity, from
 `POLY.Polynomial.exists_signVariations_eq_countP_pos_add_two_mul`.
 
 The theorem of three circles follows Basu–Pollack–Roy, proof of Theorem 10.44. Over the
@@ -82,10 +90,12 @@ half-plane iff `x` lies outside the open disc with diameter `[a, b]`, and in the
 complement of the disc of radius `|b - a|` about `(a + b)/2`. The sign variations are then
 counted by `POLY.Polynomial.signVariations_eq_zero_of_forall_re_nonpos` and
 `POLY.Polynomial.signVariations_eq_countP_not_mem_sector` (Propositions 2.39, 2.40 and 2.44).
-For Vincent's theorem the transform by consecutive convergents is a rescaled
-`(1 + y)ⁿ f((c + dy)/(1 + y))` with `c = pₘ₋₁/qₘ₋₁`, `d = pₘ/qₘ` and `|d - c| = 1/(qₘ qₘ₋₁)`,
-which tends to `0`; the bound for short intervals then applies, as in the proof of termination of
-the bisection method.
+For termination of the bisection method the bound for short intervals applies once the
+subintervals are shorter than half the minimal distance between distinct complex roots. It is
+proved over `ℝ` and transferred to an archimedean ordered field `K` along Mathlib's order
+embedding
+`ConditionallyCompleteLinearOrderedField.inducedOrderRingHom K ℝ`, which keeps the sign
+variations (`POLY.Polynomial.intervalSignVariations_map`).
 
 ## References
 
@@ -93,8 +103,6 @@ the bisection method.
   2.40 and 2.44, pp. 47–49, Notation 10.25 and Proposition 10.27, p. 361, Proposition 10.32,
   p. 362, Theorem 10.44, p. 371, Corollary 10.45 and Remark 10.46, pp. 372–373,
   Algorithm 10.5, p. 379.
-* M. Mignotte, *Mathematics for Computer Algebra*, Theorem 5.6 (Vincent), pp. 202–204.
-* J. M. McNamee, *Numerical Methods for Roots of Polynomials, Part I*, Theorem 3.3.3, p. 56.
 -/
 
 public section
@@ -172,6 +180,13 @@ theorem mobiusTransform_map {S : Type*} [CommRing S] (φ : R →+* S) (hφ : Fun
     (mobiusTransform f α β γ δ).map φ = mobiusTransform (f.map φ) (φ α) (φ β) (φ γ) (φ δ) := by
   simp only [mobiusTransform_def, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_pow,
     Polynomial.map_add, map_C, map_X, natDegree_map_eq_of_injective hφ, coeff_map]
+
+/-- A strictly monotone ring homomorphism keeps the Descartes bound `V_{a,b}(f)`. -/
+theorem intervalSignVariations_map {S : Type*} [CommRing S] [LinearOrder S] {φ : R →+* S}
+    (hφ : StrictMono φ) (f : R[X]) (a b : R) :
+    intervalSignVariations (f.map φ) (φ a) (φ b) = intervalSignVariations f a b := by
+  rw [intervalSignVariations_def, intervalSignVariations_def, ← map_one φ,
+    ← mobiusTransform_map φ hφ.injective, signVariations_map hφ]
 
 end Transform
 
@@ -396,6 +411,15 @@ theorem countP_pos_roots_mobiusTransform (f : R[X]) {a b : R} (hab : a < b) :
   rw [hT, roots_mul (mul_ne_zero (prod_linear_ne_zero hab s) hTq), Multiset.countP_add,
     countP_pos_roots_prod_linear hab, Multiset.countP_eq_zero.2 fun y hy hy0 =>
       hevq y hy0.le ((mem_roots hTq).1 hy), add_zero]
+
+/-- **Descartes' bound on an interval, inequality.** For `a < b` in an ordered field, the number
+of roots of `f` in `(a, b)`, counted with multiplicity, is at most `V_{a,b}(f)`
+(Basu–Pollack–Roy, Proposition 10.27, p. 361). This follows from Mathlib's
+`Polynomial.roots_countP_pos_le_signVariations`. -/
+theorem countP_roots_le_intervalSignVariations (f : R[X]) {a b : R} (hab : a < b) :
+    f.roots.countP (fun x => a < x ∧ x < b) ≤ intervalSignVariations f a b := by
+  rw [intervalSignVariations_def, ← countP_pos_roots_mobiusTransform f hab]
+  exact roots_countP_pos_le_signVariations _
 
 variable [IsRealClosed R]
 
@@ -733,14 +757,17 @@ theorem exists_pos_forall_ne_le (s : Multiset (QuadraticAlgebra R (-1) 0)) :
 
 end RealClosed
 
-/-- **Termination of Descartes' method.** Let `f ∈ ℝ[x]` be squarefree and `a < b`. After
-finitely many bisections every subinterval has Descartes bound at most one: there is `N` such
-that `V_{c,d}(f) ≤ 1` for each of the `2ᴺ` intervals `[c, d]` of length `(b - a)/2ᴺ`
-subdividing `[a, b]`. Starting from the Cauchy interval `(-B, B)`, which contains all real
-roots, the bisection method therefore isolates the real roots of `f` in finitely many steps
-(Basu–Pollack–Roy, Remark 10.46, p. 373, and Algorithm 10.5, p. 379). -/
-theorem exists_forall_intervalSignVariations_le_one {f : ℝ[X]} (hf : Squarefree f) {a b : ℝ}
-    (hab : a < b) :
+/-- An archimedean ordered field embeds into `ℝ` by a strictly monotone ring homomorphism
+(Mathlib's `ConditionallyCompleteLinearOrderedField.inducedOrderRingHom`). This is used to
+transfer statements proved over `ℝ` to archimedean ordered fields. -/
+theorem exists_strictMono_ringHom_real (K : Type*) [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [Archimedean K] : ∃ φ : K →+* ℝ, StrictMono φ :=
+  let ψ := ConditionallyCompleteLinearOrderedField.inducedOrderRingHom K ℝ
+  ⟨ψ, ψ.monotone'.strictMono_of_injective (ψ : K →+* ℝ).injective⟩
+
+/-- Termination of Descartes' method over `ℝ`. -/
+private theorem exists_forall_intervalSignVariations_le_one_real {f : ℝ[X]} (hf : Squarefree f)
+    {a b : ℝ} (hab : a < b) :
     ∃ N : ℕ, ∀ k < 2 ^ N,
       intervalSignVariations f (a + k * (b - a) / 2 ^ N) (a + (k + 1) * (b - a) / 2 ^ N) ≤ 1 := by
   obtain ⟨ε, hε, hsep⟩ :=
@@ -764,176 +791,29 @@ theorem exists_forall_intervalSignVariations_le_one {f : ℝ[X]} (hf : Squarefre
     rw [hdc, e]
     exact hN.trans_le (hsep z hz w hw hzw)
 
-end Polynomial
-
-section ContinuedFraction
-
-/-- The numerators of the convergents of the simple continued fraction `[a₀; a₁, a₂, …]`, shifted
-by one: `convergentNum a (m + 1) = pₘ`, with `convergentNum a 0 = p₋₁ = 1`, `p₀ = a₀` and
-`pₘ₊₁ = aₘ₊₁ pₘ + pₘ₋₁`. -/
-def convergentNum (a : ℕ → ℕ) : ℕ → ℕ
-  | 0 => 1
-  | 1 => a 0
-  | m + 2 => a (m + 1) * convergentNum a (m + 1) + convergentNum a m
-
-/-- The denominators of the convergents of the simple continued fraction `[a₀; a₁, a₂, …]`,
-shifted by one: `convergentDen a (m + 1) = qₘ`, with `convergentDen a 0 = q₋₁ = 0`, `q₀ = 1` and
-`qₘ₊₁ = aₘ₊₁ qₘ + qₘ₋₁`. -/
-def convergentDen (a : ℕ → ℕ) : ℕ → ℕ
-  | 0 => 0
-  | 1 => 1
-  | m + 2 => a (m + 1) * convergentDen a (m + 1) + convergentDen a m
-
-@[simp] theorem convergentNum_zero (a : ℕ → ℕ) : convergentNum a 0 = 1 := (rfl)
-
-@[simp] theorem convergentNum_one (a : ℕ → ℕ) : convergentNum a 1 = a 0 := (rfl)
-
-theorem convergentNum_add_two (a : ℕ → ℕ) (m : ℕ) :
-    convergentNum a (m + 2) = a (m + 1) * convergentNum a (m + 1) + convergentNum a m :=
-  (rfl)
-
-@[simp] theorem convergentDen_zero (a : ℕ → ℕ) : convergentDen a 0 = 0 := (rfl)
-
-@[simp] theorem convergentDen_one (a : ℕ → ℕ) : convergentDen a 1 = 1 := (rfl)
-
-theorem convergentDen_add_two (a : ℕ → ℕ) (m : ℕ) :
-    convergentDen a (m + 2) = a (m + 1) * convergentDen a (m + 1) + convergentDen a m :=
-  (rfl)
-
-/-- The determinant formula `pₘ qₘ₋₁ - pₘ₋₁ qₘ = (-1)ᵐ⁺¹`. -/
-theorem convergentNum_mul_convergentDen_sub (a : ℕ → ℕ) (m : ℕ) :
-    (convergentNum a (m + 1) : ℤ) * convergentDen a m -
-        convergentNum a m * convergentDen a (m + 1) = (-1) ^ (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [convergentNum_add_two, convergentDen_add_two, pow_succ, ← ih]
-    push_cast
-    ring
-
-/-- If `aₘ ≥ 1` for `m ≥ 1`, then `qₘ ≥ 1` and `qₘ ≥ m`. -/
-theorem one_le_convergentDen_and_le (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) (m : ℕ) :
-    1 ≤ convergentDen a (m + 1) ∧ m ≤ convergentDen a (m + 1) := by
-  suffices h : ∀ m, (1 ≤ convergentDen a (m + 1) ∧ m ≤ convergentDen a (m + 1)) ∧
-      (1 ≤ convergentDen a (m + 2) ∧ m + 1 ≤ convergentDen a (m + 2)) from (h m).1
-  intro m
-  induction m with
-  | zero =>
-    have h2 : convergentDen a 2 = a 1 := by simp [convergentDen_add_two]
-    have := ha 0
-    simp only [zero_add, convergentDen_one, h2] at this ⊢
-    omega
-  | succ m ih =>
-    obtain ⟨⟨h1, -⟩, h3, h4⟩ := ih
-    refine ⟨⟨h3, h4⟩, ?_⟩
-    have e : convergentDen a (m + 1 + 2) =
-        a (m + 2) * convergentDen a (m + 2) + convergentDen a (m + 1) :=
-      convergentDen_add_two a (m + 1)
-    have h5 : convergentDen a (m + 2) ≤ a (m + 2) * convergentDen a (m + 2) :=
-      Nat.le_mul_of_pos_left _ (ha (m + 1))
-    rw [e]
-    omega
-
-end ContinuedFraction
-
-namespace Polynomial
-
-/-- For all large `m` the interval between consecutive convergents `pₘ₋₁/qₘ₋₁` and `pₘ/qₘ` is
-nondegenerate and shorter than half the distance between any two distinct roots of `f` in
-`ℝ[i]`. -/
-private theorem vincent_aux (f : ℝ[X]) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) :
-    ∃ M, ∀ m ≥ M, 0 < (convergentDen a m : ℝ) ∧ 0 < (convergentDen a (m + 1) : ℝ) ∧
-      (convergentNum a m : ℝ) / convergentDen a m ≠
-        (convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1) ∧
-      ∀ z ∈ (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots,
-        ∀ w ∈ (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots, z ≠ w →
-          4 * ((convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1) -
-            (convergentNum a m : ℝ) / convergentDen a m) ^ 2 <
-            (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
-  obtain ⟨ε, hε, hsep⟩ :=
-    exists_pos_forall_ne_le (f.map (algebraMap ℝ (QuadraticAlgebra ℝ (-1) 0))).roots
-  obtain ⟨M₀, hM₀⟩ := exists_nat_gt (4 / ε)
-  refine ⟨M₀ + 1, fun m hm => ?_⟩
-  obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  have hq' := one_le_convergentDen_and_le a ha m
-  have hq := one_le_convergentDen_and_le a ha (m + 1)
-  have hQ'1 : (1 : ℝ) ≤ convergentDen a (m + 1) := by exact_mod_cast hq'.1
-  have hQ1 : (M₀ : ℝ) + 1 ≤ convergentDen a (m + 1 + 1) := by
-    exact_mod_cast (show M₀ + 1 ≤ _ by omega)
-  have hD : ((convergentNum a (m + 1 + 1) : ℝ) * convergentDen a (m + 1) -
-      convergentNum a (m + 1) * convergentDen a (m + 1 + 1)) ^ 2 = 1 := by
-    have h := convergentNum_mul_convergentDen_sub a (m + 1)
-    have h2 : ((convergentNum a (m + 1 + 1) : ℤ) * convergentDen a (m + 1) -
-        convergentNum a (m + 1) * convergentDen a (m + 1 + 1)) ^ 2 = 1 := by
-      rw [h, ← pow_mul, (Even.mul_left even_two _).neg_one_pow]
-    have h3 := congrArg (Int.cast : ℤ → ℝ) h2
-    push_cast at h3
-    exact h3
-  set Q : ℝ := ((convergentDen a (m + 1 + 1) : ℕ) : ℝ)
-  set Q' : ℝ := ((convergentDen a (m + 1) : ℕ) : ℝ)
-  set P : ℝ := ((convergentNum a (m + 1 + 1) : ℕ) : ℝ)
-  set P' : ℝ := ((convergentNum a (m + 1) : ℕ) : ℝ)
-  have hQ : 0 < Q := by linarith [(Nat.cast_nonneg M₀ : (0 : ℝ) ≤ M₀)]
-  have hQ' : 0 < Q' := by linarith
-  have hdc : (P / Q - P' / Q') ^ 2 = 1 / (Q * Q') ^ 2 := by
-    rw [div_sub_div _ _ hQ.ne' hQ'.ne', div_pow, show P * Q' - Q * P' = P * Q' - P' * Q by ring,
-      hD]
-  have hQQ : Q ≤ (Q * Q') ^ 2 := by
-    have h1 : Q ≤ Q * Q' := by nlinarith
-    have h2 : 1 ≤ Q * Q' := by nlinarith
-    nlinarith
-  have hlt : 4 * (P / Q - P' / Q') ^ 2 < ε := by
-    rw [hdc]
-    have h1 : 4 / ε < Q := by linarith
-    rw [div_lt_iff₀ hε] at h1
-    rw [mul_one_div, div_lt_iff₀ (by positivity)]
-    nlinarith
-  refine ⟨hQ', hQ, fun h => ?_, fun z hz w hw hzw => hlt.trans_le (hsep z hz w hw hzw)⟩
-  rw [h, sub_self, zero_pow two_ne_zero] at hdc
-  exact (one_div_pos.2 (by positivity)).ne hdc
-
-/-- **Vincent's theorem.** Let `f ∈ ℝ[x]` be squarefree, let `a₀ ≥ 0` and `a₁, a₂, … ≥ 1` be
-integers, and let `pₘ/qₘ` be the convergents of `[a₀; a₁, a₂, …]`. Then for all sufficiently
-large `m` the polynomial `(qₘy + qₘ₋₁)ⁿ f((pₘy + pₘ₋₁)/(qₘy + qₘ₋₁))` has at most one sign
-variation (Mignotte, Theorem 5.6, pp. 202–204; McNamee, Theorem 3.3.3, p. 56). -/
-theorem vincent {f : ℝ[X]} (hf : Squarefree f) (a : ℕ → ℕ) (ha : ∀ m, 1 ≤ a (m + 1)) :
-    ∃ M, ∀ m ≥ M,
-      (mobiusTransform f (convergentNum a (m + 1)) (convergentNum a m)
-        (convergentDen a (m + 1)) (convergentDen a m)).signVariations ≤ 1 := by
-  obtain ⟨M, hM⟩ := vincent_aux f a ha
-  refine ⟨M, fun m hm => ?_⟩
-  obtain ⟨hQ', hQ, hcd, hsep⟩ := hM m hm
-  rw [mobiusTransform_eq_C_mul_comp f _ _ hQ.ne' hQ'.ne',
-    signVariations_C_mul_comp_C_mul_X _ (pow_ne_zero _ hQ'.ne') (div_pos hQ hQ'),
-    ← intervalSignVariations_def]
-  exact intervalSignVariations_le_one_of_separated hf hcd hsep
-
-/-- **Vincent's theorem, root count.** Under the hypotheses of `vincent`, for all sufficiently
-large `m` the open interval between `pₘ₋₁/qₘ₋₁` and `pₘ/qₘ` contains at most one root of `f`,
-counted with multiplicity (Mignotte, Theorem 5.6, pp. 202–204). -/
-theorem vincent_countP_le_one {f : ℝ[X]} (hf : Squarefree f) (a : ℕ → ℕ)
-    (ha : ∀ m, 1 ≤ a (m + 1)) :
-    ∃ M, ∀ m ≥ M, f.roots.countP (fun x =>
-      min ((convergentNum a m : ℝ) / convergentDen a m)
-          ((convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1)) < x ∧
-        x < max ((convergentNum a m : ℝ) / convergentDen a m)
-          ((convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1))) ≤ 1 := by
-  obtain ⟨M, hM⟩ := vincent_aux f a ha
-  refine ⟨M, fun m hm => ?_⟩
-  obtain ⟨-, -, hcd, hsep⟩ := hM m hm
-  set c : ℝ := (convergentNum a m : ℝ) / convergentDen a m
-  set d : ℝ := (convergentNum a (m + 1) : ℝ) / convergentDen a (m + 1)
-  have hlt : min c d < max c d := min_lt_max.2 hcd
-  have hsq : (max c d - min c d) ^ 2 = (d - c) ^ 2 := by
-    rcases le_total c d with h | h
-    · rw [max_eq_right h, min_eq_left h]
-    · rw [max_eq_left h, min_eq_right h]
-      ring
-  obtain ⟨k, hk⟩ := exists_intervalSignVariations_eq_add_two_mul f hlt
-  have := intervalSignVariations_le_one_of_separated hf hlt.ne fun z hz w hw hzw => by
-    rw [hsq]
-    exact hsep z hz w hw hzw
-  omega
+/-- **Termination of Descartes' method.** Let `f` be a squarefree polynomial over an archimedean
+ordered field `K` (for instance `ℚ` or `ℝ`) and `a < b`. After finitely many bisections every
+subinterval has Descartes bound at most one: there is `N` such that `V_{c,d}(f) ≤ 1` for each
+of the `2ᴺ` intervals `[c, d]` of length `(b - a)/2ᴺ` subdividing `[a, b]` (indeed for every
+interval `[a + k(b - a)/2ᴺ, a + (k + 1)(b - a)/2ᴺ]`, `k ∈ K`, `k < 2ᴺ`). Starting from the
+Cauchy interval `(-B, B)`, the bisection method therefore isolates the real roots of `f` by
+intervals with endpoints in `K` in finitely many steps (Basu–Pollack–Roy, Remark 10.46, p. 373,
+and Algorithm 10.5, p. 379). The proof embeds `K` into `ℝ` in order (Mathlib's
+`ConditionallyCompleteLinearOrderedField.inducedOrderRingHom`). Over a non-archimedean real
+closed field the statement fails: for an infinitesimal `ε > 0`, `f = (x - ε)(x - 2ε)` and
+`[a, b] = [0, 1]`, the interval `(0, 1/2ᴺ)` contains both roots for every `N`. -/
+theorem exists_forall_intervalSignVariations_le_one {K : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [Archimedean K] {f : K[X]} (hf : Squarefree f) {a b : K}
+    (hab : a < b) :
+    ∃ N : ℕ, ∀ k < 2 ^ N,
+      intervalSignVariations f (a + k * (b - a) / 2 ^ N) (a + (k + 1) * (b - a) / 2 ^ N) ≤ 1 := by
+  obtain ⟨φ, hφ⟩ := exists_strictMono_ringHom_real K
+  have hfφ : Squarefree (f.map φ) := (PerfectField.separable_iff_squarefree.2 hf).map.squarefree
+  obtain ⟨N, hN⟩ := exists_forall_intervalSignVariations_le_one_real hfφ (hφ hab)
+  refine ⟨N, fun k hk => ?_⟩
+  have h := hN (φ k) (by simpa [map_ofNat φ 2] using hφ hk)
+  rw [← intervalSignVariations_map hφ]
+  simpa [map_ofNat φ 2] using h
 
 end Polynomial
 

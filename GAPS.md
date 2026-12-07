@@ -207,23 +207,24 @@ Sources: [mathematical synopsis](SYNOPSIS.md#3-unique-factorization-content-and-
 * **3.7. Squarefree decomposition.** Every monic $f\in F[x]$ of degree $\ge1$ can be written
   uniquely as $f=g_1g_2^2\cdots g_m^m$ with $g_1,\ldots,g_m$ monic, squarefree and pairwise
   coprime and $g_m\ne1$; $g_i$ is the product of the monic irreducible factors of $f$ of
-  multiplicity exactly $i$. If $\mathop{\mathrm{char}}F=0$, then
-  $\gcd(f,f')=g_2g_3^2\cdots g_m^{m-1}$, the squarefree part of $f$ is
+  multiplicity exactly $i$. If $\mathop{\mathrm{char}}F=0$ or $\mathop{\mathrm{char}}F>\deg f$,
+  then $\gcd(f,f')=g_2g_3^2\cdots g_m^{m-1}$, the squarefree part of $f$ is
   $f/\gcd(f,f')=g_1\cdots g_m$, and Yun's algorithm computes the $g_i$ by gcds alone: with
   $u=\gcd(f,f')$, $v_1=f/u$, $w_1=f'/u$ and, for $i\ge1$, $g_i=\gcd(v_i,w_i-v_i')$,
   $v_{i+1}=v_i/g_i$, $w_{i+1}=(w_i-v_i')/g_i$, until $v_{m+1}=1$. The libraries supply
   normalized factorizations, squarefreeness, the radical, and in characteristic $0$ the roots of
   $\gcd(f,f')$ over a splitting field. The selected gap is existence and uniqueness of the
-  decomposition, the formula for $\gcd(f,f')$ in characteristic $0$, and the correctness of
+  decomposition, the formula for $\gcd(f,f')$ under this hypothesis, and the correctness of
   Yun's recursion (the invariants $v_i=g_i\cdots g_m$ and $w_i-v_i'=g_i\,(v_i/g_i)\,
   \sum_{j\ge i}(j-i)g_j'/g_j$, from which $g_i=\gcd(v_i,w_i-v_i')$ follows).
 
 * **3.8. Mason–Stothers theorem.** Let $a,b,c\in F[x]$ be coprime with $a+b+c=0$, and assume
   that $a',b',c'$ are not all $0$. Then $\max(\deg a,\deg b,\deg c)\le n_0(abc)-1$, where
-  $n_0(abc)$ is the number of distinct roots of $abc$ in $\overline F$. In characteristic $0$:
-  if $u,v,w\in F[x]$ are coprime and not all constant, then $u^n+v^n=w^n$ forces $n\le2$; and
-  if $f,g\in F[x]$ are coprime and nonconstant, then $\deg(f^3-g^2)\ge\frac12\deg f+1$, with
-  equality for $f=x^2+2$, $g=x^3+3x$ (Davenport's inequality). Mathlib proves the bound with
+  $n_0(abc)$ is the number of distinct roots of $abc$ in $\overline F$. If $n\ne0$ in $F$ and
+  $u,v,w\in F[x]$ are coprime and not all constant, then $u^n+v^n=w^n$ forces $n\le2$; and if
+  $2,3\ne0$ in $F$ and $f,g\in F[x]$ are coprime and nonconstant, then
+  $\deg(f^3-g^2)\ge\frac12\deg f+1$, with equality for $f=x^2+2$, $g=x^3+3x$ when $3\ne0$ in
+  $F$ (Davenport's inequality). Mathlib proves the bound with
   $\deg\mathop{\mathrm{rad}}(abc)$ in place of $n_0(abc)$ for nonzero $a,b,c$, and Fermat's
   equation for nonzero $u,v,w$ and $n\ge3$ invertible in $F$; TauCeti shows that the radical
   is separable over a perfect field, so that its degree is $n_0$ there. The selected gap is the
@@ -454,7 +455,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-real-roots-counting-and-isolation
   $\mathrm{Der}(f)=(f,f',\ldots,f^{(n)})$. For $a<b$ in $R\cup\{\pm\infty\}$ the number
   $\mathrm{Var}(\mathrm{Der}(f);a)-\mathrm{Var}(\mathrm{Der}(f);b)$ is at least the number of
   roots of $f$ in $(a,b]$ counted with multiplicity, the difference is even, and equality holds
-  if all roots of $f$ in $R[i]$ lie in $R$. The libraries supply sign variations of lists,
+  if all roots of $f$ in $R[i]$ lie in $R$. The inequality holds for $f$ over any ordered field,
+  counting the roots in that field. The libraries supply sign variations of lists,
   one-sided signs of polynomials at a point and the sign behaviour at roots over real closed
   fields, and Descartes' inequality; the theorem itself is absent.
 
@@ -486,9 +488,10 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-real-roots-counting-and-isolation
   $[0,1]$. The first sentence follows from item 7.3 by the Möbius substitution, but the
   three-circles theorem and the termination of Descartes' method are absent; the selection is
   the theorem of three circles with its consequence for $V_{a,b}$ and the termination statement
-  over $\mathbb R$.
+  over an archimedean ordered field.
 
-* **7.9. Vincent's theorem.** Let $f\in\mathbb R[x]$ be squarefree of degree $n\ge1$, let
+* **7.9. Vincent's theorem.** Let $K$ be an archimedean ordered field and $f\in K[x]$
+  squarefree of degree $n\ge1$, let
   $a_0\ge0$ and $a_1,a_2,\ldots\ge1$ be integers, and let $p_m/q_m$ be the convergents of
   $[a_0;a_1,a_2,\ldots]$ with $p_{-1}=1$, $q_{-1}=0$. Then for all sufficiently large $m$ the
   polynomial $(q_my+q_{m-1})^nf((p_my+p_{m-1})/(q_my+q_{m-1}))$ has at most one sign variation,
@@ -1181,7 +1184,9 @@ Sources: [mathematical synopsis](SYNOPSIS.md#15-positive-polynomials-and-sums-of
   ideal containing $I$; in particular $I=\mathcal I(Z(I))$ iff $I$ is real. TauCeti supplies
   quantifier elimination over $\mathbb R$ and the transfer of univariate roots along
   homomorphisms of real closed fields; the multivariate transfer and the real Nullstellensatz
-  are absent.
+  are absent. The formalization extends the projection theorem and quantifier elimination with
+  parameters to every ordered real closed field
+  ([Semialgebraic](POLY/Semialgebraic.lean)).
 
 * **15.8. Schmüdgen's theorem.** Let $S\subset\mathbb R[x_1,\ldots,x_n]$ be finite with $K_S$
   compact, with $K_S$ and $T_S$ as in item 15.6. If $f>0$ on $K_S$ then $f\in T_S$. Moreover
@@ -1370,16 +1375,16 @@ Sources: [mathematical synopsis](SYNOPSIS.md#17-composition-and-decomposition-of
 
 * **17.7. Commuting polynomials.** Two polynomials commute if $f\circ g=g\circ f$; for linear
   $\lambda$ the pair $(\lambda^{-1}\circ f\circ\lambda,\lambda^{-1}\circ g\circ\lambda)$ is
-  conjugate to $(f,g)$. (a) Let $n\ge2$ and $k\ge1$. The polynomials of degree $k$ in
-  $\mathbb C[x]$ that commute with $x^n$ are $\varepsilon x^k$ with $\varepsilon^{n-1}=1$; those
+  conjugate to $(f,g)$. Let $K$ be a field of characteristic $0$. (a) Let $n\ge2$ and $k\ge1$.
+  The polynomials of degree $k$ in $K[x]$ that commute with $x^n$ are $\varepsilon x^k$ with $\varepsilon^{n-1}=1$; those
   that commute with $T_n$ are $T_k$ if $n$ is even and $\pm T_k$ if $n$ is odd. (b) If
-  $(p_j)_{j\ge1}$ are pairwise commuting polynomials in $\mathbb C[x]$ with $\deg p_j=j$, then
+  $(p_j)_{j\ge1}$ are pairwise commuting polynomials in $K[x]$ with $\deg p_j=j$, then
   for some linear $\lambda$ either $p_j=\lambda^{-1}\circ x^j\circ\lambda$ for all $j$ or
-  $p_j=\lambda^{-1}\circ T_j\circ\lambda$ for all $j$. (c) (Ritt) If $f,g\in\mathbb C[x]$
-  commute, with $\deg f=m\ge2$ and $\deg g=n\ge2$, then $(f,g)$ is conjugate to
+  $p_j=\lambda^{-1}\circ T_j\circ\lambda$ for all $j$. (c) (Ritt) If $K$ is
+  algebraically closed and $f,g\in K[x]$ commute, with $\deg f=m\ge2$ and $\deg g=n\ge2$, then $(f,g)$ is conjugate to
   $(x^m,\varepsilon x^n)$ with $\varepsilon^{m-1}=1$, to $(\sigma T_m,\tau T_n)$ with
   $\sigma,\tau\in\{\pm1\}$ and $\sigma^{n-1}=\tau^{m-1}$, or to
-  $(\varepsilon_1R^{\circ k},\varepsilon_2R^{\circ l})$ with $R=xP(x^q)$, $P\in\mathbb C[x]$,
+  $(\varepsilon_1R^{\circ k},\varepsilon_2R^{\circ l})$ with $R=xP(x^q)$, $P\in K[x]$,
   $q\ge1$ and $\varepsilon_1^q=\varepsilon_2^q=1$; conversely all such pairs commute. Mathlib
   has $T_m\circ T_n=T_{mn}$, which gives the commutation of Chebyshev polynomials. The selected
   gap is the whole statement. Parts (a) and (b) are algebraic: the coefficients of a polynomial

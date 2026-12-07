@@ -253,8 +253,8 @@ number of distinct roots of $f$ in $\overline F$.
 * **3.7. Squarefree decomposition.** Every monic $f\in F[x]$ of degree $\ge1$ can be written
   uniquely as $f=g_1g_2^2\cdots g_m^m$ with $g_1,\ldots,g_m$ monic, squarefree and pairwise
   coprime and $g_m\ne1$; $g_i$ is the product of the monic irreducible factors of $f$ of
-  multiplicity exactly $i$. If $\mathop{\mathrm{char}}F=0$, then
-  $\gcd(f,f')=g_2g_3^2\cdots g_m^{m-1}$, the squarefree part of $f$ is
+  multiplicity exactly $i$. If $\mathop{\mathrm{char}}F=0$ or $\mathop{\mathrm{char}}F>\deg f$,
+  then $\gcd(f,f')=g_2g_3^2\cdots g_m^{m-1}$, the squarefree part of $f$ is
   $f/\gcd(f,f')=g_1\cdots g_m$, and **Yun's algorithm** computes the $g_i$ by gcds alone: with
   $u=\gcd(f,f')$, $v_1=f/u$, $w_1=f'/u$ and, for $i\ge1$,
   $$g_i=\gcd(v_i,\,w_i-v_i'),\qquad v_{i+1}=v_i/g_i,\qquad w_{i+1}=(w_i-v_i')/g_i,$$
@@ -266,10 +266,12 @@ number of distinct roots of $f$ in $\overline F$.
   Then
   $$\max(\deg a,\deg b,\deg c)\le n_0(abc)-1.$$
   The hypothesis on the derivatives is needed: in characteristic $p$,
-  $x^p+1-(x+1)^p=0$. Consequences in characteristic $0$: (**Fermat's equation for
-  polynomials**) if $u,v,w\in F[x]$ are coprime and not all constant, then $u^n+v^n=w^n$
-  forces $n\le2$; (**Davenport's inequality**) if $f,g\in F[x]$ are coprime and nonconstant, then
-  $\deg(f^3-g^2)\ge\frac12\deg f+1$, with equality for $f=x^2+2$, $g=x^3+3x$.
+  $x^p+1-(x+1)^p=0$. Consequences: (**Fermat's equation for polynomials**) if $n\ne0$ in $F$
+  and $u,v,w\in F[x]$ are coprime and not all constant, then $u^n+v^n=w^n$ forces $n\le2$;
+  (**Davenport's inequality**) if $2,3\ne0$ in $F$ and $f,g\in F[x]$ are coprime and
+  nonconstant, then $\deg(f^3-g^2)\ge\frac12\deg f+1$, with equality for $f=x^2+2$,
+  $g=x^3+3x$ when $3\ne0$ in $F$. The hypotheses on $F$ are needed: $x^n+1=(x+1)^n$ for $n=p$
+  odd or $n=4$, $p=2$; $(x^2)^3-(x^3+1)^2=1$ for $p=2$; $(x^2+1)^3-(x^3)^2=1$ for $p=3$.
 
 ## 4. Resultants, discriminants and subresultants
 
@@ -636,7 +638,9 @@ P_j)$, stopped at the last nonzero term, which is a greatest common divisor of $
   Then $\mathrm{Var}(\mathrm{Der}(f);a,b)\ge\mathrm{num}(f;(a,b])$ and the difference is even.
   If all roots of $f$ in $C$ lie in $R$, equality holds. Descartes' rule (item 7.3) is the case
   $a=0$, $b=+\infty$, since $\mathrm{Var}(\mathrm{Der}(f);0)=\mathrm{Var}(f)$ and
-  $\mathrm{Var}(\mathrm{Der}(f);+\infty)=0$.
+  $\mathrm{Var}(\mathrm{Der}(f);+\infty)=0$. The inequality holds for $f$ over any ordered
+  field, counting the roots in that field; the parity statement needs a real closed field: for
+  $f=x^2-2$ over $\mathbb Q$, $a=0$, $b=2$, the difference is $1$ and there is no root.
 
 * **7.5. Sturm's theorem.** Let $f\in R[x]$ be nonzero and let $a<b$ be elements of
   $R\cup\{\pm\infty\}$ that are not roots of $f$. Then $\mathrm{Var}(\mathrm{SRemS}(f,f');a,b)$
@@ -687,12 +691,13 @@ P_j)$, stopped at the last nonzero term, which is a greatest common divisor of $
   equilateral triangles on $[a,b]$), then $V_{a,b}(f)=1$. Consequently, if $f(a)f(b)\ne0$ and
   $2(b-a)$ is smaller than the minimal distance between two roots of $f$ in $C$, then
   $V_{a,b}(f)\in\{0,1\}$ and $V_{a,b}(f)$ is the number of roots of $f$ in $(a,b)$. Hence, if
-  $R=\mathbb R$ and $f$ is squarefree, starting from the interval $(-B,B)$ of item 7.2, discarding
-  intervals with $V_{a,b}=0$, keeping those with $V_{a,b}=1$ and bisecting those with $V_{a,b}\ge2$
-  (testing the midpoints separately) isolates the real roots of $f$ in finitely many steps
-  (**Descartes' method** of real root isolation).
+  $R$ is archimedean and $f$ is squarefree, starting from the interval $(-B,B)$ of item 7.2,
+  discarding intervals with $V_{a,b}=0$, keeping those with $V_{a,b}=1$ and bisecting those with
+  $V_{a,b}\ge2$ (testing the midpoints separately) isolates the real roots of
+  $f$ in finitely many steps (**Descartes' method** of real root isolation).
 
-* **7.9. Vincent's theorem.** Let $f\in\mathbb R[x]$ be squarefree of degree $n\ge1$, let
+* **7.9. Vincent's theorem.** Let $K$ be an archimedean ordered field (for example $\mathbb R$
+  or $\mathbb Q$), and let $f\in K[x]$ be squarefree of degree $n\ge1$, let
   $a_0\ge0$ and $a_1,a_2,\ldots\ge1$ be integers, and let $p_m/q_m$ be the convergents of the
   continued fraction $[a_0;a_1,a_2,\ldots]$ (with $p_{-1}=1$, $q_{-1}=0$). Then for all
   sufficiently large $m$ the polynomial
@@ -1740,18 +1745,23 @@ $D_1(x,a)=x$, $D_n(x,a)=xD_{n-1}(x,a)-aD_{n-2}(x,a)$.
 * **17.7. Commuting polynomials.** Two polynomials **commute** if $f\circ g=g\circ f$; for linear
   $\lambda$ the pair $(\lambda^{-1}\circ f\circ\lambda,\lambda^{-1}\circ g\circ\lambda)$ is
   **conjugate** to $(f,g)$ and commutes if $(f,g)$ does.
-  (a) Let $n\ge2$ and $k\ge1$. The polynomials of degree $k$ in $\mathbb C[x]$ that commute with
+  Let $K$ be a field of characteristic $0$.
+  (a) Let $n\ge2$ and $k\ge1$. The polynomials of degree $k$ in $K[x]$ that commute with
   $x^n$ are $\varepsilon x^k$ with $\varepsilon^{n-1}=1$; those that commute with $T_n$ are $T_k$
   if $n$ is even and $\pm T_k$ if $n$ is odd.
-  (b) If $(p_j)_{j\ge1}$ are pairwise commuting polynomials in $\mathbb C[x]$ with
+  (b) If $(p_j)_{j\ge1}$ are pairwise commuting polynomials in $K[x]$ with
   $\deg p_j=j$, then for some linear $\lambda$ either $p_j=\lambda^{-1}\circ x^j\circ\lambda$ for
   all $j$ or $p_j=\lambda^{-1}\circ T_j\circ\lambda$ for all $j$.
-  (c) (**Ritt.**) Let $f,g\in\mathbb C[x]$ commute, with $\deg f=m\ge2$ and $\deg g=n\ge2$. Then
+  (c) (**Ritt.**) Let $K$ be algebraically closed and let $f,g\in K[x]$ commute, with
+  $\deg f=m\ge2$ and $\deg g=n\ge2$. Then
   $(f,g)$ is conjugate to one of: $(x^m,\varepsilon x^n)$ with $\varepsilon^{m-1}=1$;
   $(\sigma T_m,\tau T_n)$ with $\sigma,\tau\in\{1,-1\}$ and $\sigma^{n-1}=\tau^{m-1}$;
   $(\varepsilon_1R^{\circ k},\varepsilon_2R^{\circ l})$ where $R=xP(x^q)$ for some
-  $P\in\mathbb C[x]$ and $q\ge1$, $R^{\circ k}$ is the $k$-fold iterate of $R$, and
-  $\varepsilon_1^q=\varepsilon_2^q=1$. Conversely, all pairs of these three kinds commute.
+  $P\in K[x]$ and $q\ge1$, $R^{\circ k}$ is the $k$-fold iterate of $R$, and
+  $\varepsilon_1^q=\varepsilon_2^q=1$. Conversely, all pairs of these three kinds commute. For
+  commuting $f,g$ over a field of characteristic $0$ that is not algebraically closed the
+  conjugation is in general only over the algebraic closure: $x^2+1$ commutes with itself, but
+  every pair in the list has a rational fixed point, so it is not conjugate over $\mathbb Q$.
 
 * **17.8. Indecomposability and the separated difference (Fried).** Let $f\in F[x]$ have degree
   $n\ge2$, and let $\mathop{\mathrm{char}}F=0$ or $\mathop{\mathrm{char}}F>n$. The following
@@ -1931,7 +1941,8 @@ Item 3.7 is von zur Gathen–Gerhard, Algorithm 14.19 and Theorem 14.20 (squaref
 characteristic 0), p. 394, Algorithm 14.21 (Yun's algorithm) and Lemma 14.22, p. 395, and
 Theorem 14.23, p. 396, together with Winkler, §4.4, p. 102 (squarefree factorization), and
 Mignotte (1992), Ch. 6, §3, pp. 245–246 (the methods of Tobey–Horowitz, Musser and Yun). Yun's
-algorithm was checked by computation.
+algorithm was checked by computation. The range char F > deg f is not
+stated in these references; the formalization covers it.
 
 Item 3.8 is Lang, §IV.7, Theorem 7.1 (Mason–Stothers), p. 194, stated over an algebraically
 closed field of characteristic 0, and the consequences on p. 195 (Fermat's equation for
@@ -1941,6 +1952,9 @@ p. 156. The version over an arbitrary field with the hypothesis that a′, b′,
 zero was not located in the local references; it was checked by computation in characteristics
 2, 3 and 5 (2740 cases), and the hypothesis is needed (xᵖ + 1 − (x+1)ᵖ = 0). The equality case
 f = x² + 2, g = x³ + 3x of Davenport's inequality (f³ − g² = 3x² + 8) was checked by computation.
+The forms of Fermat's equation and Davenport's inequality in positive characteristic, with the
+hypotheses n ≠ 0 and 2, 3 ≠ 0, were not located in the local references; the formalization
+covers them.
 
 ### 4. Resultants, discriminants and subresultants
 

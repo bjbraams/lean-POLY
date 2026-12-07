@@ -19,10 +19,11 @@ public import POLY.Positivity.HilbertTransfer
 
 Let `R` be a real closed field. Hilbert's theorem (1888, synopsis item 15.2) states that every
 psd form of even degree `d` in `n` variables is a sum of squares exactly when `n ≤ 2`, or
-`d = 2`, or `(n, d) = (3, 4)`; over `ℝ` a psd ternary quartic is even a sum of three squares of
-quadratic forms. Homogenization `x₀ᵈ f(x/x₀)` (`POLY.Positivity.Homogenize`) transfers psd and
-sos between polynomials of degree at most `d` in `n - 1` variables and forms of degree `d` in
-`n` variables, which gives the corresponding statement for polynomials.
+`d = 2`, or `(n, d) = (3, 4)`; a psd ternary quartic is even a sum of three squares of
+quadratic forms (`POLY.MvPolynomial.exists_sum_three_sq_of_mem_psdForms`). Homogenization
+`x₀ᵈ f(x/x₀)` (`POLY.Positivity.Homogenize`) transfers psd and sos between polynomials of degree
+at most `d` in `n - 1` variables and forms of degree `d` in `n` variables, which gives the
+corresponding statement for polynomials.
 
 ## Main results
 
