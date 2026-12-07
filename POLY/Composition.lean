@@ -35,6 +35,7 @@ public import POLY.Composition.RittSecondNecessity
 public import POLY.Composition.RittSecondTame
 public import POLY.Composition.RittWild
 public import POLY.Composition.RittWildBasic
+public import POLY.Composition.RittWildBranch
 public import POLY.Composition.RittWildCount
 public import POLY.Composition.RittWildDickson
 public import POLY.Composition.RittWildExceptional
