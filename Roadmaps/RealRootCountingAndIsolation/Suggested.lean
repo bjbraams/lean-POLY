@@ -13,7 +13,7 @@ carry a Lean name, each with every conclusion the README attaches to it, togethe
 definitions their statements need.
 
 The headline theorems, each with `sorry`, are the two characterizations of real closed fields
-`isRealClosed_iff_hasPolynomialIntermediateValue` and `isRealClosed_iff_isSemireal_and_maximal`;
+`isRealClosed_iff_forall_exists_isRoot_Ioo` and `isRealClosed_iff_isSemireal_and_maximal`;
 Descartes' rule `exists_signVariations_eq_countP_pos_add_two_mul` with the parity criterion
 `even_countP_pos_roots_iff` and the split case
 `signVariations_eq_countP_pos_of_card_roots_eq_natDegree`; the Budan–Fourier theorem
@@ -25,24 +25,28 @@ Hermite's theorem `rank_hermiteMatrix` and `sigPos_sigNeg_hermiteMatrix` with th
 `exists_forall_intervalSignVariations_le_one`; and Vincent's theorem `vincent`. The other
 statements with `sorry` are the steps and variants these rest on: the parity of sign variations of
 a list, the reflection bound, the values and one-sided variations of the Fourier sequence, the
-half-line and exact forms of Budan–Fourier, the semidefinite and definite criteria, the Bernstein
-coefficients, the roots of the interval transform, the change of ring, normal polynomials and the
-sector, short intervals, and the isolation by convergents.
+half-line and exact forms of Budan–Fourier, the entries of Hermite's matrix as power sums, the
+determinant of the Horner matrix, the semidefinite and definite criteria, the Bernstein basis and
+the Bernstein coefficients, the roots of the interval transform, the change of ring, normal
+polynomials and the sector, short intervals, and the isolation by convergents.
 
-Four statements are proved here and are not targets: the API lemmas `fourierSequence_eq_cons` and
-`eval_mobiusTransform`, and Descartes' bound on an interval
+Five statements are proved here and are not targets: the API lemmas `fourierSequence_eq_cons`,
+`eval_homographicTransform` and `bernsteinBasis_eq_comp`, and Descartes' bound on an interval
 `countP_roots_Ioo_le_intervalSignVariations` with its parity
 `exists_intervalSignVariations_eq_countP_add_two_mul`, which are derived from the admitted
-`countP_pos_roots_mobiusTransform`, Mathlib's `Polynomial.roots_countP_pos_le_signVariations` and
-the admitted `exists_signVariations_eq_countP_pos_add_two_mul`.
+`countP_pos_roots_homographicTransform`, Mathlib's
+`Polynomial.roots_countP_pos_le_signVariations` and the admitted
+`exists_signVariations_eq_countP_pos_add_two_mul`.
 
 The README states further results in prose, each one or two steps from a Lean-named theorem or
-from a supplier: the entries of Hermite's matrix as power sums (the trace formula of
-ZeroDimensionalIdeals 2.3 in one variable); the uniqueness of the ordering of a real closed field
+from a supplier: the uniqueness of the ordering of a real closed field
 (Mathlib's `IsRealClosed.nonneg_iff_isSquare`); the cases `Var(f) ∈ {0, 1}` of Descartes' rule; the
 Budan–Fourier theorem on the whole line and the cases of a loss of `0` or `1` variations; the
-exact Budan–Fourier counts on half-lines; the Sylvester–Hermite theorem (the case `g = 1` of
-`rank_hermiteMatrix` and `sigPos_sigNeg_hermiteMatrix`, with Tau Ceti's
+exact Budan–Fourier counts on half-lines; the trace of `h(B)` as the sum of `h` over the
+characteristic roots of a matrix `B` over an algebraically closed field, a step of the route of
+`algebraMap_hermiteMatrix_apply` (from Tau Ceti's `Matrix.det_aeval_eq_prod_roots_charpoly` and
+Mathlib's `Matrix.trace_eq_sum_roots_charpoly`); the Sylvester–Hermite theorem (the case `g = 1`
+of `rank_hermiteMatrix` and `sigPos_sigNeg_hermiteMatrix`, with Tau Ceti's
 `Polynomial.tarskiQuery_one_right`); and the isolation of the real roots by bisection from a
 root bound.
 
@@ -67,16 +71,19 @@ Definitions carry no `sorry`.
 
 Mathlib and Tau Ceti declarations on whose exact form a route depends are pinned by `#check` after
 the layer that uses them; the routes also name Mathlib's `Matrix.vandermonde`,
-`Polynomial.homogenize` and `GenContFract.of`. The routes of the README also use Tau Ceti lemmas
-of modules that no statement here needs; they are named here and not imported:
+`AdjoinRoot.powerBasis`, `Algebra.leftMulMatrix`, `Polynomial.divX`, `Polynomial.homogenize` and
+`GenContFract.of`. The routes of the README also use Tau Ceti lemmas of modules that no statement
+here needs; they are named here and not imported:
 `Polynomial.exists_root_Ioo_of_mul_neg` (the intermediate value theorem over a real closed field),
 `Polynomial.sign_eval_eq_neg_sign_eval_iff_odd_rootMultiplicity`,
 `Polynomial.natDegree_le_two_of_irreducible`, `TauCeti.RealClosure.exists_realClosure`,
-`RingHom.strictMono_of_isRealClosed`, `IsSemireal.exists_linearOrder`,
-`AdjoinRoot.exists_linearOrder`,
+`IsSemireal.exists_linearOrder`, `AdjoinRoot.exists_linearOrder`,
 `TauCeti.RealClosure.OrderedIntermediateField.isRealClosed_of_isMax`,
-`TauCeti.RealClosure.isRealClosed_iff_isAlgClosed_adjoinRoot`, `Polynomial.derivSignRight` and
-`Polynomial.derivSignLeft`.
+`TauCeti.RealClosure.isRealClosed_iff_isAlgClosed_adjoinRoot`, `Polynomial.derivSignRight`,
+`Polynomial.derivSignLeft`, `Matrix.det_aeval_eq_prod_roots_charpoly` (the determinant of `p(A)`
+as the product of `p` over the characteristic roots), `Matrix.rank_map` (the rank under a
+homomorphism of fields) and `Polynomial.coeff_iterate_divX`. The README names Tau Ceti's
+`Polynomial.derivativeSign` as a neighbour of the Fourier sequence; no statement uses it.
 
 The declarations live in the namespace `TauCetiRoadmap.RealRootCountingAndIsolation`; in Tau Ceti
 they belong to the namespace `TauCeti`. The Bézout matrix `bezout` is a verbatim local copy of the
@@ -109,16 +116,14 @@ end HypergeometricMotives
 
 section RealClosedFields
 
-/-- **1.1** An ordered field `R` has the *intermediate value property for polynomials* if every
-`f ∈ R[X]` with `f(a) f(b) < 0` for some `a < b` has a root in the open interval `(a, b)`. -/
-def HasPolynomialIntermediateValue (R : Type*) [Field R] [LinearOrder R] : Prop :=
-  ∀ (f : R[X]) {a b : R}, a < b → f.eval a * f.eval b < 0 → ∃ c ∈ Set.Ioo a b, f.IsRoot c
-
 /-- **1.1** An ordered field is real closed if and only if it has the intermediate value
-property for polynomials (Basu–Pollack–Roy, Theorem 2.11, a ⇔ c, p. 34). -/
-theorem isRealClosed_iff_hasPolynomialIntermediateValue {R : Type*} [Field R] [LinearOrder R]
+property for polynomials: every `f` with `f(a) f(b) < 0` for some `a < b` has a root in the open
+interval `(a, b)` (Basu–Pollack–Roy, Theorem 2.11, a ⇔ c, p. 34). -/
+theorem isRealClosed_iff_forall_exists_isRoot_Ioo {R : Type*} [Field R] [LinearOrder R]
     [IsStrictOrderedRing R] :
-    IsRealClosed R ↔ HasPolynomialIntermediateValue R := sorry
+    IsRealClosed R ↔
+      ∀ (f : R[X]) (a b : R), a < b → f.eval a * f.eval b < 0 → ∃ c ∈ Set.Ioo a b, f.IsRoot c :=
+  sorry
 
 universe u
 
@@ -166,7 +171,8 @@ theorem signVariations_add_signVariations_comp_neg_X_add_natTrailingDegree_le (f
 
 /-- **2.2** Descartes' rule, exact case: if `f` has `deg f` roots in the ordered domain `R`,
 counted with multiplicity, then `Var(f)` is the number of positive roots (Mignotte,
-Proposition 5.7, p. 199; Basu–Pollack–Roy, Remark 2.38, p. 47, in Budan–Fourier form). -/
+Proposition 5.7, p. 199, for real polynomials with real nonzero roots; Basu–Pollack–Roy,
+Remark 2.38, p. 47, in Budan–Fourier form). -/
 theorem signVariations_eq_countP_pos_of_card_roots_eq_natDegree (f : R[X])
     (hf : Multiset.card f.roots = f.natDegree) :
     f.signVariations = f.roots.countP (0 < ·) := sorry
@@ -196,6 +202,7 @@ end Polynomial
 
 -- Supplier declarations of Layer 2.
 #check @Polynomial.roots_countP_pos_le_signVariations
+#check @Polynomial.signVariations_eq_eraseLead_add_ite
 #check @List.signVariations_append
 
 /-! ## Layer 3: the Budan–Fourier theorem -/
@@ -321,11 +328,19 @@ variable {K : Type*} [Field K]
 
 /-- **4.1** The *Hermite matrix* `Her(f, g)`: the `n × n` matrix, `n = natDegree f`, whose
 `(j, k)` entry is the trace over `K` of multiplication by `g Xʲ⁺ᵏ` on `K[X]/(f)`
-(Basu–Pollack–Roy, §4.3.2, p. 127, and Proposition 4.53, p. 128). In an algebraically closed
-extension the entries are the sums `∑ μ(α) g(α) αʲ⁺ᵏ` over the roots of `f`, by the trace formula
-of ZeroDimensionalIdeals 2.3. -/
+(Basu–Pollack–Roy, §4.3.2, p. 127, and Proposition 4.53, p. 128). -/
 def hermiteMatrix (f g : K[X]) : Matrix (Fin f.natDegree) (Fin f.natDegree) K :=
   Matrix.of fun j k => Algebra.trace K (AdjoinRoot f) (AdjoinRoot.mk f (g * X ^ (j + k : ℕ)))
+
+/-- **4.1** **Entries of Hermite's matrix as power sums.** In an algebraically closed extension
+`L` of `K` the image of the `(j, k)` entry of `Her(f, g)` is `∑ g(α) αʲ⁺ᵏ`, the sum over the roots
+`α` of `f` in `L` counted with multiplicity (Basu–Pollack–Roy, Propositions 4.53–4.55,
+pp. 128–130). ZeroDimensionalIdeals 2.3 is the neighbouring statement in several variables, over
+an algebraically closed base field and with point multiplicities. -/
+theorem algebraMap_hermiteMatrix_apply {L : Type*} [Field L] [IsAlgClosed L] [Algebra K L]
+    (f g : K[X]) (j k : Fin f.natDegree) :
+    algebraMap K L (hermiteMatrix f g j k) =
+      ((f.map (algebraMap K L)).roots.map fun α => aeval α g * α ^ (j + k : ℕ)).sum := sorry
 
 /-- **4.2** **Hermite's theorem, rank.** If `char K = 0` or `deg f < char K`, the rank of
 `Her(f, g)` is the number of distinct roots `α` of `f` in an algebraically closed extension `L`
@@ -337,9 +352,15 @@ theorem rank_hermiteMatrix {L : Type*} [Field L] [IsAlgClosed L] [Algebra K L] [
 
 /-- **4.1** The *Horner matrix* of `f`, the Hankel matrix `(f_{i+a+1})_{i,a < n}`: its column `a`
 holds the coefficients of the Horner polynomial `Hor_{n−1−a}(f)` (Basu–Pollack–Roy, §9.2.1,
-p. 334). -/
+p. 334), which is `Polynomial.divX^[a + 1] f` in Mathlib's vocabulary. -/
 def hornerMatrix (f : K[X]) : Matrix (Fin f.natDegree) (Fin f.natDegree) K :=
   Matrix.of fun i a => f.coeff (i + a + 1)
+
+/-- **4.1** The Horner matrix vanishes below its antidiagonal, which carries the leading
+coefficient: its determinant is `(−1)^(n(n−1)/2) lc(f)ⁿ`, `n = natDegree f`. -/
+theorem det_hornerMatrix (f : K[X]) :
+    (hornerMatrix f).det =
+      (-1) ^ (f.natDegree * (f.natDegree - 1) / 2) * f.leadingCoeff ^ f.natDegree := sorry
 
 /-- **4.4** **Hermite and Bézout.** The Bézout matrix of `f` and `f′ g % f` at size `deg f` is
 `H Her(f, g) H` with `H = hornerMatrix f`: Hermite's form is the Bezoutian of `f` and
@@ -388,7 +409,11 @@ end RealClosed
 end Polynomial
 
 -- Supplier declarations of Layer 4.
-#check @LinearMap.trace_baseChange
+#check @Algebra.trace_eq_matrix_trace
+#check @charpoly_leftMulMatrix
+#check @AdjoinRoot.minpoly_root
+#check @Matrix.trace_eq_sum_roots_charpoly
+#check @Matrix.det_vandermonde_ne_zero_iff
 #check @QuadraticForm.sigPos_add_sigNeg_add_radical
 #check @QuadraticForm.sigPos_add_finrank_le_of_nonpos
 #check @Polynomial.tarskiQuery_eq_sum
@@ -402,16 +427,19 @@ section CommRing
 
 variable {R : Type*} [CommRing R]
 
-/-- **5.1** The *Möbius transform* `∑ᵢ fᵢ (αy + β)ⁱ (γy + δ)ⁿ⁻ⁱ`, `n = natDegree f`, which is
-`(γy + δ)ⁿ f((αy + β)/(γy + δ))` wherever `γy + δ` is invertible. -/
-def mobiusTransform (f : R[X]) (α β γ δ : R) : R[X] :=
+/-- **5.1** The transform of `f` by the Möbius map `y ↦ (αy + β)/(γy + δ)`: the polynomial
+`∑ᵢ fᵢ (αy + β)ⁱ (γy + δ)ⁿ⁻ⁱ`, `n = natDegree f`, which is `(γy + δ)ⁿ f((αy + β)/(γy + δ))`
+wherever `γy + δ` is invertible. The instance `homographicTransform p 1 1 1 (-1)` over `ℝ` is the
+transform `∑ cₖ (X + 1)ᵏ (X − 1)ⁿ⁻ᵏ` of the roadmap on Routh–Hurwitz criteria and stable
+polynomials, 4.1. -/
+def homographicTransform (f : R[X]) (α β γ δ : R) : R[X] :=
   ∑ i ∈ Finset.range (f.natDegree + 1),
     C (f.coeff i) * (C α * X + C β) ^ i * (C γ * X + C δ) ^ (f.natDegree - i)
 
 /-- **5.1** The *Descartes bound* `V_{a,b}(f)`: the number of sign variations of the coefficients
 of `(1 + y)ⁿ f((a + by)/(1 + y))` (Basu–Pollack–Roy, Proposition 10.27, p. 361). -/
 def intervalSignVariations [LinearOrder R] (f : R[X]) (a b : R) : ℕ :=
-  (mobiusTransform f b a 1 1).signVariations
+  (homographicTransform f b a 1 1).signVariations
 
 end CommRing
 
@@ -419,11 +447,11 @@ section Field
 
 variable {K : Type*} [Field K]
 
-/-- **5.1** Evaluation of the Möbius transform. Proved here: API of `mobiusTransform`. -/
-theorem eval_mobiusTransform (f : K[X]) (α β γ δ x : K) (hx : γ * x + δ ≠ 0) :
-    (mobiusTransform f α β γ δ).eval x =
+/-- **5.1** Evaluation of the Möbius transform. Proved here: API of `homographicTransform`. -/
+theorem eval_homographicTransform (f : K[X]) (α β γ δ x : K) (hx : γ * x + δ ≠ 0) :
+    (homographicTransform f α β γ δ).eval x =
       (γ * x + δ) ^ f.natDegree * f.eval ((α * x + β) / (γ * x + δ)) := by
-  simp only [mobiusTransform, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_X]
+  simp only [homographicTransform, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_add, eval_X]
   rw [eval_eq_sum_range (p := f), Finset.mul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi' : i ≤ f.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
@@ -438,11 +466,38 @@ theorem eval_mobiusTransform (f : K[X]) (α β γ δ x : K) (hx : γ * x + δ �
 def bernsteinBasis (n : ℕ) (a b : K) (i : ℕ) : K[X] :=
   C ((n.choose i : K) / (b - a) ^ n) * (X - C a) ^ i * (C b - X) ^ (n - i)
 
+/-- **5.1** For `a ≠ b` the Bernstein basis for `[a, b]` is Mathlib's `bernsteinPolynomial`
+composed with `(X − a)/(b − a)`. Proved here: API of `bernsteinBasis`. -/
+theorem bernsteinBasis_eq_comp (n : ℕ) {a b : K} (hab : a ≠ b) (i : ℕ) :
+    bernsteinBasis n a b i =
+      (bernsteinPolynomial K n i).comp (C (b - a)⁻¹ * (X - C a)) := by
+  have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
+  rcases lt_or_ge n i with h | h
+  · simp [bernsteinBasis, bernsteinPolynomial, Nat.choose_eq_zero_of_lt h]
+  · have h0 : (C (b - a)⁻¹ : K[X]) * C (b - a) = 1 := by
+      rw [← C_mul, inv_mul_cancel₀ hba, C_1]
+    have h1 : (1 : K[X]) - C (b - a)⁻¹ * (X - C a) = C (b - a)⁻¹ * (C b - X) := by
+      rw [← h0, C_sub]
+      ring
+    have h2 : (C ((n.choose i : K) / (b - a) ^ n) : K[X]) =
+        (n.choose i : K[X]) * (C (b - a)⁻¹ ^ i * C (b - a)⁻¹ ^ (n - i)) := by
+      rw [← pow_add, Nat.add_sub_cancel' h, ← C_pow, inv_pow, div_eq_mul_inv, C_mul, C_eq_natCast]
+    simp only [bernsteinBasis, bernsteinPolynomial, mul_comp, pow_comp, sub_comp, X_comp,
+      one_comp, natCast_comp, h1, h2, mul_pow]
+    ring
+
 end Field
 
 section OrderedField
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- **5.1** Over an ordered field and for `a ≠ b`, the Bernstein polynomials of degree `n` for
+`[a, b]` are a basis of the polynomials of degree at most `n`: every such polynomial has exactly
+one family of Bernstein coefficients (Basu–Pollack–Roy, Corollary 10.29, p. 362). -/
+theorem existsUnique_eq_sum_bernsteinBasis {a b : K} (hab : a ≠ b) (n : ℕ) {f : K[X]}
+    (hf : f.natDegree ≤ n) :
+    ∃! c : Fin (n + 1) → K, f = ∑ i : Fin (n + 1), C (c i) * bernsteinBasis n a b i := sorry
 
 /-- **5.2** For `a < b`, `V_{a,b}(f)` is the number of sign variations of the coefficients of `f`
 in the Bernstein basis of `[a, b]` (Basu–Pollack–Roy, Proposition 10.27, p. 361). -/
@@ -455,17 +510,17 @@ theorem intervalSignVariations_eq_signVariations_of_eq_sum (f : K[X]) {a b : K} 
 /-- **5.2** For `a ≤ b`, the positive roots of `(1 + y)ⁿ f((a + by)/(1 + y))`, counted with
 multiplicity, correspond to the roots of `f` in `(a, b)` (Basu–Pollack–Roy, proof of
 Proposition 10.32, p. 362). -/
-theorem countP_pos_roots_mobiusTransform (f : K[X]) {a b : K} (hab : a ≤ b) :
-    (mobiusTransform f b a 1 1).roots.countP (0 < ·) =
+theorem countP_pos_roots_homographicTransform (f : K[X]) {a b : K} (hab : a ≤ b) :
+    (homographicTransform f b a 1 1).roots.countP (0 < ·) =
       f.roots.countP (fun x => a < x ∧ x < b) := sorry
 
 /-- **5.2** **Descartes' bound on an interval.** Over an ordered field and for `a ≤ b`, the number
 of roots of `f` in `(a, b)`, counted with multiplicity, is at most `V_{a,b}(f)`
 (Basu–Pollack–Roy, Proposition 10.32, p. 362). Derived here from
-`countP_pos_roots_mobiusTransform` and Mathlib's Descartes inequality. -/
+`countP_pos_roots_homographicTransform` and Mathlib's Descartes inequality. -/
 theorem countP_roots_Ioo_le_intervalSignVariations (f : K[X]) {a b : K} (hab : a ≤ b) :
     f.roots.countP (fun x => a < x ∧ x < b) ≤ intervalSignVariations f a b := by
-  rw [← countP_pos_roots_mobiusTransform f hab]
+  rw [← countP_pos_roots_homographicTransform f hab]
   exact roots_countP_pos_le_signVariations _
 
 end OrderedField
@@ -488,11 +543,11 @@ variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealCl
 
 /-- **5.2** Over a real closed field and for `a ≤ b`, `V_{a,b}(f)` is the number of roots of `f` in
 `(a, b)`, counted with multiplicity, plus a nonnegative even number (Basu–Pollack–Roy,
-Proposition 10.32, p. 362). Derived here from `countP_pos_roots_mobiusTransform` and
+Proposition 10.32, p. 362). Derived here from `countP_pos_roots_homographicTransform` and
 `exists_signVariations_eq_countP_pos_add_two_mul`. -/
 theorem exists_intervalSignVariations_eq_countP_add_two_mul (f : R[X]) {a b : R} (hab : a ≤ b) :
     ∃ k : ℕ, intervalSignVariations f a b = f.roots.countP (fun x => a < x ∧ x < b) + 2 * k := by
-  rw [← countP_pos_roots_mobiusTransform f hab]
+  rw [← countP_pos_roots_homographicTransform f hab]
   exact exists_signVariations_eq_countP_pos_add_two_mul _
 
 end RealClosed
@@ -636,7 +691,7 @@ denominators). -/
 theorem vincent {f : K[X]} (hf : Squarefree f) (c : SimpContFract K)
     (hc : ∀ n b, (c : GenContFract K).partDens.get? n = some b → 1 ≤ b) :
     ∃ M, ∀ m ≥ M,
-      (mobiusTransform f ((c : GenContFract K).nums (m + 1)) ((c : GenContFract K).nums m)
+      (homographicTransform f ((c : GenContFract K).nums (m + 1)) ((c : GenContFract K).nums m)
         ((c : GenContFract K).dens (m + 1)) ((c : GenContFract K).dens m)).signVariations ≤ 1 :=
   sorry
 

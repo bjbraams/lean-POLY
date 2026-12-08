@@ -1,0 +1,4 @@
+det H, Bez(f,r)=HSH, S=Her for r=f'g%f: 60 random cases ok
+entries as power sums: ok; [[13/4, 21/8], [21/8, 37/16]]
+det hornerMatrix(x^4) = 1
+Bernstein examples ok

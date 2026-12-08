@@ -1,8 +1,14 @@
 import Mathlib
+import TauCeti.Algebra.Polynomial.Eval.Infinity
+import TauCeti.Algebra.Polynomial.Eval.Sign
+import TauCeti.Algebra.Polynomial.RealClosed.Sign
 import TauCeti.Data.List.PermanencesMinusVariations
-import TauCeti.Geometry.RealAlgebraic.Semialgebraic.QuantifierElimination
+import TauCeti.FieldTheory.RealClosure.Hom
+import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Basic
+import TauCeti.Geometry.RealAlgebraic.SignDetermination.Roots
 import TauCeti.Geometry.RealAlgebraic.SignDetermination.WholeLine
 import TauCeti.RingTheory.Polynomial.Reductum
+import TauCeti.RingTheory.Polynomial.Subresultant.CauchyIndex
 import TauCeti.RingTheory.Polynomial.Subresultant.Signed
 
 /-!
@@ -13,39 +19,58 @@ checklist. It states, against the pinned Mathlib and Tau Ceti, the statements of
 carry a Lean name, each with every conclusion the README attaches to it, together with the
 definitions their statements need.
 
-The headline theorems, each with `sorry`, are realizability on the line
-`exists_sign_eval_eq_iff` with its Tarski-query form `exists_sign_eval_eq_iff_tarskiQuery`;
-uniform Tarski queries `isUniformlySemialgebraic_tarskiQuery_map_eq`; the Tarski–Seidenberg
-principle `isUniformlySemialgebraic_exists_sign_eval_map_eq` and the uniform projection
-`IsUniformlySemialgebraic.exists_optionElim`; the Tarski–Seidenberg theorem over every ordered
-real closed field `isSemialgebraic_image_tail_of_isRealClosed`, with the closure
+Eleven theorems are admitted with `sorry`; they are the targets. They are realizability on the
+line `exists_sign_eval_eq_iff`; uniform Tarski queries
+`isUniformlySemialgebraic_tarskiQuery_map_eq`; the Tarski–Seidenberg principle
+`isUniformlySemialgebraic_exists_sign_eval_map_eq`, the uniform projection
+`IsUniformlySemialgebraic.exists_optionElim` and its form for a finite block of coordinates
+`IsUniformlySemialgebraic.exists_sumElim`; the Tarski–Seidenberg theorem over every ordered real
+closed field `isSemialgebraic_image_tail_of_isRealClosed`, with the closure
 `IsSemialgebraic.closure_of_isRealClosed`; the transfer of polynomial systems
 `exists_sign_eval_map_iff` and the solvability of integer systems
 `exists_sign_aeval_iff_of_isRealClosed`; and, for the extension of semialgebraic sets, the
-independence of the description `semialgebraicExtension_setOf_sign_eval`, the transfer of
-inclusions `semialgebraicExtension_subset_semialgebraicExtension_iff` and the commutation with
-projections `semialgebraicExtension_image_tail`. The other statements with `sorry` are the
-steps of these routes (signs beyond the roots of the sampling polynomial, the reduction of
-Tarski queries to a monic polynomial, the conditions on parametric families) and the API of
-the two owned predicates (invariance under homomorphisms, elimination of a finite block of
-coordinates, and the Boolean, trace, composition and finite-set properties of the extension).
+independence of the description `semialgebraicExtension_setOf_sign_eval` and the commutation with
+projections `semialgebraicExtension_image_tail`. The instance
+`hasSemialgebraicProjections_of_isRealClosed` is the admitted theorem of 5.2.
 
-Fifteen statements are short and are proved here; they are API and not targets: for
-`IsUniformlySemialgebraic`, `isUniformlySemialgebraic_sign`, `IsUniformlySemialgebraic.congr`,
+Four of the targets are forms or corollaries of the first-order theorems of K3BlochGroups 5.8,
+which owns quantifier elimination, completeness and model completeness for real closed ordered
+fields: `IsUniformlySemialgebraic.exists_optionElim` is the polynomial form of quantifier
+elimination, `isSemialgebraic_image_tail_of_isRealClosed` is its corollary for projections of
+semialgebraic sets, and `exists_sign_eval_map_iff` and `exists_sign_aeval_iff_of_isRealClosed`
+are the cases of model completeness and of completeness for existential formulas. The README
+gives the route of each from that section and the algebraic route of this roadmap.
+
+Twenty-five statements are short and are proved here from the pinned libraries; they are API and
+not targets: the signs beyond the roots of the sampling polynomial,
+`sign_eval_eq_sign_leadingCoeff_of_forall_lt` and
+`sign_eval_eq_sign_leadingCoeff_mul_of_forall_gt`; for `IsUniformlySemialgebraic`,
+`isUniformlySemialgebraic_sign`, `IsUniformlySemialgebraic.congr`,
 `isUniformlySemialgebraic_const`, `IsUniformlySemialgebraic.combine`,
 `IsUniformlySemialgebraic.not`, `IsUniformlySemialgebraic.and`, `IsUniformlySemialgebraic.or`,
 `IsUniformlySemialgebraic.iInter`, `IsUniformlySemialgebraic.iUnion`,
-`IsUniformlySemialgebraic.comp_aeval` and `IsUniformlySemialgebraic.isSemialgebraic`; the two
-lemmas on `ULift`, `isStrictOrderedRing_ulift` and `isRealClosed_ulift`; and, from the admitted
-statements of 6.3,
-`isSemialgebraic_semialgebraicExtension` and `semialgebraicExtension_union`. The instance
-`hasSemialgebraicProjections_of_isRealClosed` is the admitted theorem of 5.2.
+`IsUniformlySemialgebraic.comp_aeval`, `IsUniformlySemialgebraic.isSemialgebraic` and
+`IsUniformlySemialgebraic.apply_comp_ringHom_iff`; the conditions on parametric families
+`isUniformlySemialgebraic_forall_coeff_eq_zero`, `isUniformlySemialgebraic_natDegree_map_eq`,
+`isUniformlySemialgebraic_sign_leadingCoeff_map`,
+`isUniformlySemialgebraic_sign_leadingCoeff_mul_neg_one_pow_map` and
+`isUniformlySemialgebraic_permanencesMinusVariations`; the reductions of Tarski queries
+`tarskiQuery_map_eq_integralNormalization` and `tarskiQuery_map_eq_of_monic`; the integer models
+`MvPolynomial.exists_aeval_X_C_eq` and `MvPolynomial.eval_map_aeval_X_C`; and the two lemmas on
+`ULift`, `isStrictOrderedRing_ulift` and `isRealClosed_ulift`.
+
+Ten statements are derived: each is proved here from an admitted target and depends on it. From
+`exists_sign_eval_eq_iff`: its Tarski-query form `exists_sign_eval_eq_iff_tarskiQuery`. From
+`isUniformlySemialgebraic_tarskiQuery_map_eq`: `isUniformlySemialgebraic_tarskiQuery_map`. From
+`semialgebraicExtension_setOf_sign_eval`: `isSemialgebraic_semialgebraicExtension`,
+`semialgebraicExtension_compl`, `semialgebraicExtension_inter`, `semialgebraicExtension_union`,
+`preimage_semialgebraicExtension`, `semialgebraicExtension_subset_semialgebraicExtension_iff`,
+`semialgebraicExtension_comp` and `semialgebraicExtension_of_finite`.
 
 The README's other targets are stated there in prose, each because it is a short step from a
 Lean-named statement: the renaming of variables in 2.2 (the case `q = X ∘ g` of
-`IsUniformlySemialgebraic.comp_aeval`); the vanishing and degree bounds of a specialized family
-in 2.3 (the cases `s = univ` and `s = Ioi d` of `isUniformlySemialgebraic_forall_coeff_eq_zero`);
-the stable elimination family of 4.1 (the finite union over all sign conditions of
+`IsUniformlySemialgebraic.comp_aeval`); the stable elimination family of 4.1 (the finite union
+over all sign conditions of
 `isUniformlySemialgebraic_exists_sign_eval_map_eq`); the evaluation of an integer polynomial in
 the variables `Option σ` through `MvPolynomial.optionEquivLeft` and universal quantification in
 4.2 (an induction on the polynomial, and complements of
@@ -71,10 +96,10 @@ Ben-Or–Kozen–Reif matrix is `TauCeti.SignDetermination.fullInverse`; signed 
 coefficients are `Polynomial.signedPsc`, truncations are `Polynomial.reductum` and sign
 variations are `List.permanencesMinusVariations`. The definitions carry no `sorry`.
 
-Supplier lemmas that a route uses and that the imports of this file provide are checked by
-`#check` at the end of the layer that uses them. Supplier lemmas of Tau Ceti from modules that no
-declaration here uses are named, with their files, in the docstrings of the statements whose
-routes use them.
+Supplier lemmas that the route of an admitted target uses, that no proof in this file uses and
+that the imports provide are checked by `#check` at the end of the layer that uses them. Supplier
+lemmas of Tau Ceti from modules that no declaration here uses are named, with their files, in the
+docstrings of the statements whose routes use them.
 
 The declarations live in the namespace
 `TauCetiRoadmap.UniformQuantifierEliminationForRealClosedFields`; in Tau Ceti they belong to the
@@ -100,21 +125,38 @@ variable {R J : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsReal
   [Fintype J]
 
 /-- 1.1. To the right of every root of the sampling polynomial `sampleProduct Q`, every member of
-the family has the sign of its leading coefficient. The route uses Tau Ceti's
-`Polynomial.exists_sign_atTop` (TauCeti/Algebra/Polynomial/Eval/Infinity.lean). -/
+the family has the sign of its leading coefficient: a nonzero member divides the sampling
+polynomial, so it has no root from `b` on, and `Polynomial.exists_sign_atTop` gives its sign far
+to the right. -/
 theorem sign_eval_eq_sign_leadingCoeff_of_forall_lt (Q : J → R[X]) {b : R}
     (hb : ∀ r ∈ (sampleProduct Q).roots.toFinset, r < b) (j : J) :
     SignType.sign ((Q j).eval b) = SignType.sign (Q j).leadingCoeff := by
-  sorry
+  by_cases hj : Q j = 0
+  · simp [hj]
+  obtain ⟨B, hB⟩ := exists_sign_atTop (Q j)
+  rw [← hB (max b B + 1) (lt_of_le_of_lt (le_max_right b B) (lt_add_one _))]
+  refine sign_eval_const (Q j) ((le_max_left b B).trans (lt_add_one _).le) fun z hz hz0 => ?_
+  have hroot : z ∈ (sampleProduct Q).roots.toFinset := by
+    rw [Multiset.mem_toFinset, mem_roots (sampleProduct_ne_zero Q)]
+    exact eval_eq_zero_of_dvd_of_eval_eq_zero (dvd_sampleProduct Q hj) hz0
+  exact absurd (hb z hroot) (not_lt.mpr hz.1)
 
 /-- 1.1. To the left of every root of the sampling polynomial, every member `Q j` has the sign of
-`(Q j).leadingCoeff * (-1) ^ (Q j).natDegree`. The route uses Tau Ceti's
-`Polynomial.exists_sign_atBot` (TauCeti/Algebra/Polynomial/Eval/Infinity.lean). -/
+`(Q j).leadingCoeff * (-1) ^ (Q j).natDegree`, by `Polynomial.exists_sign_atBot`. -/
 theorem sign_eval_eq_sign_leadingCoeff_mul_of_forall_gt (Q : J → R[X]) {b : R}
     (hb : ∀ r ∈ (sampleProduct Q).roots.toFinset, b < r) (j : J) :
     SignType.sign ((Q j).eval b) =
       SignType.sign ((Q j).leadingCoeff * (-1) ^ (Q j).natDegree) := by
-  sorry
+  by_cases hj : Q j = 0
+  · simp [hj]
+  obtain ⟨B, hB⟩ := exists_sign_atBot (Q j)
+  rw [← hB (min b B - 1) (lt_of_lt_of_le (sub_one_lt _) (min_le_right b B))]
+  refine (sign_eval_const (Q j) ((sub_one_lt _).le.trans (min_le_left b B))
+    fun z hz hz0 => ?_).symm
+  have hroot : z ∈ (sampleProduct Q).roots.toFinset := by
+    rw [Multiset.mem_toFinset, mem_roots (sampleProduct_ne_zero Q)]
+    exact eval_eq_zero_of_dvd_of_eval_eq_zero (dvd_sampleProduct Q hj) hz0
+  exact absurd (hb z hroot) (not_lt.mpr hz.2)
 
 /-- 1.2. **Realizability on the line** (adapted from Basu–Pollack–Roy, Lemma 2.75). A sign
 condition `τ` on a finite family `Q` is realized at a point of `R` if and only if it is realized
@@ -131,9 +173,8 @@ theorem exists_sign_eval_eq_iff (Q : J → R[X]) (τ : J → SignType) :
 /-- 1.2. **Realizability by Tarski queries** (Basu–Pollack–Roy, Corollary 2.73 and Lemma 2.75).
 The root clause of `exists_sign_eval_eq_iff` is the positivity of the `τ`-entry of the
 Ben-Or–Kozen–Reif inverse applied to the Tarski queries of `C * C'` against the products
-`∏ j, Q j ^ e j`, `e : J → Fin 3`. The route uses Tau Ceti's
-`Polynomial.fullInverse_mulVec_tarskiQuery`
-(TauCeti/Geometry/RealAlgebraic/SignDetermination/Roots.lean). -/
+`∏ j, Q j ^ e j`, `e : J → Fin 3`. Derived from `exists_sign_eval_eq_iff` by
+`Polynomial.fullInverse_mulVec_tarskiQuery` and `Finset.signCount_pos`. -/
 theorem exists_sign_eval_eq_iff_tarskiQuery [DecidableEq J] (Q : J → R[X]) (τ : J → SignType) :
     (∃ x : R, ∀ j, SignType.sign ((Q j).eval x) = τ j) ↔
       0 < (fullInverse J *ᵥ fun e : J → Fin 3 =>
@@ -141,17 +182,15 @@ theorem exists_sign_eval_eq_iff_tarskiQuery [DecidableEq J] (Q : J → R[X]) (τ
             (∏ j, Q j ^ (e j).val) : ℚ)) τ ∨
         (∀ j, SignType.sign (Q j).leadingCoeff = τ j) ∨
         (∀ j, SignType.sign ((Q j).leadingCoeff * (-1) ^ (Q j).natDegree) = τ j) := by
-  sorry
+  rw [exists_sign_eval_eq_iff, Polynomial.fullInverse_mulVec_tarskiQuery, Nat.cast_pos,
+    Finset.signCount_pos]
 
 end Line
 
--- Route tools of Layer 1: the sampling polynomial and its sample points, constant signs between
--- roots, the reading of a positive count, and the sample-count form of realizability.
-#check @TauCeti.SignDetermination.dvd_sampleProduct
+-- Route tools of 1.2: the sample points of the sampling polynomial, Tarski queries against the
+-- zero polynomial, and the sample-count form of realizability.
 #check @TauCeti.SignDetermination.exists_mem_signSamples_sign_eq
 #check @Polynomial.signSamples
-#check @Polynomial.sign_eval_const
-#check @Finset.signCount_pos
 #check @Polynomial.tarskiQuery_zero_left
 #check @TauCeti.SignDetermination.fullInverse_mulVec_signSum_pos_iff
 
@@ -171,7 +210,9 @@ abbrev RealClosedPred (σ : Type*) : Type _ :=
 semialgebraic* if one condition `Φ` on the signs of finitely many integer polynomials `p i`
 decides it in every ordered real closed field. Tau Ceti's
 `FirstOrder.Language.BoundedFormula.IsQF.exists_realize_iff_sign` gives a description of this
-shape for every quantifier-free formula of ordered rings. -/
+shape for every quantifier-free formula of ordered rings, and
+`FirstOrder.Language.BoundedFormula.exists_isQF_realize_iff_sign` gives a quantifier-free formula
+for every such description (TauCeti/ModelTheory/Algebra/OrderedRing/SignCondition.lean). -/
 def IsUniformlySemialgebraic (S : RealClosedPred.{u} σ) : Prop :=
   ∃ (m : ℕ) (p : Fin m → MvPolynomial σ ℤ) (Φ : (Fin m → SignType) → Prop),
     ∀ (R : Type u) [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
@@ -263,34 +304,67 @@ theorem IsUniformlySemialgebraic.isSemialgebraic {S : RealClosedPred.{u} σ}
 
 /-- 2.2. **Invariance under homomorphisms.** A ring homomorphism `f : R →+* R'` of ordered real
 closed fields of the universe `u` preserves and reflects every uniformly semialgebraic
-property. The route uses Tau Ceti's `RingHom.strictMono_of_isRealClosed`
-(TauCeti/FieldTheory/RealClosure/Hom.lean). -/
+property: `f` is strictly monotone by `RingHom.strictMono_of_isRealClosed`, so it preserves
+signs, and it commutes with the evaluation of integer polynomials. -/
 theorem IsUniformlySemialgebraic.apply_comp_ringHom_iff {S : RealClosedPred.{u} σ}
     (hS : IsUniformlySemialgebraic S) {R R' : Type u} [Field R] [LinearOrder R]
     [IsStrictOrderedRing R] [IsRealClosed R] [Field R'] [LinearOrder R'] [IsStrictOrderedRing R']
     [IsRealClosed R'] (f : R →+* R') (x : σ → R) :
     S R' (f ∘ x) ↔ S R x := by
-  sorry
+  obtain ⟨m, p, Φ, h⟩ := hS
+  have hf := RingHom.strictMono_of_isRealClosed f
+  have key : ∀ q : MvPolynomial σ ℤ,
+      SignType.sign (aeval (f ∘ x) q) = SignType.sign (aeval x q) := by
+    intro q
+    have : aeval (f ∘ x) q = f (aeval x q) := by
+      rw [MvPolynomial.aeval_def, MvPolynomial.aeval_def, MvPolynomial.hom_eval₂]
+      congr 1
+      exact RingHom.ext_int _ _
+    rw [this]
+    rcases lt_trichotomy (aeval x q) 0 with h0 | h0 | h0
+    · rw [sign_neg h0, sign_neg (by simpa using hf h0)]
+    · simp [h0]
+    · rw [sign_pos h0, sign_pos (by simpa using hf h0)]
+  simp only [h, key]
 
 /-- 2.3. The parameters at which the coefficients of indices in `s` of a specialized integer
 polynomial family vanish. -/
 theorem isUniformlySemialgebraic_forall_coeff_eq_zero (P : (MvPolynomial σ ℤ)[X]) (s : Set ℕ) :
     IsUniformlySemialgebraic.{u} fun _ _ _ _ _ x => ∀ n ∈ s, aeval x (P.coeff n) = 0 := by
-  sorry
+  refine (isUniformlySemialgebraic_sign (ι := P.support) (fun n => P.coeff n)
+    fun ε => ∀ n : P.support, n.1 ∈ s → ε n = 0).congr fun R _ _ _ _ x => ?_
+  simp only [sign_eq_zero_iff, Subtype.forall]
+  refine ⟨fun h n hn => ?_, fun h n _ hn => h n hn⟩
+  by_cases h0 : n ∈ P.support
+  · exact h n h0 hn
+  · simp [notMem_support_iff.mp h0]
 
 /-- 2.3. The parameters at which the specialized family has degree exactly `d`; the zero
 specialization has degree `0`. -/
 theorem isUniformlySemialgebraic_natDegree_map_eq (P : (MvPolynomial σ ℤ)[X]) (d : ℕ) :
     IsUniformlySemialgebraic.{u} fun _ _ _ _ _ x =>
       (P.map (aeval x).toRingHom).natDegree = d := by
-  sorry
+  have hle (e : ℕ) : IsUniformlySemialgebraic.{u} (σ := σ) fun _ _ _ _ _ x =>
+      (P.map (aeval x).toRingHom).natDegree ≤ e :=
+    (isUniformlySemialgebraic_forall_coeff_eq_zero P (Set.Ioi e)).congr fun R _ _ _ _ x => by
+      simp [natDegree_le_iff_coeff_eq_zero]
+  cases d with
+  | zero => exact (hle 0).congr fun R _ _ _ _ x => by simp
+  | succ d => exact ((hle (d + 1)).and (hle d).not).congr fun R _ _ _ _ x => by omega
 
 /-- 2.3. The sign of the leading coefficient of the specialized family, its sign at `+∞`. -/
 theorem isUniformlySemialgebraic_sign_leadingCoeff_map (P : (MvPolynomial σ ℤ)[X])
     (ε : SignType) :
     IsUniformlySemialgebraic.{u} fun _ _ _ _ _ x =>
       SignType.sign (P.map (aeval x).toRingHom).leadingCoeff = ε := by
-  sorry
+  refine (IsUniformlySemialgebraic.iUnion (ι := Fin (P.natDegree + 1)) fun d =>
+    (isUniformlySemialgebraic_natDegree_map_eq P d).and (isUniformlySemialgebraic_sign
+      (fun _ : Unit => P.coeff d) fun s => s () = ε)).congr fun R _ _ _ _ x => ?_
+  constructor
+  · rintro ⟨d, hd, h⟩
+    rwa [leadingCoeff, hd, coeff_map]
+  · intro h
+    exact ⟨⟨_, Nat.lt_succ_of_le natDegree_map_le⟩, rfl, by rwa [leadingCoeff, coeff_map] at h⟩
 
 /-- 2.3. The sign of the specialized family at `-∞`. -/
 theorem isUniformlySemialgebraic_sign_leadingCoeff_mul_neg_one_pow_map
@@ -298,7 +372,16 @@ theorem isUniformlySemialgebraic_sign_leadingCoeff_mul_neg_one_pow_map
     IsUniformlySemialgebraic.{u} fun _ _ _ _ _ x =>
       SignType.sign ((P.map (aeval x).toRingHom).leadingCoeff *
         (-1) ^ (P.map (aeval x).toRingHom).natDegree) = ε := by
-  sorry
+  refine (IsUniformlySemialgebraic.iUnion (ι := Fin (P.natDegree + 1)) fun d =>
+    (isUniformlySemialgebraic_natDegree_map_eq P d).and (isUniformlySemialgebraic_sign
+      (fun _ : Unit => P.coeff d * (-1) ^ (d : ℕ)) fun s => s () = ε)).congr
+        fun R _ _ _ _ x => ?_
+  simp only [map_mul, map_pow, map_neg, map_one]
+  constructor
+  · rintro ⟨d, hd, h⟩
+    rwa [leadingCoeff, hd, coeff_map]
+  · intro h
+    exact ⟨⟨_, Nat.lt_succ_of_le natDegree_map_le⟩, rfl, by rwa [leadingCoeff, coeff_map] at h⟩
 
 /-- 2.3. A condition on the permanences minus variations of the values of a list of integer
 polynomials. -/
@@ -306,15 +389,13 @@ theorem isUniformlySemialgebraic_permanencesMinusVariations (l : List (MvPolynom
     (c : ℤ) :
     IsUniformlySemialgebraic.{u} fun _ _ _ _ _ x =>
       (l.map (aeval x).toRingHom).permanencesMinusVariations = c := by
-  sorry
+  refine (isUniformlySemialgebraic_sign (fun i : Fin l.length => l[i])
+    fun ε => (List.ofFn ε).permanencesMinusVariations = c).congr fun R _ _ _ _ x => ?_
+  rw [← List.permanencesMinusVariations_map_sign (l.map _), List.map_map]
+  exact iff_of_eq (congrArg (fun m : List SignType => m.permanencesMinusVariations = c)
+    (List.ofFn_getElem_eq_map l fun q => SignType.sign (aeval x q)))
 
 end Uniform
-
--- Route tools of 2.3: the truncation of a family at its specialized degree, and sign variations
--- as a function of the signs.
-#check @Polynomial.map_reductum_natDegree_map_add_one
-#check @Polynomial.natDegree_reductum_natDegree_map_add_one
-#check @List.permanencesMinusVariations_map_sign
 
 /-! ## Layer 3: Tarski queries of parametric families -/
 
@@ -333,15 +414,26 @@ theorem tarskiQuery_map_eq_integralNormalization {A R : Type*} [CommRing A] [Fie
       tarskiQuery ((P.reductum (d + 1)).integralNormalization.map f)
         ((C ((P.reductum (d + 1)).leadingCoeff ^ Q.natDegree) *
           Q.scaleRoots (P.reductum (d + 1)).leadingCoeff).map f) := by
-  sorry
+  set a := (P.reductum (d + 1)).leadingCoeff
+  have hmap : (P.reductum (d + 1)).map f = P.map f := by
+    simpa only [hd] using map_reductum_natDegree_map_add_one f P
+  have hdeg : ((P.reductum (d + 1)).map f).natDegree = (P.reductum (d + 1)).natDegree := by
+    have h := natDegree_reductum_natDegree_map_add_one f P
+    rw [hd] at h
+    rw [h, hmap, hd]
+  have hlc : (P.map f).leadingCoeff = f a := by
+    simp only [← hmap, a, leadingCoeff, coeff_map, hdeg]
+  have ha : f a ≠ 0 := hlc ▸ leadingCoeff_ne_zero.mpr hx
+  rw [← integralNormalization_map _ _ ha, hmap,
+    tarskiQuery_integralNormalization hx fun z _ => ?_]
+  rw [hlc, eval_map, sign_eval₂_C_pow_mul_scaleRoots _ _ ha, eval_map]
 
 /-- 3.1. For a monic `P` and a coefficient specialization `f` into an ordered real closed field,
 on the stratum where the remainder `(P' * Q) %ₘ P` specializes to degree `e`, the Tarski query of
 the specializations is the permanences minus variations of the images under `f` of the signed
 principal subresultant coefficients of `P` and that remainder, taken at the formal degrees
-`P.natDegree` and `e`. The route uses Tau Ceti's
-`Polynomial.tarskiQuery_eq_permanencesMinusVariations_signedPsc`
-(TauCeti/RingTheory/Polynomial/Subresultant/CauchyIndex.lean). -/
+`P.natDegree` and `e`, by `Polynomial.tarskiQuery_eq_permanencesMinusVariations_signedPsc` and
+`Polynomial.signedPsc_map_map`. -/
 theorem tarskiQuery_map_eq_of_monic {A R : Type*} [CommRing A] [Field R] [LinearOrder R]
     [IsStrictOrderedRing R] [IsRealClosed R] (f : A →+* R) {P : A[X]} (hP : P.Monic) (Q : A[X])
     {e : ℕ} (he : (((derivative P * Q) %ₘ P).map f).natDegree = e) :
@@ -349,7 +441,16 @@ theorem tarskiQuery_map_eq_of_monic {A R : Type*} [CommRing A] [Field R] [Linear
       (((List.range (P.natDegree + 1)).reverse.map
         (signedPsc P ((derivative P * Q) %ₘ P) P.natDegree e)).map
           f).permanencesMinusVariations := by
-  sorry
+  have hH : ((derivative P * Q) %ₘ P).map f = ((P.map f).derivative * Q.map f) % P.map f := by
+    rw [map_modByMonic _ hP, modByMonic_eq_mod _ (hP.map f)]
+    congr 1
+    rw [Polynomial.map_mul, derivative_map]
+  rw [Polynomial.tarskiQuery_eq_permanencesMinusVariations_signedPsc, hP.natDegree_map, ← hH, he]
+  have hs : signedPsc (P.map f) (((derivative P * Q) %ₘ P).map f) P.natDegree e =
+      fun j => f (signedPsc P ((derivative P * Q) %ₘ P) P.natDegree e j) :=
+    funext fun j => signedPsc_map_map _ _ _ _ _ _
+  rw [hs, List.map_map]
+  rfl
 
 /-- 3.2. **Uniform Tarski queries.** The parameters at which a Tarski query of two specialized
 integer polynomial families has a prescribed value form a uniformly semialgebraic family. -/
@@ -359,23 +460,36 @@ theorem isUniformlySemialgebraic_tarskiQuery_map_eq (P Q : (MvPolynomial σ ℤ)
   sorry
 
 /-- 3.2. Any condition on finitely many Tarski queries of specialized integer families is
-uniformly semialgebraic. Over one ordered real closed field, for families with coefficients in
-the field, this is Tau Ceti's `TauCeti.isSemialgebraic_setOf_tarskiQuery_map_eval`
+uniformly semialgebraic. Derived from `isUniformlySemialgebraic_tarskiQuery_map_eq`: a query lies
+in `[-deg P, deg P]` by `Polynomial.tarskiQuery_mem_Icc_natDegree`. Over one ordered real closed
+field, for families with coefficients in the field, this is Tau Ceti's
+`TauCeti.isSemialgebraic_setOf_tarskiQuery_map_eval`
 (TauCeti/Geometry/RealAlgebraic/Semialgebraic/Thom.lean). -/
 theorem isUniformlySemialgebraic_tarskiQuery_map {ι : Type*} [Finite ι]
     (P : (MvPolynomial σ ℤ)[X]) (Q : ι → (MvPolynomial σ ℤ)[X]) (Φ : (ι → ℤ) → Prop) :
     IsUniformlySemialgebraic.{u} fun _ _ _ _ _ x =>
       Φ fun i => tarskiQuery (P.map (aeval x).toRingHom) ((Q i).map (aeval x).toRingHom) := by
-  sorry
+  let K := Set.Icc (-(P.natDegree : ℤ)) P.natDegree
+  refine (IsUniformlySemialgebraic.combine (ι := ι × K)
+    (S := fun k => fun R _ _ _ _ x =>
+      tarskiQuery (P.map (aeval x).toRingHom) ((Q k.1).map (aeval x).toRingHom) = k.2)
+    (fun k => isUniformlySemialgebraic_tarskiQuery_map_eq P (Q k.1) k.2)
+    (fun T => ∃ c : ι → ℤ, (∀ i, ∃ h : c i ∈ K, T (i, ⟨c i, h⟩)) ∧ Φ c)).congr ?_
+  intro R _ _ _ _ x
+  constructor
+  · rintro ⟨c, hc, hΦ⟩
+    have : c = fun i => tarskiQuery (P.map (aeval x).toRingHom) ((Q i).map (aeval x).toRingHom) :=
+      funext fun i => (hc i).2.symm
+    rwa [this] at hΦ
+  · intro hΦ
+    refine ⟨_, fun i => ⟨?_, rfl⟩, hΦ⟩
+    have h1 := Polynomial.tarskiQuery_mem_Icc_natDegree (P.map (aeval x).toRingHom)
+      ((Q i).map (aeval x).toRingHom)
+    have h2 : ((P.map (aeval x).toRingHom).natDegree : ℤ) ≤ P.natDegree := by
+      exact_mod_cast natDegree_map_le
+    exact ⟨by linarith [h1.1], by linarith [h1.2]⟩
 
 end TarskiQuery
-
--- Route tools of Layer 3: the Tarski query of an integral normalization, the sign of a rescaled
--- polynomial, specialization of signed subresultant coefficients, and the range of a query.
-#check @Polynomial.tarskiQuery_integralNormalization
-#check @Polynomial.sign_eval₂_C_pow_mul_scaleRoots
-#check @Polynomial.signedPsc_map_map
-#check @Polynomial.tarskiQuery_mem_Icc_natDegree
 
 /-! ## Layer 4: uniform elimination -/
 
@@ -418,20 +532,43 @@ end Elimination
 
 section FixedField
 
-/-- 5.1. A polynomial with coefficients in a commutative ring `R` is the specialization of an
-integer polynomial in the variables `σ ⊕ R`, at the points `Sum.elim x id`: the variable
-`Sum.inr r` stands for the coefficient `r`. -/
-theorem MvPolynomial.exists_aeval_sumElim_eq {σ R : Type*} [CommRing R] (p : MvPolynomial σ R) :
-    ∃ p₀ : MvPolynomial (σ ⊕ R) ℤ, ∀ x : σ → R,
-      MvPolynomial.eval x p = aeval (Sum.elim x id) p₀ := by
-  sorry
+/-- 5.1. A polynomial with coefficients in a commutative ring `R` is the image of an integer
+polynomial in the variables `σ ⊕ R` under the substitution of `X i` for `Sum.inl i` and of the
+constant `C r` for `Sum.inr r`: the variable `Sum.inr r` stands for the coefficient `r`. -/
+theorem MvPolynomial.exists_aeval_X_C_eq {σ R : Type*} [CommRing R] (p : MvPolynomial σ R) :
+    ∃ p₀ : MvPolynomial (σ ⊕ R) ℤ, aeval (Sum.elim MvPolynomial.X MvPolynomial.C) p₀ = p := by
+  induction p using MvPolynomial.induction_on with
+  | C r => exact ⟨MvPolynomial.X (Sum.inr r), by simp⟩
+  | add p q hp hq =>
+    obtain ⟨p₀, rfl⟩ := hp
+    obtain ⟨q₀, rfl⟩ := hq
+    exact ⟨p₀ + q₀, by simp⟩
+  | mul_X p i hp =>
+    obtain ⟨p₀, rfl⟩ := hp
+    exact ⟨p₀ * MvPolynomial.X (Sum.inl i), by simp⟩
+
+/-- 5.1. The polynomial with integer model `p₀`, with coefficients mapped along a ring
+homomorphism `f : R →+* S` and evaluated at `y : σ → S`, is `p₀` evaluated at `Sum.elim y f`. The
+case `f = id` is the evaluation of the polynomial itself at a point of `R`. -/
+theorem MvPolynomial.eval_map_aeval_X_C {σ R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+    (p₀ : MvPolynomial (σ ⊕ R) ℤ) (y : σ → S) :
+    MvPolynomial.eval y ((aeval (Sum.elim MvPolynomial.X MvPolynomial.C) p₀).map f) =
+      aeval (Sum.elim y f) p₀ := by
+  induction p₀ using MvPolynomial.induction_on with
+  | C r => simp
+  | add p q hp hq => rw [map_add, map_add, map_add, map_add, hp, hq]
+  | mul_X p i hp =>
+    rw [map_mul, map_mul, map_mul, map_mul, hp]
+    rcases i with i | r <;> simp
 
 variable {σ : Type*} {R : Type u} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
   [IsRealClosed R]
 
 /-- 5.2. **The Tarski–Seidenberg theorem** over every ordered real closed field
 (Basu–Pollack–Roy, Theorem 2.76; Bochnak–Coste–Roy, Theorem 2.2.1). The projection of a
-semialgebraic subset of `R ^ (n + 1)` forgetting the coordinate `0` is semialgebraic. The route
+semialgebraic subset of `R ^ (n + 1)` forgetting the coordinate `0` is semialgebraic. This is the
+semialgebraic form of the quantifier elimination of K3BlochGroups 5.8 and a corollary of it
+(Marker, Corollary 3.3.18); the README gives that route and an algebraic one. The algebraic route
 uses Tau Ceti's `TauCeti.isSemialgebraic_setOf_map_eval_eq_zero` and
 `TauCeti.isSemialgebraic_setOf_natDegree_map_eval_eq`
 (TauCeti/Geometry/RealAlgebraic/Semialgebraic/RootCount.lean) and
@@ -442,8 +579,10 @@ theorem isSemialgebraic_image_tail_of_isRealClosed {n : ℕ} {s : Set (Fin (n + 
   sorry
 
 /-- 5.2. Semialgebraic sets over an ordered real closed field are closed under projection. With
-this instance Tau Ceti's conditional theorems `TauCeti.isSemialgebraic_iff_definable`,
-`TauCeti.exists_isQF_realize_iff` and `TauCeti.IsSemialgebraicOn.isSemialgebraic_image`
+this instance Tau Ceti's conditional theorems `TauCeti.isSemialgebraic_iff_definable` and
+`TauCeti.exists_isQF_realize_iff`
+(TauCeti/Geometry/RealAlgebraic/Semialgebraic/QuantifierElimination.lean) and
+`TauCeti.IsSemialgebraicOn.isSemialgebraic_image`
 (TauCeti/Geometry/RealAlgebraic/Semialgebraic/Image.lean) hold over every ordered real closed
 field. -/
 instance hasSemialgebraicProjections_of_isRealClosed : HasSemialgebraicProjections R :=
@@ -460,17 +599,11 @@ theorem IsSemialgebraic.closure_of_isRealClosed [TopologicalSpace R] [OrderTopol
 
 end FixedField
 
--- Route tools of Layer 5: the description of a semialgebraic set by signs, a polynomial in
--- `n + 1` variables as a polynomial in the variable `0`, pullback along polynomial maps, and
--- the conditional theorems and translations of 5.4.
-#check @TauCeti.IsSemialgebraic.exists_eq_setOf_sign_eval
+-- Route tools of Layer 5: a polynomial in `n + 1` variables as a polynomial in the variable
+-- `0`, and pullback along polynomial maps.
 #check @MvPolynomial.finSuccEquiv
 #check @MvPolynomial.eval_eq_eval_mv_eval'
 #check @TauCeti.IsSemialgebraic.preimage_eval
-#check @TauCeti.isSemialgebraic_iff_definable
-#check @TauCeti.exists_isQF_realize_iff
-#check @FirstOrder.Language.BoundedFormula.IsQF.exists_realize_iff_sign
-#check @FirstOrder.Language.BoundedFormula.exists_isQF_realize_iff_sign
 
 /-! ## Layer 6: transfer, solvability of integer systems and extension -/
 
@@ -558,7 +691,8 @@ theorem semialgebraicExtension_setOf_sign_eval {ι : Type*} [Finite ι] (f : R �
       {y | Φ fun i => SignType.sign (MvPolynomial.eval y ((p i).map f))} := by
   sorry
 
-/-- 6.3. The extension of every set is semialgebraic. -/
+/-- 6.3. The extension of every set is semialgebraic. Derived from
+`semialgebraicExtension_setOf_sign_eval`. -/
 theorem isSemialgebraic_semialgebraicExtension (f : R →+* R') (s : Set (σ → R)) :
     IsSemialgebraic (semialgebraicExtension f s) := by
   by_cases hs : ∃ (m : ℕ) (p : Fin m → MvPolynomial σ R) (Φ : (Fin m → SignType) → Prop),
@@ -571,19 +705,28 @@ theorem isSemialgebraic_semialgebraicExtension (f : R →+* R') (s : Set (σ →
     rw [h]
     exact isSemialgebraic_empty
 
-/-- 6.3. Extension commutes with complements (Bochnak–Coste–Roy, Proposition 5.1.3). -/
+/-- 6.3. Extension commutes with complements (Bochnak–Coste–Roy, Proposition 5.1.3). Derived from
+`semialgebraicExtension_setOf_sign_eval`, by negating the sign condition. -/
 theorem semialgebraicExtension_compl (f : R →+* R') {s : Set (σ → R)} (hs : IsSemialgebraic s) :
     semialgebraicExtension f sᶜ = (semialgebraicExtension f s)ᶜ := by
-  sorry
+  obtain ⟨m, p, Φ, rfl⟩ := hs.exists_eq_setOf_sign_eval
+  rw [semialgebraicExtension_setOf_sign_eval f p Φ]
+  exact semialgebraicExtension_setOf_sign_eval f p fun ε => ¬ Φ ε
 
-/-- 6.3. Extension commutes with intersections (Bochnak–Coste–Roy, Proposition 5.1.3). -/
+/-- 6.3. Extension commutes with intersections (Bochnak–Coste–Roy, Proposition 5.1.3). Derived
+from `semialgebraicExtension_setOf_sign_eval`, by joining the two families of polynomials. -/
 theorem semialgebraicExtension_inter (f : R →+* R') {s t : Set (σ → R)}
     (hs : IsSemialgebraic s) (ht : IsSemialgebraic t) :
     semialgebraicExtension f (s ∩ t) =
       semialgebraicExtension f s ∩ semialgebraicExtension f t := by
-  sorry
+  obtain ⟨m, p, Φ, rfl⟩ := hs.exists_eq_setOf_sign_eval
+  obtain ⟨n, q, Ψ, rfl⟩ := ht.exists_eq_setOf_sign_eval
+  rw [semialgebraicExtension_setOf_sign_eval f p Φ, semialgebraicExtension_setOf_sign_eval f q Ψ]
+  exact semialgebraicExtension_setOf_sign_eval f (Sum.elim p q)
+    fun ε => Φ (fun i => ε (.inl i)) ∧ Ψ fun i => ε (.inr i)
 
-/-- 6.3. Extension commutes with unions (Bochnak–Coste–Roy, Proposition 5.1.3). -/
+/-- 6.3. Extension commutes with unions (Bochnak–Coste–Roy, Proposition 5.1.3). Derived from the
+statements on complements and intersections. -/
 theorem semialgebraicExtension_union (f : R →+* R') {s t : Set (σ → R)}
     (hs : IsSemialgebraic s) (ht : IsSemialgebraic t) :
     semialgebraicExtension f (s ∪ t) =
@@ -593,32 +736,87 @@ theorem semialgebraicExtension_union (f : R →+* R') {s t : Set (σ → R)}
     semialgebraicExtension_inter f hs.compl ht.compl, semialgebraicExtension_compl f hs,
     semialgebraicExtension_compl f ht, Set.compl_inter, compl_compl, compl_compl]
 
-/-- 6.3. **Inclusions transfer** (Bochnak–Coste–Roy, Proposition 5.1.4). For semialgebraic `s`
-and `t`, the extension of `s` is contained in that of `t` if and only if `s ⊆ t`. -/
-theorem semialgebraicExtension_subset_semialgebraicExtension_iff (f : R →+* R')
-    {s t : Set (σ → R)} (hs : IsSemialgebraic s) (ht : IsSemialgebraic t) :
-    semialgebraicExtension f s ⊆ semialgebraicExtension f t ↔ s ⊆ t := by
-  sorry
-
 /-- 6.3. **The trace of the extension** (Bochnak–Coste–Roy, Remark 5.1.5). The points of `R ^ σ`
-whose image lies in the extension of a semialgebraic `s` are the points of `s`. -/
+whose image lies in the extension of a semialgebraic `s` are the points of `s`. Derived from
+`semialgebraicExtension_setOf_sign_eval`: `f` preserves signs by
+`RingHom.strictMono_of_isRealClosed`. -/
 theorem preimage_semialgebraicExtension (f : R →+* R') {s : Set (σ → R)}
     (hs : IsSemialgebraic s) :
     (fun x : σ → R => f ∘ x) ⁻¹' semialgebraicExtension f s = s := by
-  sorry
+  obtain ⟨m, p, Φ, rfl⟩ := hs.exists_eq_setOf_sign_eval
+  rw [semialgebraicExtension_setOf_sign_eval f p Φ]
+  have hf := RingHom.strictMono_of_isRealClosed f
+  ext x
+  have key : ∀ q : MvPolynomial σ R, SignType.sign (MvPolynomial.eval (f ∘ x) (q.map f)) =
+      SignType.sign (MvPolynomial.eval x q) := by
+    intro q
+    have h2 := MvPolynomial.eval₂_comp_left f (RingHom.id R) x q
+    rw [RingHom.comp_id] at h2
+    rw [MvPolynomial.eval_map, ← h2]
+    change SignType.sign (f (MvPolynomial.eval x q)) = _
+    rcases lt_trichotomy (MvPolynomial.eval x q) 0 with h0 | h0 | h0
+    · rw [sign_neg h0, sign_neg (by simpa using hf h0)]
+    · simp [h0]
+    · rw [sign_pos h0, sign_pos (by simpa using hf h0)]
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq, key]
+
+/-- 6.3. **Inclusions transfer** (Bochnak–Coste–Roy, Proposition 5.1.4, for the direction from
+`s ⊆ t`). For semialgebraic `s` and `t`, the extension of `s` is contained in that of `t` if and
+only if `s ⊆ t`. Derived from the trace and the statement on intersections. -/
+theorem semialgebraicExtension_subset_semialgebraicExtension_iff (f : R →+* R')
+    {s t : Set (σ → R)} (hs : IsSemialgebraic s) (ht : IsSemialgebraic t) :
+    semialgebraicExtension f s ⊆ semialgebraicExtension f t ↔ s ⊆ t := by
+  constructor
+  · intro h
+    rw [← preimage_semialgebraicExtension f hs, ← preimage_semialgebraicExtension f ht]
+    exact Set.preimage_mono h
+  · intro h
+    rw [← Set.inter_eq_left.mpr h, semialgebraicExtension_inter f hs ht]
+    exact Set.inter_subset_right
 
 /-- 6.3. Extension along a composite homomorphism is the extension of the extension, for every
-set `s`: if `s` is not semialgebraic both sides are empty. -/
+set `s`: if `s` is not semialgebraic both sides are empty. Derived from
+`semialgebraicExtension_setOf_sign_eval` by `MvPolynomial.map_map`. -/
 theorem semialgebraicExtension_comp (g : R' →+* R'') (f : R →+* R') (s : Set (σ → R)) :
     semialgebraicExtension (g.comp f) s =
       semialgebraicExtension g (semialgebraicExtension f s) := by
-  sorry
+  by_cases hs : ∃ (m : ℕ) (p : Fin m → MvPolynomial σ R) (Φ : (Fin m → SignType) → Prop),
+      s = {x | Φ fun i => SignType.sign (MvPolynomial.eval x (p i))}
+  · obtain ⟨m, p, Φ, rfl⟩ := hs
+    rw [semialgebraicExtension_setOf_sign_eval f p Φ,
+      semialgebraicExtension_setOf_sign_eval (g.comp f) p Φ,
+      semialgebraicExtension_setOf_sign_eval g (fun i => (p i).map f) Φ]
+    simp only [MvPolynomial.map_map]
+  · have h1 : semialgebraicExtension f s = ∅ := Set.eq_empty_iff_forall_notMem.mpr
+      fun y hy => by obtain ⟨m, p, Φ, h, _⟩ := hy; exact hs ⟨m, p, Φ, h⟩
+    have h2 : semialgebraicExtension (g.comp f) s = ∅ := Set.eq_empty_iff_forall_notMem.mpr
+      fun y hy => by obtain ⟨m, p, Φ, h, _⟩ := hy; exact hs ⟨m, p, Φ, h⟩
+    rw [h1, h2]
+    exact (semialgebraicExtension_setOf_sign_eval g (fun i : Fin 0 => i.elim0)
+      fun _ => False).symm
 
-/-- 6.3. The extension of a finite set is its image (Basu–Pollack–Roy, Exercise 2.16). -/
+/-- 6.3. The extension of a finite set is its image (Basu–Pollack–Roy, Exercise 2.16). Derived
+from `semialgebraicExtension_setOf_sign_eval` and the statement on unions: a point `a` is
+described by the equations `x i = a i`. -/
 theorem semialgebraicExtension_of_finite [Finite σ] (f : R →+* R') {s : Set (σ → R)}
     (hs : s.Finite) :
     semialgebraicExtension f s = (fun x : σ → R => f ∘ x) '' s := by
-  sorry
+  induction s, hs using Set.Finite.induction_on with
+  | empty =>
+    rw [Set.image_empty]
+    exact semialgebraicExtension_setOf_sign_eval f (fun i : Fin 0 => i.elim0) fun _ => False
+  | @insert a s _ hs ih =>
+    have ha : ({a} : Set (σ → R)) = {x | (fun ε : σ → SignType => ∀ i, ε i = 0) fun i =>
+        SignType.sign (MvPolynomial.eval x (MvPolynomial.X i - MvPolynomial.C (a i)))} := by
+      ext x
+      simp [funext_iff, sub_eq_zero]
+    rw [Set.insert_eq, semialgebraicExtension_union f (isSemialgebraic_singleton a)
+      hs.isSemialgebraic, ih, Set.image_union, Set.image_singleton, ha,
+      semialgebraicExtension_setOf_sign_eval f (fun i => MvPolynomial.X i - MvPolynomial.C (a i))
+        fun ε => ∀ i, ε i = 0]
+    congr 1
+    ext y
+    simp [funext_iff, sub_eq_zero]
 
 /-- 6.4. **Extension commutes with projection** (Bochnak–Coste–Roy, Proposition 5.2.1;
 Basu–Pollack–Roy, Proposition 2.88). -/
@@ -628,8 +826,5 @@ theorem semialgebraicExtension_image_tail (f : R →+* R') {n : ℕ} {s : Set (F
   sorry
 
 end Extension
-
--- Route tool of 6.3: composition of coefficient maps.
-#check @MvPolynomial.map_map
 
 end TauCetiRoadmap.UniformQuantifierEliminationForRealClosedFields

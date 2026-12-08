@@ -16,9 +16,9 @@ The headline theorems, each with `sorry`, are the rule `Φ₂ₙ(x) = Φₙ(-x)`
 and its extension `Polynomial.coeff_cyclotomic_mem_of_card_odd_primeFactors_le_two`; the theorems
 of Schur and Suzuki (`Polynomial.exists_primes_schur`,
 `Polynomial.coeff_cyclotomic_prod_mul_one_sub_X`, `Polynomial.coeff_cyclotomic_prod_of_isGreatest`,
-`Polynomial.exists_coeff_cyclotomic_eq`); Kronecker's theorem in its polynomial forms
-(`Polynomial.exists_eq_prod_cyclotomic_of_norm_le_one`, `Polynomial.mahlerMeasure_eq_one_iff`,
-`Polynomial.exists_eq_two_mul_cos_of_forall_aroots`,
+`Polynomial.exists_coeff_cyclotomic_eq`); the integer polynomials of Mahler measure one
+(`Polynomial.mahlerMeasure_eq_one_iff`) and the characterization of `2 cos(rπ)`
+(`Polynomial.exists_eq_two_mul_cos_of_forall_aroots`,
 `Polynomial.forall_aroots_minpoly_two_mul_cos`); and, for the Mahler measure in several
 variables, convergence (`MvPolynomial.volume_setOf_eval_torusPoint_eq_zero`,
 `MvPolynomial.integrableOn_log_norm_eval_torusPoint`), the iterated formula
@@ -31,24 +31,32 @@ the bound `MvPolynomial.one_le_mahlerMeasure_map_int` and the coefficient bounds
 `MvPolynomial.mahlerMeasure_le_sum_norm_coeff_le` and
 `MvPolynomial.mahlerMeasure_le_sqrt_sum_sq_norm_coeff`.
 
-Eleven statements are proved here; they are API and corollaries, not targets. Short compositions
-of supplier lemmas: `Polynomial.cyclotomic_mul_mul_X_pow_sub_one`,
+Thirteen further statements are not targets. Eight are proved here, without `sorry`, as short
+compositions of supplier lemmas: `Polynomial.cyclotomic_mul_mul_X_pow_sub_one`,
 `Polynomial.coeff_cyclotomic_105` (a kernel computation),
-`Polynomial.mahlerMeasure_map_prod_cyclotomic`, `MvPolynomial.torusPoint_apply`,
+`Polynomial.mahlerMeasure_map_prod_cyclotomic`,
+`Polynomial.norm_eq_one_of_mem_aroots_of_norm_le_one`, `MvPolynomial.torusPoint_apply`,
 `MvPolynomial.torusPoint_eq_torusMap`, `MvPolynomial.mahlerMeasure_of_ne_zero` and
-`MvPolynomial.mahlerMeasure_zero`. Corollaries proved from admitted headlines:
-`Polynomial.discr_cyclotomic` and `Polynomial.discr_cyclotomic_mul_prod_primeFactors` (from
+`MvPolynomial.mahlerMeasure_zero`. Five are derived here from admitted headlines, on which
+their proofs depend: `Polynomial.discr_cyclotomic` and
+`Polynomial.discr_cyclotomic_mul_prod_primeFactors` (from
 `Polynomial.discr_cyclotomic_eq_numberField_discr`), `Polynomial.coeff_cyclotomic_mem_of_lt_105`
-(from `Polynomial.coeff_cyclotomic_mem_of_card_odd_primeFactors_le_two`) and
+(from `Polynomial.coeff_cyclotomic_mem_of_card_odd_primeFactors_le_two`),
+`Polynomial.exists_lt_abs_coeff_cyclotomic` (from `Polynomial.exists_coeff_cyclotomic_eq`) and
 `MvPolynomial.mahlerMeasure_mul` (from `MvPolynomial.logMahlerMeasure_mul`).
 
+Kronecker's theorem for polynomials, that a monic integer polynomial with all its complex roots on
+the unit circle is a product of cyclotomic polynomials, is owned by CurvesOverFiniteFields 1.1 and
+is consumed in 5.1; it has no statement here.
+
 The README's other targets are stated there in prose, each because it is a short step from a
-Lean-named statement or from a supplier: the radical rule (a step of the route of 3.2); the signed
-resultant of two cyclotomic polynomials (2.2 with the absolute value owned by
-HabiroCyclotomicCompletions 4.1); the least `n` with a coefficient of `Φₙ` outside `{-1, 0, 1}`
-(3.3 and 3.4 together); the unboundedness of the coefficients (4.3 with 4.1); the two-sided
-characterization of `2 cos(rπ)` (5.3 and 5.4 together); and the bound of the Mahler measure by
-the height (6.5 with the count of monomials).
+Lean-named statement or from a supplier: the signed resultant of two cyclotomic polynomials (2.2
+with the absolute value owned by HabiroCyclotomicCompletions 4.1); the least `n` with a
+coefficient of `Φₙ` outside `{-1, 0, 1}` (3.3 and 3.4 together); Kronecker's theorem for roots in
+the closed unit disc (CurvesOverFiniteFields 1.1 with
+`Polynomial.norm_eq_one_of_mem_aroots_of_norm_le_one`); the two-sided characterization of
+`2 cos(rπ)` (5.3 and 5.4 together); and the bound of the Mahler measure by the height (6.5 with
+the count of monomials).
 
 Conventions. `Φₙ` is Mathlib's `Polynomial.cyclotomic n R`, with `Φ₀ = 1`. The discriminant is
 Mathlib's `Polynomial.discr` and the resultant Mathlib's `Polynomial.resultant`. The Mahler
@@ -92,7 +100,7 @@ theorem cyclotomic_two_mul_of_odd {n : ℕ} (hn : Odd n) (h1 : 1 < n) (R : Type*
     cyclotomic (2 * n) R = (cyclotomic n R).comp (-X) := by
   sorry
 
-/-! ## Layer 2: discriminants and the sign of resultants -/
+/-! ## Layer 2: discriminants and resultants -/
 
 -- Route tools of 2.1: `ℤ[ζₙ]` is the ring of integers, its integral power basis, the minimal
 -- polynomial of `ζₙ`, and the rank of the ring of integers.
@@ -113,7 +121,7 @@ theorem discr_cyclotomic_eq_numberField_discr (n : ℕ) [NeZero n] (K : Type*) [
 
 /-- 2.1: **discriminant of `Φₙ`** (Prasolov, §3.3.5, p. 94): for every `n`,
 `Disc(Φₙ) = (-1)^{φ(n)/2} n^{φ(n)} / ∏_{p ∣ n} p^{φ(n)/(p-1)}`, an exact quotient of natural
-numbers. Proved from `discr_cyclotomic_eq_numberField_discr` and Mathlib's
+numbers. Derived from `discr_cyclotomic_eq_numberField_discr` with Mathlib's
 `IsCyclotomicExtension.Rat.discr`. -/
 theorem discr_cyclotomic (n : ℕ) :
     (cyclotomic n ℤ).discr = (-1) ^ (n.totient / 2) *
@@ -132,7 +140,7 @@ theorem discr_cyclotomic (n : ℕ) :
   rfl
 
 /-- 2.1: **discriminant of `Φₙ`, cleared form** (Prasolov, §3.3.5, p. 94): for every `n`,
-`Disc(Φₙ) · ∏_{p ∣ n} p^{φ(n)/(p-1)} = (-1)^{φ(n)/2} n^{φ(n)}`. Proved from `discr_cyclotomic`. -/
+`Disc(Φₙ) · ∏_{p ∣ n} p^{φ(n)/(p-1)} = (-1)^{φ(n)/2} n^{φ(n)}`. Derived from `discr_cyclotomic`. -/
 theorem discr_cyclotomic_mul_prod_primeFactors (n : ℕ) :
     (cyclotomic n ℤ).discr * ∏ p ∈ n.primeFactors, (p : ℤ) ^ (n.totient / (p - 1)) =
       (-1) ^ (n.totient / 2) * (n : ℤ) ^ n.totient := by
@@ -190,7 +198,7 @@ theorem coeff_cyclotomic_mem_of_card_odd_primeFactors_le_two {n : ℕ}
   sorry
 
 /-- 3.3: **the cyclotomic polynomials below `105`** (Stewart, Exercise 21.12, p. 264): for
-`n < 105` every coefficient of `Φₙ` lies in `{-1, 0, 1}`. Proved from
+`n < 105` every coefficient of `Φₙ` lies in `{-1, 0, 1}`. Derived from
 `coeff_cyclotomic_mem_of_card_odd_primeFactors_le_two`: every `n < 105` has at most two odd prime
 factors. -/
 theorem coeff_cyclotomic_mem_of_lt_105 {n : ℕ} (hn : n < 105) (i : ℕ) :
@@ -249,7 +257,7 @@ theorem coeff_cyclotomic_prod_mul_one_sub_X {s : Finset ℕ} {M : ℕ} (hs : ∀
     (cyclotomic (∏ p ∈ s, p) ℤ * (1 - X)).coeff k = (1 - ∑ p ∈ s, X ^ p : ℤ[X]).coeff k := by
   sorry
 
-/-- 4.3: **Schur's theorem** (Bourbaki, Chapter V, §11, Exercise 19, p. A.V.165, for `x^M`;
+/-- 4.3: **Schur's theorem** (Bourbaki, Chapter V, §11, Exercise 19(b), p. A.V.165, for `x^M`;
 Prasolov, §3.3.7, pp. 96–97): if `s` is a set of `t` primes, `t` odd, with largest element `M`
 and the sum of any two distinct elements exceeding `M`, then the coefficients of `x^M` and
 `x^{M-2}` in `Φ_{∏ s}` are `1 - t` and `2 - t`. -/
@@ -266,7 +274,17 @@ theorem exists_coeff_cyclotomic_eq (z : ℤ) :
     ∃ n i : ℕ, 0 < n ∧ i ≤ (cyclotomic n ℤ).natDegree ∧ (cyclotomic n ℤ).coeff i = z := by
   sorry
 
-/-! ## Layer 5: Kronecker's theorem for polynomials -/
+/-- 4.4: **unbounded coefficients**: for every bound `B` some `Φₙ`, `n ≥ 1`, has a coefficient of
+absolute value greater than `B`. Derived from `exists_coeff_cyclotomic_eq`. -/
+theorem exists_lt_abs_coeff_cyclotomic (B : ℤ) :
+    ∃ n i : ℕ, 0 < n ∧ B < |(cyclotomic n ℤ).coeff i| := by
+  obtain ⟨n, i, hn, -, h⟩ := exists_coeff_cyclotomic_eq (|B| + 1)
+  refine ⟨n, i, hn, ?_⟩
+  rw [h, abs_of_nonneg (by positivity)]
+  have := le_abs_self B
+  omega
+
+/-! ## Layer 5: consequences of Kronecker's theorem -/
 
 /-- 5.1: the Mahler measure of a product of cyclotomic polynomials is `1`. Proved from Mathlib's
 `Polynomial.prod_mahlerMeasure_eq_mahlerMeasure_prod` and
@@ -279,21 +297,42 @@ theorem mahlerMeasure_map_prod_cyclotomic (s : Multiset ℕ) :
   obtain ⟨n, -, rfl⟩ := Multiset.mem_map.mp hx
   simpa [algebraMap_int_eq] using cyclotomic_mahlerMeasure_eq_one (R := ℤ) n
 
--- Route tools of 5.1: `M(f) = |a_d| ∏ max(1, |αᵢ|)`, and a cyclotomic factor of an integer
--- polynomial of Mahler measure `1`.
-#check @Polynomial.mahlerMeasure_eq_leadingCoeff_mul_prod_roots
-#check @Polynomial.cyclotomic_dvd_of_mahlerMeasure_eq_one
+/-- 5.1: a monic integer polynomial with nonzero constant term whose complex roots all lie in the
+closed unit disc has them all on the unit circle: the product of the roots is `± f(0)`, by
+Mathlib's `Polynomial.Splits.coeff_zero_eq_prod_roots_of_monic`. With this, Kronecker's theorem
+for polynomials, owned by CurvesOverFiniteFields 1.1, applies to roots in the closed disc. -/
+theorem norm_eq_one_of_mem_aroots_of_norm_le_one {f : ℤ[X]} (hf : f.Monic) (h0 : f.coeff 0 ≠ 0)
+    (hroots : ∀ z ∈ f.aroots ℂ, ‖z‖ ≤ 1) : ∀ z ∈ f.aroots ℂ, ‖z‖ = 1 := by
+  intro z hz
+  by_contra hne
+  have hlt : ‖z‖ < 1 := lt_of_le_of_ne (hroots z hz) hne
+  have hc := (IsAlgClosed.splits (f.map (Int.castRingHom ℂ))).coeff_zero_eq_prod_roots_of_monic
+    (hf.map _)
+  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem hz
+  have ht' : (f.map (Int.castRingHom ℂ)).roots = z ::ₘ t := ht
+  have h1 : (t.map (‖·‖)).prod ≤ 1 := by
+    have := Multiset.prod_map_le_prod_map₀ (s := t) (fun w : ℂ ↦ ‖w‖) (fun _ ↦ (1 : ℝ))
+      (fun w _ ↦ norm_nonneg w)
+      (fun w hw ↦ hroots w (by rw [ht]; exact Multiset.mem_cons_of_mem hw))
+    simpa using this
+  have h2 : ‖(f.map (Int.castRingHom ℂ)).coeff 0‖ = ‖z‖ * (t.map (‖·‖)).prod := by
+    rw [hc, ht', norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Multiset.prod_cons,
+      norm_mul]
+    congr 1
+    exact map_multiset_prod (normHom (α := ℂ)) t
+  have h3 : (1 : ℝ) ≤ ‖(f.map (Int.castRingHom ℂ)).coeff 0‖ := by
+    rw [coeff_map, eq_intCast, Complex.norm_intCast]
+    exact_mod_cast Int.one_le_abs h0
+  have h4 : 0 ≤ (t.map (‖·‖)).prod :=
+    Multiset.prod_nonneg fun x hx ↦ by
+      obtain ⟨w, -, rfl⟩ := Multiset.mem_map.mp hx
+      exact norm_nonneg w
+  nlinarith [norm_nonneg z]
 
-/-- 5.1: **Kronecker's theorem, polynomial form** (Prasolov, Theorem 4.5.4(a), p. 175; Borwein,
-p. 15 and p. 43): a monic `f ∈ ℤ[X]` with `f(0) ≠ 0` all of whose complex roots lie in the closed
-unit disc is a product of cyclotomic polynomials. -/
-theorem exists_eq_prod_cyclotomic_of_norm_le_one {f : ℤ[X]} (hf : f.Monic) (h0 : f.coeff 0 ≠ 0)
-    (hroots : ∀ z ∈ f.aroots ℂ, ‖z‖ ≤ 1) :
-    ∃ s : Multiset ℕ, (∀ n ∈ s, 0 < n) ∧ f = (s.map fun n ↦ cyclotomic n ℤ).prod := by
-  sorry
-
--- Route tools of 5.2: `|a_d| ≤ M(f)` and the multiplicativity of `M` in one variable.
+-- Route tools of 5.2: `|a_d| ≤ M(f)`, `M(f) = |a_d| ∏ max(1, |αᵢ|)`, and the multiplicativity of
+-- `M` in one variable.
 #check @Polynomial.leadingCoeff_le_mahlerMeasure
+#check @Polynomial.mahlerMeasure_eq_leadingCoeff_mul_prod_roots
 #check @Polynomial.mahlerMeasure_mul
 
 /-- 5.2: **integer polynomials of Mahler measure one** (Brunault–Zudilin, p. 8; Borwein, p. 43):
@@ -381,10 +420,11 @@ theorem volume_setOf_eval_torusPoint_eq_zero [Fintype σ] {P : MvPolynomial σ �
   sorry
 
 -- Route tools of 6.1 and 6.2: continuity of evaluation, splitting off one coordinate of a product
--- measure, integrability and Jensen's formula in one variable, and the theorems of Tonelli and
--- Fubini.
+-- measure (over `Fin (n + 1)` and over `Option τ`), integrability and Jensen's formula in one
+-- variable, and the theorems of Tonelli and Fubini.
 #check @MvPolynomial.continuous_eval
 #check @MeasureTheory.measurePreserving_piFinSuccAbove
+#check @MeasureTheory.Measure.pi_map_piOptionEquivProd
 #check @Polynomial.intervalIntegrable_mahlerMeasure
 #check @Polynomial.logMahlerMeasure_eq_log_leadingCoeff_add_sum_log_roots
 #check @MeasureTheory.integrable_prod_iff
@@ -423,7 +463,7 @@ theorem logMahlerMeasure_mul [Fintype σ] {P Q : MvPolynomial σ ℂ} (hP : P �
   sorry
 
 /-- 6.3: **multiplicativity of `M`** (Brunault–Zudilin, p. 30): `M(PQ) = M(P) M(Q)` for all
-`P, Q`. Proved from `logMahlerMeasure_mul`. -/
+`P, Q`. Derived from `logMahlerMeasure_mul`. -/
 theorem mahlerMeasure_mul [Fintype σ] (P Q : MvPolynomial σ ℂ) :
     mahlerMeasure (P * Q) = mahlerMeasure P * mahlerMeasure Q := by
   rcases eq_or_ne P 0 with rfl | hP

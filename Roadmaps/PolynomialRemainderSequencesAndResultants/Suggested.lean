@@ -533,12 +533,15 @@ end Bezoutian
 section Specialization
 
 /-- **7.1** Specialization into an algebraically closed field: for `f, g` over a commutative ring
-`A`, one of them of positive degree, and `φ : A →+* K`, `φ(Res(f, g)) = 0` if and only if both
-leading coefficients vanish under `φ` or the specialized polynomials have a common root in `K`. -/
+`A`, formal degrees `m ≥ deg f` and `n ≥ deg g`, not both `0`, and `φ : A →+* K`,
+`φ(Res_{m,n}(f, g)) = 0` if and only if the coefficients of `f` at `m` and of `g` at `n` both
+vanish under `φ` or the specialized polynomials have a common root in `K`. At `m = deg f` and
+`n = deg g` these coefficients are the leading coefficients. -/
 theorem map_resultant_eq_zero_iff {A K : Type*} [CommRing A] [Field K] [IsAlgClosed K]
-    (φ : A →+* K) {f g : A[X]} (hdeg : 0 < f.natDegree ∨ 0 < g.natDegree) :
-    φ (resultant f g) = 0 ↔
-      (φ f.leadingCoeff = 0 ∧ φ g.leadingCoeff = 0) ∨
+    (φ : A →+* K) {f g : A[X]} {m n : ℕ} (hf : f.natDegree ≤ m) (hg : g.natDegree ≤ n)
+    (hmn : 0 < m ∨ 0 < n) :
+    φ (resultant f g m n) = 0 ↔
+      (φ (f.coeff m) = 0 ∧ φ (g.coeff n) = 0) ∨
         ∃ a : K, (f.map φ).eval a = 0 ∧ (g.map φ).eval a = 0 := sorry
 
 end Specialization
@@ -558,7 +561,9 @@ theorem resultant_X_pow_sub_C_X_pow_sub_C (a b : R) (r s : ℕ) :
 (-1)^(n(n-1)/2) b^(k-1) [n^n₁ b^(n₁-k₁) + (-1)^(n₁+1) (n-k)^(n₁-k₁) k^k₁ a^n₁]^d`. Route:
 `resultant_X_pow_sub_C_X_pow_sub_C` with Tau Ceti's `Polynomial.discr_map_of_natDegree_eq` and
 `Polynomial.Monic.prod_roots_eval_derivative`; at `a = 0` the formula is Tau Ceti's
-`Polynomial.discr_X_pow_sub_C` (all three in
+`Polynomial.discr_X_pow_sub_C`, at `(n, k) = (5, 1)` it is
+`TauCeti.discr_X_pow_five_add_C_mul_X_add_C`, and at `(n, k) = (4, 1)` it is
+`TauCeti.discr_depressedQuartic` without its quadratic term (all five in
 `TauCeti/RingTheory/Polynomial/Resultant/Discriminant.lean`). -/
 theorem discr_X_pow_add_C_mul_X_pow_add_C {n k : ℕ} (hk : 0 < k) (hkn : k < n) (a b : R) :
     discr (X ^ n + C a * X ^ k + C b) =

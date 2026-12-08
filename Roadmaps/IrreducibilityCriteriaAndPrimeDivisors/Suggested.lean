@@ -37,19 +37,18 @@ The headline theorems, each with `sorry`, are:
 The other statements with `sorry` are steps of these and their companions:
 `MvPolynomial.newtonPolytope_mul_subset`, `existsUnique_add_of_mem_extremePoints`,
 `MvPolynomial.newtonPolytope_pow`, `AddMonoidAlgebra.newtonPolytope_mul_subset`,
-`exists_factorial_div_two_pow_le_abs_eval`,
-`IsSchurExceptional.exists_prod_X_sub_C_add_one_eq_sq`,
-`PowerSeries.pow_dvd_natDegree_of_dvd_trunc_exp`,
+`exists_factorial_div_two_pow_le_abs_eval`, `PowerSeries.pow_dvd_natDegree_of_dvd_trunc_exp`,
 `pow_eq_one_of_aeval_eq_zero_of_aeval_mirror_eq_zero`, `irreducible_X_pow_add_X_add_one_iff`,
 `mem_primeDivisors_map_iff`, `finite_setOf_not_mem_primeDivisors`,
 `mem_primeDivisors_X_sq_sub_two_mul`, `infinite_setOf_not_mem_primeDivisors`,
 `MvPolynomial.exists_prime_forall_not_isRoot_map_eval` and `infinite_setOf_irreducible_map_eval`.
 
-Seven statements are proved here and are not targets. Three are API of the definitions:
-`MvPolynomial.newtonPolytope_add_subset`, `MvPolynomial.specialize_X_inl` and
-`MvPolynomial.specialize_X_inr`.
+Eight statements carry no `sorry` of their own. Five are proved, with no use of a target. Three
+are API of the definitions: `MvPolynomial.newtonPolytope_add_subset`,
+`MvPolynomial.specialize_X_inl` and `MvPolynomial.specialize_X_inr`.
+`IsSchurExceptional.exists_prod_X_sub_C_add_one_eq_sq` exhibits the two squares, and
 `Polynomial.den_dvd_count_newtonSlopes` is a composition of pinned Tau Ceti lemmas. Three are
-corollaries with complete proofs that depend on `sorry` only through targets: Osada's criterion
+derived: corollaries with complete proofs that depend on `sorry` through targets, Osada's criterion
 `irreducible_of_osada`, from `one_lt_norm_of_osada` and `irreducible_of_osada_of_le`; Brauer's
 criterion `irreducible_of_brauer`, from `card_outer_roots_brauer`; and Schur's theorem
 `infinite_primeDivisors`, from `infinite_setOf_forall_mem_primeDivisors`.
@@ -227,7 +226,7 @@ theorem irreducible_of_osada_of_le {f : ℤ[X]} (hf : f.Monic) {p : ℕ} (hp : p
     Irreducible f := by
   sorry
 
-/-- **Osada's criterion** (Prasolov, Theorem 2.2.7(a), p. 58): a corollary of the root location
+/-- **Osada's criterion** (Prasolov, Theorem 2.2.7(a), p. 58): derived from the root location
 and of the equality case, a root of modulus greater than `1` not being a root of unity. -/
 theorem irreducible_of_osada {f : ℤ[X]} (hf : f.Monic) {p : ℕ} (hp : p.Prime)
     (h0 : f.coeff 0 = p ∨ f.coeff 0 = -p)
@@ -251,7 +250,7 @@ theorem card_outer_roots_brauer {n : ℕ} (hn : 0 < n) {c : ℕ → ℤ}
       (Int.castRingHom ℂ)).roots.filter fun z ↦ 1 ≤ ‖z‖).card = 1 := by
   sorry
 
-/-- **Brauer's criterion** (Prasolov, Theorem 2.2.6, p. 57, there for `n ≥ 2`): a corollary of
+/-- **Brauer's criterion** (Prasolov, Theorem 2.2.6, p. 57, there for `n ≥ 2`): derived from
 the root location by `Polynomial.Monic.irreducible_of_card_outer_roots_eq_one`. -/
 theorem irreducible_of_brauer {n : ℕ} (hn : 0 < n) {c : ℕ → ℤ}
     (hc : AntitoneOn c (Set.Icc 1 n)) (hcn : 1 ≤ c n) :
@@ -312,10 +311,20 @@ four consecutive integers. -/
 def IsSchurExceptional (s : Finset ℤ) : Prop :=
   (∃ c, s = {c, c + 2}) ∨ ∃ c, s = Finset.Icc c (c + 3)
 
-/-- For an exceptional set, `(x - a₁) ⋯ (x - aₙ) + 1` is a square. -/
+/-- For an exceptional set, `(x - a₁) ⋯ (x - aₙ) + 1` is a square: `(x - c - 1)²` for
+`{c, c + 2}` and `((x - c)² - 3(x - c) + 1)²` for `{c, …, c + 3}`. -/
 theorem IsSchurExceptional.exists_prod_X_sub_C_add_one_eq_sq {s : Finset ℤ}
     (hs : IsSchurExceptional s) : ∃ g : ℤ[X], ∏ a ∈ s, (X - C a) + 1 = g ^ 2 := by
-  sorry
+  rcases hs with ⟨c, rfl⟩ | ⟨c, rfl⟩
+  · refine ⟨X - C (c + 1), ?_⟩
+    rw [Finset.prod_pair (by omega)]
+    simp only [C_add, C_1, C_ofNat]; ring
+  · refine ⟨(X - C c) ^ 2 - 3 * (X - C c) + 1, ?_⟩
+    have h : Finset.Icc c (c + 3) = {c, c + 1, c + 2, c + 3} := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]; omega
+    rw [h, Finset.prod_insert (by simp), Finset.prod_insert (by simp),
+      Finset.prod_pair (by omega)]
+    simp only [C_add, C_1, C_ofNat]; ring
 
 /-- **Schur's theorem, plus sign** (Pólya–Szegő, Part VIII, Problem 122, p. 133; Prasolov,
 Problem 2.6(b), p. 74): `(x - a₁) ⋯ (x - aₙ) + 1` is irreducible exactly when the set of the
@@ -336,7 +345,10 @@ namespace Polynomial
 a rational number `q` among the Newton slopes of a nonzero polynomial is a multiple of the
 denominator of `q`: the face of slope `q` has width a multiple of that denominator
 (`TauCeti.IsLowerConvexEnvelope.exists_rat_eq_and_den_dvd_of_isFiniteFace`), and its width is
-the multiplicity (`Polynomial.count_newtonSlopes_of_isFiniteFace`). -/
+the multiplicity (`Polynomial.count_newtonSlopes_of_isFiniteFace`). The pinned
+`Polynomial.den_dvd_card_newtonSlopes` is the case in which every slope of `f` is `q`; with
+`Polynomial.den_dvd_natDegree_of_dvd` (`TauCeti/NumberTheory/NewtonPolygon/Irreducible.lean`) it
+gives the divisibility of the degree of a factor in that case. -/
 theorem den_dvd_count_newtonSlopes {R : Type*} [Ring R] {v : AddValuation R (WithTop ℝ)}
     (hint : ∀ x, x ≠ 0 → ∃ n : ℤ, v x = ((n : ℝ) : WithTop ℝ)) {f : R[X]} (hf : f ≠ 0)
     (q : ℚ) : q.den ∣ (f.newtonSlopes v).count (q : ℝ) := by
@@ -357,6 +369,8 @@ theorem den_dvd_count_newtonSlopes {R : Type*} [Ring R] {v : AddValuation R (Wit
     exact hqq ▸ hden
 
 end Polynomial
+
+#check @Polynomial.den_dvd_card_newtonSlopes
 
 /-- **Coleman's lemma**: let `v` be the `p`-adic valuation on `ℚ` with real values. If `pᵏ`
 divides `n`, every Newton slope of the truncated exponential `1 + x + ⋯ + xⁿ/n!`, which is
@@ -491,8 +505,8 @@ theorem infinite_setOf_forall_mem_primeDivisors {ι : Type*} (s : Finset ι) (f 
   sorry
 
 /-- **Schur's theorem** (Pólya–Szegő, Part VIII, Problem 108, p. 131; Prasolov, Theorem 5.1.6,
-p. 190): a nonconstant integer-valued polynomial has infinitely many prime divisors. It is the
-case of one polynomial of `infinite_setOf_forall_mem_primeDivisors`. -/
+p. 190): a nonconstant integer-valued polynomial has infinitely many prime divisors. Derived: it
+is the case of one polynomial of `infinite_setOf_forall_mem_primeDivisors`. -/
 theorem infinite_primeDivisors {f : ℚ[X]} (hf : ∀ n : ℤ, ∃ m : ℤ, f.eval (n : ℚ) = m)
     (hdeg : 0 < f.natDegree) : (primeDivisors f).Infinite := by
   refine (infinite_setOf_forall_mem_primeDivisors {()} (fun _ ↦ f) (fun _ _ ↦ hf)

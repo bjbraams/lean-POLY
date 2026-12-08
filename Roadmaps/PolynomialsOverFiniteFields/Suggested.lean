@@ -9,18 +9,26 @@ checklist. It states, against the pinned Mathlib and Tau Ceti, the theorems of t
 carry a Lean name, each with every conclusion the README attaches to it, together with the
 definitions their statements need.
 
-The headline theorems, each with `sorry`, are the factorization over an extension
-`normalizedFactors_map_of_irreducible`, the density bound
+The headline theorems, each with `sorry`, are the density bound
 `pow_le_two_mul_mul_ncard_monicIrreduciblesOfDegree` with the uniform asymptotics
 `tendsto_mul_ncard_monicIrreduciblesOfDegree_div`, the order of a power `order_pow`, the count by
 order `natDegree_mul_ncard_order_eq`, the characterizations of primitive polynomials
 `isPrimitivePolynomial_iff_order_eq` and `isPrimitivePolynomial_iff_orderOf_coeff_zero`, Hermite's
 criterion `isPermutationPolynomial_iff_hermite`, the Dickson criterion
-`isPermutationPolynomial_dickson_iff`, the subspace polynomials `isLinearized_prod_X_sub_C_pow`,
-Warning's second theorem `MvPolynomial.card_pow_le_card_solutions` and the order of the Galois
-group `natCard_gal_eq_lcm`. The other statements with `sorry` are the API of `order`, the further
-criteria and families of permutation polynomials, the linearity, composition and roots of
-`q`-polynomials, Lemma 6.10 of Lidl–Niederreiter and the norm form.
+`isPermutationPolynomial_dickson_iff`, the common multiplicity of the roots of a `q`-polynomial
+`IsLinearized.rootMultiplicity_eq_natTrailingDegree`, Warning's second theorem
+`MvPolynomial.card_pow_le_card_solutions` and the order of the Galois group `natCard_gal_eq_lcm`.
+The other statements with `sorry` are the API of `order`, the further criteria and families of
+permutation polynomials, the subspace of roots and the permutation criterion of `q`-polynomials,
+Lemma 6.10 of Lidl–Niederreiter and the norm form.
+
+Five of the statements with `sorry` are derived from other targets of this file and are stated
+because the README attaches a source result to each: `order_le_card_pow_sub_one` and
+`order_dvd_card_pow_sub_one` (the order of a unit of `K[X]/(f)`, from `order_eq_orderOf_root`),
+`not_isPermutationPolynomial_of_natDegree_dvd_card_sub_one` (Hermite's criterion at
+`t = (q − 1)/d`), `isPermutationPolynomial_iff_natDegree_pow_modByMonic` (Hermite's criterion with
+the exponent `q − 1`) and `MvPolynomial.exists_isHomogeneous_eval_eq_zero_iff` (the norm form of a
+basis).
 
 Eight statements are proved here and are API of the definitions, not targets: the unfolding
 lemmas `order_def`, `isPermutationPolynomial_iff` and `isLinearized_iff`, and
@@ -28,18 +36,25 @@ lemmas `order_def`, `isPermutationPolynomial_iff` and `isLinearized_iff`, and
 `IsLinearized.C_mul` and `isLinearized_monomial`.
 
 The README states further results in prose. Its prose corollaries are each one step from a
-Lean-named theorem: the general order formula of 3.1 (`order_lcm` with `order_pow`); the fixed-field
-limit of 2.2 (a constant sequence of fields); the existence of primitive polynomials of every
-degree in 3.4 (the minimal-polynomial form at a generator of the multiplicative group); Hermite's
-criterion over all exponents in 4.2 (`p`-th powers); the trailing degree as a power of `q` and the
-number of distinct roots in 5.2 (the support condition); Chevalley's theorem in 6.1 (Mathlib's
-Warning theorem); and the failure of Warning's theorems at `d = n` in 6.2 (the norm form). The
-additivity of a `q`-polynomial on extension fields is the first step of the route of 5.1 (Mathlib's
-`add_pow_char_pow`, term by term). Its remarks are library facts: the equivalence of injectivity
-and bijectivity in 4.1, and the Frobenius generator of the Galois group with its cycle type in 7.1.
-The product formula for `X^(qⁿ) − X`, the classical bounds for the number of monic irreducible
-polynomials and the strict integer form of the lower bound are not targets (*Scope and ownership*
-of the README).
+Lean-named theorem or from a consumed result: the general order formula of 2.1 (`order_lcm` with
+`order_pow`); the fixed-field limit of 1.2 (a constant sequence of fields); the existence of
+primitive polynomials of every degree in 2.4 (the minimal-polynomial form at a generator of the
+multiplicative group); Hermite's criterion over all exponents in 3.2 (`p`-th powers); the trailing
+degree as a power of `q` and the number of distinct roots in 4.2 (the support condition); the
+`q^k`-th powers of subspace polynomials in 4.3 (a composition with `X^(q^k)`); Chevalley's theorem
+in 5.1 (Mathlib's Warning theorem); and the failure of Warning's theorems at `d = n` in 5.2 (the
+norm form). Its remarks are library facts: the equivalence of injectivity and bijectivity in 3.1,
+and the Frobenius generator of the Galois group with its cycle type in 6.1.
+
+Not stated here, because they belong to AdditivePolynomialsAndWoundUnipotentGroups (1.2 and 2.3):
+the additivity and the `𝔽_q`-linearity of a `q`-polynomial, the closure of `q`-polynomials under
+composition, and that the polynomial `∏_{β ∈ U} (X − β)` of a finite `𝔽_q`-subspace `U` of a
+field is a `q`-polynomial; that polynomial is `AddSubgroup.additivePolynomial` of the pinned
+`TauCeti/Algebra/Polynomial/AdditivePolynomial.lean`. The routes of 4.2 and 4.3 consume them.
+The factorization of an irreducible polynomial over an extension of finite fields, the product
+formula for `X^(qⁿ) − X`, the classical bounds for the number of monic irreducible polynomials
+and the strict integer form of the lower bound are not targets either (*Scope and ownership* of
+the README).
 
 Conventions. `K` is a finite field with `q = Nat.card K` elements; `F` and `E` are fields. The
 number of monic irreducible polynomials of degree `n` is the `ncard` of Tau Ceti's
@@ -58,58 +73,25 @@ open Polynomial Filter Topology
 
 namespace TauCetiRoadmap.PolynomialsOverFiniteFields
 
-/-! ## Layer 1: irreducible polynomials over extensions -/
-
 namespace Polynomial
 
-section Layer1
-
-variable {K : Type*} [Field K] [Finite K]
-
-/-- 1.1 **Factorization over an extension.** If `f` is irreducible of degree `m` over `𝔽_q` and
-`L/𝔽_q` is a finite field extension of degree `k`, then `f` has `gcd(k, m)` distinct monic
-irreducible factors over `L`, each of degree `m / gcd(k, m)`. The route uses Tau Ceti's
-`TauCeti.FiniteField.orbit_eq_rootSet_minpoly` and `TauCeti.FiniteField.splits_minpoly`. -/
-theorem normalizedFactors_map_of_irreducible (L : Type*) [Field L] [Finite L] [DecidableEq L]
-    [Algebra K L] {f : K[X]} (hf : Irreducible f) :
-    (UniqueFactorizationMonoid.normalizedFactors (f.map (algebraMap K L))).Nodup ∧
-      Multiset.card (UniqueFactorizationMonoid.normalizedFactors (f.map (algebraMap K L))) =
-        Nat.gcd (Module.finrank K L) f.natDegree ∧
-      ∀ g ∈ UniqueFactorizationMonoid.normalizedFactors (f.map (algebraMap K L)),
-        g.natDegree = f.natDegree / Nat.gcd (Module.finrank K L) f.natDegree := by
-  sorry
-
-/-- 1.1 An irreducible polynomial of degree `m` stays irreducible over an extension of degree `k`
-exactly when `k` and `m` are coprime. -/
-theorem irreducible_map_iff_coprime (L : Type*) [Field L] [Finite L] [Algebra K L]
-    {f : K[X]} (hf : Irreducible f) :
-    Irreducible (f.map (algebraMap K L)) ↔ Nat.Coprime (Module.finrank K L) f.natDegree := by
-  sorry
-
--- Supplier declarations of 1.1.
-#check @PerfectField.separable_of_irreducible
-#check @FiniteField.frobeniusAlgEquivOfAlgebraic
-#check @FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic
-
-end Layer1
-
-/-! ## Layer 2: the number of irreducible polynomials -/
+/-! ## Layer 1: the number of irreducible polynomials -/
 
 section Layer2
 
 variable (K : Type*) [Field K] [Finite K]
 
-/-- 2.1 **Density of irreducible polynomials.** For `n ≥ 1`, `qⁿ ≤ 2 n N_q(n)`: at least one monic
+/-- 1.1 **Density of irreducible polynomials.** For `n ≥ 1`, `qⁿ ≤ 2 n N_q(n)`: at least one monic
 polynomial of degree `n` in `2n` is irreducible. -/
 theorem pow_le_two_mul_mul_ncard_monicIrreduciblesOfDegree {n : ℕ} (hn : 0 < n) :
     Nat.card K ^ n ≤ 2 * n * (monicIrreduciblesOfDegree K n).ncard := by
   sorry
 
--- Supplier declarations of Layer 2: the sets counted by `ncard` are finite, and `N_q(1) = q`.
+-- Supplier declarations of Layer 1: the sets counted by `ncard` are finite, and `N_q(1) = q`.
 #check @Polynomial.finite_monicIrreduciblesOfDegree
 #check @Polynomial.ncard_monicIrreduciblesOfDegree_one
 
-/-- 2.2 **Uniform asymptotics.** `n N_q(n) / qⁿ → 1` along every sequence of finite fields and
+/-- 1.2 **Uniform asymptotics.** `n N_q(n) / qⁿ → 1` along every sequence of finite fields and
 degrees with `qⁿ → ∞`. -/
 theorem tendsto_mul_ncard_monicIrreduciblesOfDegree_div (F : ℕ → Type*) [∀ i, Field (F i)]
     [∀ i, Finite (F i)] (n : ℕ → ℕ)
@@ -120,13 +102,13 @@ theorem tendsto_mul_ncard_monicIrreduciblesOfDegree_div (F : ℕ → Type*) [∀
 
 end Layer2
 
-/-! ## Layer 3: the order of a polynomial and primitive polynomials -/
+/-! ## Layer 2: the order of a polynomial and primitive polynomials -/
 
 section Order
 
 variable {K : Type*} [Field K]
 
-/-- 3.1 The **order** of a polynomial `f` over a field: the least `e ≥ 1` such that `f` divides
+/-- 2.1 The **order** of a polynomial `f` over a field: the least `e ≥ 1` such that `f` divides
 `X^e − 1`, and `0` if there is no such `e` (Lidl–Niederreiter, Definition 3.2). -/
 def order (f : K[X]) : ℕ :=
   sInf {e : ℕ | 0 < e ∧ f ∣ X ^ e - 1}
@@ -134,28 +116,28 @@ def order (f : K[X]) : ℕ :=
 /-- Unfolding `order`. -/
 theorem order_def (f : K[X]) : order f = sInf {e : ℕ | 0 < e ∧ f ∣ X ^ e - 1} := rfl
 
-/-- 3.1 `f` divides `X^c − 1` exactly when the order of `f` divides `c`, over every field and for
+/-- 2.1 `f` divides `X^c − 1` exactly when the order of `f` divides `c`, over every field and for
 every `f` and `c`. -/
 theorem dvd_X_pow_sub_one_iff_order_dvd (f : K[X]) (c : ℕ) :
     f ∣ X ^ c - 1 ↔ order f ∣ c := by
   sorry
 
-/-- 3.1 The order of `f` is the multiplicative order of the class of `X` in `K[X]/(f)`. -/
+/-- 2.1 The order of `f` is the multiplicative order of the class of `X` in `K[X]/(f)`. -/
 theorem order_eq_orderOf_root (f : K[X]) : order f = orderOf (AdjoinRoot.root f) := by
   sorry
 
--- Supplier declaration of 3.1.
+-- Supplier declaration of 2.1.
 #check @orderOf_dvd_iff_pow_eq_one
 
-/-- 3.1 The order of the least common multiple is the least common multiple of the orders. -/
+/-- 2.1 The order of the least common multiple is the least common multiple of the orders. -/
 theorem order_lcm [DecidableEq K] (f g : K[X]) : order (lcm f g) = Nat.lcm (order f) (order g) := by
   sorry
 
-/-- 3.1 For `f(0) ≠ 0`, the reciprocal polynomial has the same order. -/
+/-- 2.1 For `f(0) ≠ 0`, the reciprocal polynomial has the same order. -/
 theorem order_reverse {f : K[X]} (h0 : f.coeff 0 ≠ 0) : order f.reverse = order f := by
   sorry
 
-/-- 3.2 The order of an irreducible polynomial is the multiplicative order of any of its roots in
+/-- 2.2 The order of an irreducible polynomial is the multiplicative order of any of its roots in
 a nontrivial commutative algebra over the field. -/
 theorem order_eq_orderOf_of_aeval_eq_zero {f : K[X]} (hf : Irreducible f)
     {L : Type*} [CommRing L] [Nontrivial L] [Algebra K L] {α : L} (hα : aeval α f = 0) :
@@ -164,42 +146,42 @@ theorem order_eq_orderOf_of_aeval_eq_zero {f : K[X]} (hf : Irreducible f)
 
 variable [Finite K]
 
-/-- 3.1 Over a finite field, the order of `f` is `0` exactly when `f(0) = 0`. -/
+/-- 2.1 Over a finite field, the order of `f` is `0` exactly when `f(0) = 0`. -/
 theorem order_eq_zero_iff {f : K[X]} : order f = 0 ↔ f.coeff 0 = 0 := by
   sorry
 
-/-- 3.1 **Existence of the order** (Lidl–Niederreiter, Lemma 3.1): for `deg f = m ≥ 1` and
+/-- 2.1 **Existence of the order** (Lidl–Niederreiter, Lemma 3.1): for `deg f = m ≥ 1` and
 `f(0) ≠ 0`, the order of `f` is at most `q^m − 1`. -/
 theorem order_le_card_pow_sub_one {f : K[X]} (hm : 1 ≤ f.natDegree) (h0 : f.coeff 0 ≠ 0) :
     order f ≤ Nat.card K ^ f.natDegree - 1 := by
   sorry
 
-/-- 3.2 The order of an irreducible `f` of degree `m` with `f(0) ≠ 0` divides `q^m − 1`. -/
+/-- 2.2 The order of an irreducible `f` of degree `m` with `f(0) ≠ 0` divides `q^m − 1`. -/
 theorem order_dvd_card_pow_sub_one {f : K[X]} (hf : Irreducible f) (h0 : f.coeff 0 ≠ 0) :
     order f ∣ Nat.card K ^ f.natDegree - 1 := by
   sorry
 
-/-- 3.2 The degree of an irreducible `f` with `f(0) ≠ 0` is the multiplicative order of `q`
+/-- 2.2 The degree of an irreducible `f` with `f(0) ≠ 0` is the multiplicative order of `q`
 modulo the order of `f`. -/
 theorem natDegree_eq_orderOf_card {f : K[X]} (hf : Irreducible f) (h0 : f.coeff 0 ≠ 0) :
     f.natDegree = orderOf (Nat.card K : ZMod (order f)) := by
   sorry
 
-/-- 3.2 **Order of a power** (Lidl–Niederreiter, Theorem 3.8): for irreducible `g` with
+/-- 2.2 **Order of a power** (Lidl–Niederreiter, Theorem 3.8): for irreducible `g` with
 `g(0) ≠ 0` and `b ≥ 1`, `order (g ^ b) = order g * p ^ t` with `t` the least integer such that
 `b ≤ p ^ t`, `p` the characteristic. -/
 theorem order_pow {g : K[X]} (hg : Irreducible g) (h0 : g.coeff 0 ≠ 0) {b : ℕ} (hb : 0 < b) :
     order (g ^ b) = order g * ringChar K ^ Nat.clog (ringChar K) b := by
   sorry
 
-/-- 3.3 An irreducible polynomial has order `e` coprime to `q` exactly when it divides the
+/-- 2.3 An irreducible polynomial has order `e` coprime to `q` exactly when it divides the
 cyclotomic polynomial `Φ_e`. -/
 theorem order_eq_iff_dvd_cyclotomic {f : K[X]} (hf : Irreducible f) {e : ℕ}
     (he : Nat.Coprime e (Nat.card K)) :
     order f = e ↔ f ∣ cyclotomic e K := by
   sorry
 
-/-- 3.3 **Irreducible polynomials of given order** (Lidl–Niederreiter, Theorem 3.5): for `m ≥ 1`,
+/-- 2.3 **Irreducible polynomials of given order** (Lidl–Niederreiter, Theorem 3.5): for `m ≥ 1`,
 `m` times the number of monic irreducible `f` of degree `m` with `f(0) ≠ 0` and order `e` is
 `φ(e)` if `m` is the multiplicative order of `q` modulo `e`, and `0` otherwise. -/
 theorem natDegree_mul_ncard_order_eq {e m : ℕ} (hm : 0 < m) :
@@ -207,7 +189,8 @@ theorem natDegree_mul_ncard_order_eq {e m : ℕ} (hm : 0 < m) :
       if m = orderOf (Nat.card K : ZMod e) then e.totient else 0 := by
   sorry
 
--- Supplier declarations of 3.3.
+-- Supplier declarations of 2.2 and 2.3.
+#check @Polynomial.X_pow_sub_one_separable_iff
 #check @Polynomial.natDegree_of_dvd_cyclotomic_of_irreducible
 #check @Polynomial.normalizedFactors_cyclotomic_card
 
@@ -217,7 +200,7 @@ section Primitive
 
 variable {K : Type*} [Field K]
 
-/-- 3.4 The definition of a **primitive polynomial** that the statements of 3.4 use: a monic
+/-- 2.4 The definition of a **primitive polynomial** that the statements of 2.4 use: a monic
 irreducible polynomial `p` of degree `m` over a field with `q` elements whose root in `K[X]/(p)`
 has multiplicative order `q^m − 1`. It is meant for finite `K`. -/
 def IsPrimitivePolynomial (p : K[X]) : Prop :=
@@ -225,7 +208,7 @@ def IsPrimitivePolynomial (p : K[X]) : Prop :=
 
 variable [Finite K]
 
-/-- 3.4 **The definition of Lidl–Niederreiter** (Definition 3.15): for a finite field `L` of
+/-- 2.4 **The definition of Lidl–Niederreiter** (Definition 3.15): for a finite field `L` of
 degree `m` over `K`, the primitive polynomials of degree `m` are the minimal polynomials of the
 generators of `Lˣ`. -/
 theorem isPrimitivePolynomial_iff_exists_minpoly_eq {f : K[X]} (L : Type*) [Field L] [Finite L]
@@ -233,15 +216,16 @@ theorem isPrimitivePolynomial_iff_exists_minpoly_eq {f : K[X]} (L : Type*) [Fiel
     IsPrimitivePolynomial f ↔ ∃ α : L, orderOf α = Nat.card L - 1 ∧ minpoly K α = f := by
   sorry
 
-/-- 3.4 **Characterization by the order** (Lidl–Niederreiter, Theorem 3.16): `f` is primitive
+/-- 2.4 **Characterization by the order** (Lidl–Niederreiter, Theorem 3.16): `f` is primitive
 exactly when it is monic, `f(0) ≠ 0` and its order is `q^m − 1`, with no irreducibility
-hypothesis. -/
+hypothesis. With `order` as defined here the condition `f(0) ≠ 0` follows from the other two; it
+is kept for agreement with the source. -/
 theorem isPrimitivePolynomial_iff_order_eq {f : K[X]} :
     IsPrimitivePolynomial f ↔
       f.Monic ∧ f.coeff 0 ≠ 0 ∧ order f = Nat.card K ^ f.natDegree - 1 := by
   sorry
 
-/-- 3.4 **Characterization by the constant term** (Lidl–Niederreiter, Theorem 3.18): a monic `f`
+/-- 2.4 **Characterization by the constant term** (Lidl–Niederreiter, Theorem 3.18): a monic `f`
 of degree `m ≥ 1` is primitive exactly when `(−1)^m f(0)` generates `Kˣ` and the least `r ≥ 1`
 with `X^r` congruent to a constant modulo `f` is `(q^m − 1)/(q − 1)`; then
 `X^r ≡ (−1)^m f(0)` modulo `f`. -/
@@ -256,15 +240,18 @@ theorem isPrimitivePolynomial_iff_orderOf_coeff_zero {f : K[X]} (hf : f.Monic)
         C ((-1) ^ f.natDegree * f.coeff 0)) := by
   sorry
 
+-- Supplier declaration of 2.4: the norm of an extension of finite fields as a power.
+#check @FiniteField.algebraMap_norm_eq_pow
+
 end Primitive
 
-/-! ## Layer 4: permutation polynomials -/
+/-! ## Layer 3: permutation polynomials -/
 
 section Permutation
 
 variable {R : Type*} [CommRing R]
 
-/-- 4.1 A **permutation polynomial** of a commutative ring `R`: `c ↦ f(c)` is a bijection of `R`. -/
+/-- 3.1 A **permutation polynomial** of a commutative ring `R`: `c ↦ f(c)` is a bijection of `R`. -/
 def IsPermutationPolynomial (f : R[X]) : Prop :=
   Function.Bijective fun c : R ↦ f.eval c
 
@@ -273,7 +260,7 @@ theorem isPermutationPolynomial_iff {f : R[X]} :
     IsPermutationPolynomial f ↔ Function.Bijective fun c : R ↦ f.eval c :=
   Iff.rfl
 
-/-- 4.1 Compositions of permutation polynomials are permutation polynomials (proved API). -/
+/-- 3.1 Compositions of permutation polynomials are permutation polynomials (proved API). -/
 theorem IsPermutationPolynomial.comp {f g : R[X]} (hf : IsPermutationPolynomial f)
     (hg : IsPermutationPolynomial g) : IsPermutationPolynomial (f.comp g) := by
   have h : (fun c : R ↦ (f.comp g).eval c) = (fun c ↦ f.eval c) ∘ fun c ↦ g.eval c := by
@@ -282,12 +269,12 @@ theorem IsPermutationPolynomial.comp {f g : R[X]} (hf : IsPermutationPolynomial 
   rw [IsPermutationPolynomial, h]
   exact Function.Bijective.comp hf hg
 
-/-- 4.1 `X` is a permutation polynomial (proved API). -/
+/-- 3.1 `X` is a permutation polynomial (proved API). -/
 theorem isPermutationPolynomial_X : IsPermutationPolynomial (X : R[X]) := by
   simp only [isPermutationPolynomial_iff, eval_X]
   exact Function.bijective_id
 
-/-- 4.1 **Polynomials of degree at most one** with unit linear coefficient are permutation
+/-- 3.1 **Polynomials of degree at most one** with unit linear coefficient are permutation
 polynomials of every commutative ring (Lidl–Niederreiter, Theorem 7.8(i)). -/
 theorem isPermutationPolynomial_of_natDegree_le_one {f : R[X]} (hf : f.natDegree ≤ 1)
     (hu : IsUnit (f.coeff 1)) : IsPermutationPolynomial f := by
@@ -295,16 +282,16 @@ theorem isPermutationPolynomial_of_natDegree_le_one {f : R[X]} (hf : f.natDegree
 
 variable {K : Type*} [Field K] [Finite K]
 
-/-- 4.1 Being a permutation polynomial of `𝔽_q` depends only on the remainder modulo
+/-- 3.1 Being a permutation polynomial of `𝔽_q` depends only on the remainder modulo
 `X^q − X` (Lidl–Niederreiter, Lemma 7.2). -/
 theorem isPermutationPolynomial_modByMonic_iff {f : K[X]} :
     IsPermutationPolynomial (f %ₘ (X ^ Nat.card K - X)) ↔ IsPermutationPolynomial f := by
   sorry
 
--- Supplier declaration of 4.1.
+-- Supplier declaration of 3.1.
 #check @FiniteField.roots_X_pow_card_sub_X
 
-/-- 4.2 **Hermite's criterion** (Lidl–Niederreiter, Theorem 7.4). -/
+/-- 3.2 **Hermite's criterion** (Lidl–Niederreiter, Theorem 7.4). -/
 theorem isPermutationPolynomial_iff_hermite {f : K[X]} :
     IsPermutationPolynomial f ↔
       (∃! c : K, f.eval c = 0) ∧
@@ -312,7 +299,7 @@ theorem isPermutationPolynomial_iff_hermite {f : K[X]} :
           ((f ^ t) %ₘ (X ^ Nat.card K - X)).degree ≤ (Nat.card K - 2 : ℕ) := by
   sorry
 
-/-- 4.2 **Hermite's criterion, second form** (Lidl–Niederreiter, Theorem 7.6). -/
+/-- 3.2 **Hermite's criterion, second form** (Lidl–Niederreiter, Theorem 7.6). -/
 theorem isPermutationPolynomial_iff_natDegree_pow_modByMonic {f : K[X]} :
     IsPermutationPolynomial f ↔
       ((f ^ (Nat.card K - 1)) %ₘ (X ^ Nat.card K - X)).natDegree = Nat.card K - 1 ∧
@@ -320,20 +307,20 @@ theorem isPermutationPolynomial_iff_natDegree_pow_modByMonic {f : K[X]} :
           ((f ^ t) %ₘ (X ^ Nat.card K - X)).degree ≤ (Nat.card K - 2 : ℕ) := by
   sorry
 
-/-- 4.2 **No permutation polynomial of degree `d > 1` dividing `q − 1`** (Lidl–Niederreiter,
+/-- 3.2 **No permutation polynomial of degree `d > 1` dividing `q − 1`** (Lidl–Niederreiter,
 Corollary 7.5). -/
 theorem not_isPermutationPolynomial_of_natDegree_dvd_card_sub_one {f : K[X]}
     (hd : 1 < f.natDegree) (hdvd : f.natDegree ∣ Nat.card K - 1) :
     ¬ IsPermutationPolynomial f := by
   sorry
 
-/-- 4.3 **Monomials** (Lidl–Niederreiter, Theorem 7.8(ii)): for `k ≥ 1`, `X^k` is a permutation
+/-- 3.3 **Monomials** (Lidl–Niederreiter, Theorem 7.8(ii)): for `k ≥ 1`, `X^k` is a permutation
 polynomial of `𝔽_q` exactly when `gcd(k, q − 1) = 1`. -/
 theorem isPermutationPolynomial_X_pow_iff {k : ℕ} (hk : 1 ≤ k) :
     IsPermutationPolynomial (X ^ k : K[X]) ↔ Nat.Coprime k (Nat.card K - 1) := by
   sorry
 
-/-- 4.3 (Lidl–Niederreiter, Theorem 7.10) If `r ≥ 1` is coprime to `q − 1`, `s` divides `q − 1`
+/-- 3.3 (Lidl–Niederreiter, Theorem 7.10) If `r ≥ 1` is coprime to `q − 1`, `s` divides `q − 1`
 and `g(X^s)` has no nonzero root in `𝔽_q`, then `X^r g(X^s)^((q−1)/s)` is a permutation
 polynomial. -/
 theorem isPermutationPolynomial_X_pow_mul_comp_pow {r s : ℕ} (hr : 0 < r)
@@ -342,7 +329,7 @@ theorem isPermutationPolynomial_X_pow_mul_comp_pow {r s : ℕ} (hr : 0 < r)
     IsPermutationPolynomial (X ^ r * (g.comp (X ^ s)) ^ ((Nat.card K - 1) / s)) := by
   sorry
 
-/-- 4.3 **Dickson permutation polynomials** (Lidl–Niederreiter, Theorem 7.16): for `a ≠ 0`, the
+/-- 3.3 **Dickson permutation polynomials** (Lidl–Niederreiter, Theorem 7.16): for `a ≠ 0`, the
 Dickson polynomial `D_k(X, a)` is a permutation polynomial of `𝔽_q` exactly when
 `gcd(k, q² − 1) = 1`. The route uses Tau Ceti's `Polynomial.dickson_one_eval₂_add`. -/
 theorem isPermutationPolynomial_dickson_iff (k : ℕ) {a : K} (ha : a ≠ 0) :
@@ -355,22 +342,23 @@ section PermutationFintype
 
 variable {K : Type*} [Field K] [Fintype K]
 
-/-- 4.2 **Distinctness by power sums** (Lidl–Niederreiter, Lemma 7.3): a map `a : 𝔽_q → 𝔽_q` is
-injective exactly when `∑ a(c)^t = 0` for `0 ≤ t ≤ q − 2` and `∑ a(c)^(q−1) ≠ 0`. -/
+/-- 3.2 **Distinctness by power sums** (Lidl–Niederreiter, Lemma 7.3): a map `a : 𝔽_q → 𝔽_q` is
+injective exactly when `∑ a(c)^t = 0` for `0 ≤ t ≤ q − 2` and `∑ a(c)^(q−1) ≠ 0`. The route
+uses Tau Ceti's `TauCeti.FiniteField.sum_pow_of_lt`. -/
 theorem injective_iff_sum_pow (a : K → K) :
     Function.Injective a ↔
       (∀ t < Nat.card K - 1, ∑ c, a c ^ t = 0) ∧ ∑ c, a c ^ (Nat.card K - 1) ≠ 0 := by
   sorry
 
--- Supplier declaration of 4.2.
+-- Supplier declaration of 3.2.
 #check @FiniteField.sum_pow_lt_card_sub_one
 
-/-- 4.2 **Criterion by additive characters** (Lidl–Niederreiter, Theorem 7.7). -/
+/-- 3.2 **Criterion by additive characters** (Lidl–Niederreiter, Theorem 7.7). -/
 theorem isPermutationPolynomial_iff_sum_addChar {f : K[X]} :
     IsPermutationPolynomial f ↔ ∀ ψ : AddChar K ℂ, ψ ≠ 1 → ∑ c, ψ (f.eval c) = 0 := by
   sorry
 
-/-- 4.3 (Lidl–Niederreiter, Theorem 7.11) For odd `q`, `X^((q+1)/2) + aX` is a permutation
+/-- 3.3 (Lidl–Niederreiter, Theorem 7.11) For odd `q`, `X^((q+1)/2) + aX` is a permutation
 polynomial exactly when `a² − 1` is a nonzero square. -/
 theorem isPermutationPolynomial_X_pow_add_C_mul_X_iff [DecidableEq K]
     (hK : ringChar K ≠ 2) (a : K) :
@@ -380,14 +368,15 @@ theorem isPermutationPolynomial_X_pow_add_C_mul_X_iff [DecidableEq K]
 
 end PermutationFintype
 
-/-! ## Layer 5: linearized polynomials -/
+/-! ## Layer 4: linearized polynomials -/
 
 section Linearized
 
 variable {F : Type*} [CommRing F]
 
-/-- 5.1 A **`q`-polynomial** (linearized polynomial): every exponent occurring in `L` is a power
-of `q`. -/
+/-- 4.1 A **`q`-polynomial** (linearized polynomial): every exponent occurring in `L` is a power
+of `q`. This is the one-variable form, on Mathlib's `Polynomial`, of the `p`-polynomials of
+AdditivePolynomialsAndWoundUnipotentGroups (Conventions and 1.1), with `q` in place of `p`. -/
 def IsLinearized (q : ℕ) (L : F[X]) : Prop :=
   ∀ n ∈ L.support, ∃ i : ℕ, n = q ^ i
 
@@ -396,19 +385,19 @@ theorem isLinearized_iff {q : ℕ} {L : F[X]} :
     IsLinearized q L ↔ ∀ n ∈ L.support, ∃ i : ℕ, n = q ^ i :=
   Iff.rfl
 
-/-- 5.1 Sums of `q`-polynomials are `q`-polynomials (proved API). -/
+/-- 4.1 Sums of `q`-polynomials are `q`-polynomials (proved API). -/
 theorem IsLinearized.add {q : ℕ} {L M : F[X]} (hL : IsLinearized q L) (hM : IsLinearized q M) :
     IsLinearized q (L + M) := fun n hn ↦ by
   rcases Finset.mem_union.mp (support_add hn) with h | h
   exacts [hL n h, hM n h]
 
-/-- 5.1 Scalar multiples of `q`-polynomials are `q`-polynomials (proved API). -/
+/-- 4.1 Scalar multiples of `q`-polynomials are `q`-polynomials (proved API). -/
 theorem IsLinearized.C_mul {q : ℕ} {L : F[X]} (hL : IsLinearized q L) (a : F) :
     IsLinearized q (C a * L) := fun n hn ↦ by
   rw [← smul_eq_C_mul] at hn
   exact hL n (support_smul a L hn)
 
-/-- 5.1 The monomials `a X^(q^i)` are `q`-polynomials (proved API). -/
+/-- 4.1 The monomials `a X^(q^i)` are `q`-polynomials (proved API). -/
 theorem isLinearized_monomial (q i : ℕ) (a : F) : IsLinearized q (monomial (q ^ i) a) :=
   fun _ hn ↦ ⟨i, Finset.mem_singleton.mp (support_monomial_subset _ _ hn)⟩
 
@@ -418,30 +407,14 @@ section LinearizedField
 
 variable {K : Type*} [Field K] [Finite K] {F : Type*} [Field F] [Algebra K F]
 
-/-- 5.1 **`𝔽_q`-linearity** (Lidl–Niederreiter, (3.12)): a `q`-polynomial over a field containing
-`𝔽_q` commutes with multiplication by the elements of `𝔽_q` on every extension field. -/
-theorem IsLinearized.aeval_smul {L : F[X]} (hL : IsLinearized (Nat.card K) L)
-    {E : Type*} [Field E] [Algebra F E] [Algebra K E] [IsScalarTower K F E] (c : K) (β : E) :
-    aeval (c • β) L = c • aeval β L := by
-  sorry
-
--- Supplier declarations of 5.1.
-#check @add_pow_char_pow
-#check @FiniteField.pow_card
-
-/-- 5.1 **Composition**: `L(M(X))` is a `q`-polynomial when `L` and `M` are. -/
-theorem IsLinearized.comp {L M : F[X]} (hL : IsLinearized (Nat.card K) L)
-    (hM : IsLinearized (Nat.card K) M) : IsLinearized (Nat.card K) (L.comp M) := by
-  sorry
-
-/-- 5.2 **The roots form a subspace** (Lidl–Niederreiter, Theorem 3.50): the roots in any
+/-- 4.2 **The roots form a subspace** (Lidl–Niederreiter, Theorem 3.50): the roots in any
 extension field `E` of a nonzero `q`-polynomial form an `𝔽_q`-subspace. -/
 theorem IsLinearized.exists_submodule_eq_rootSet {L : F[X]} (hL : IsLinearized (Nat.card K) L)
     (hL0 : L ≠ 0) (E : Type*) [Field E] [Algebra F E] [Algebra K E] [IsScalarTower K F E] :
     ∃ U : Submodule K E, (U : Set E) = L.rootSet E := by
   sorry
 
-/-- 5.2 **Equal multiplicities** (Lidl–Niederreiter, Theorem 3.50): every root of a nonzero
+/-- 4.2 **Equal multiplicities** (Lidl–Niederreiter, Theorem 3.50): every root of a nonzero
 `q`-polynomial in any extension field has multiplicity `natTrailingDegree L`. -/
 theorem IsLinearized.rootMultiplicity_eq_natTrailingDegree {L : F[X]}
     (hL : IsLinearized (Nat.card K) L) (hL0 : L ≠ 0) {E : Type*} [Field E] [Algebra F E]
@@ -449,14 +422,9 @@ theorem IsLinearized.rootMultiplicity_eq_natTrailingDegree {L : F[X]}
     (L.map (algebraMap F E)).rootMultiplicity β = L.natTrailingDegree := by
   sorry
 
-/-- 5.3 **Subspace polynomials** (Lidl–Niederreiter, Theorem 3.52): for a finite `𝔽_q`-subspace
-`U` of `F` and every `k`, `(∏_{β ∈ U} (X − β))^(q^k)` is a `q`-polynomial. -/
-theorem isLinearized_prod_X_sub_C_pow (U : Submodule K F) [Fintype U] (k : ℕ) :
-    IsLinearized (Nat.card K) ((∏ β : U, (X - C (β : F))) ^ Nat.card K ^ k) := by
-  sorry
-
-/-- 5.3 **Permutation criterion** (Lidl–Niederreiter, Theorem 7.9): a `q`-polynomial over a finite
-field `F ⊇ 𝔽_q` is a permutation polynomial of `F` exactly when `0` is its only root in `F`. -/
+/-- 4.3 **Permutation criterion** (Lidl–Niederreiter, Theorem 7.9, for `p`-polynomials): a
+`q`-polynomial over a finite field `F ⊇ 𝔽_q` is a permutation polynomial of `F` exactly when `0`
+is its only root in `F`. -/
 theorem IsLinearized.isPermutationPolynomial_iff [Finite F] {L : F[X]}
     (hL : IsLinearized (Nat.card K) L) :
     IsPermutationPolynomial L ↔ ∀ β : F, L.eval β = 0 → β = 0 := by
@@ -466,7 +434,7 @@ end LinearizedField
 
 end Polynomial
 
-/-! ## Layer 6: Warning's theorems -/
+/-! ## Layer 5: Warning's theorems -/
 
 namespace MvPolynomial
 
@@ -474,7 +442,7 @@ section Warning
 
 variable {K σ ι : Type*} [Field K] [Finite K] [Finite σ]
 
-/-- 6.1 **Parallel affine subspaces** (Lidl–Niederreiter, Lemma 6.10): if `W₁ ∥ W₂` are affine
+/-- 5.1 **Parallel affine subspaces** (Lidl–Niederreiter, Lemma 6.10): if `W₁ ∥ W₂` are affine
 subspaces of `𝔽_qⁿ` of dimension `d = ∑ deg fᵢ`, they meet the common zero set `S` of the `fᵢ` in
 numbers of points that are congruent modulo the characteristic. -/
 theorem card_inter_modEq_of_parallel {s : Finset ι} {f : ι → MvPolynomial σ K}
@@ -485,7 +453,7 @@ theorem card_inter_modEq_of_parallel {s : Finset ι} {f : ι → MvPolynomial σ
         [MOD ringChar K] := by
   sorry
 
-/-- 6.1 **Warning's second theorem** (Lidl–Niederreiter, Theorem 6.11): if the polynomials `fᵢ`
+/-- 5.1 **Warning's second theorem** (Lidl–Niederreiter, Theorem 6.11): if the polynomials `fᵢ`
 in `n` variables over `𝔽_q` have a common zero, they have at least `q^(n − d)` common zeros,
 `d = ∑ deg fᵢ`. No `fᵢ` need be nonzero, and for `d ≥ n` the bound is `1`. -/
 theorem card_pow_le_card_solutions {s : Finset ι} {f : ι → MvPolynomial σ K}
@@ -494,7 +462,7 @@ theorem card_pow_le_card_solutions {s : Finset ι} {f : ι → MvPolynomial σ K
       Nat.card {x : σ → K // ∀ i ∈ s, MvPolynomial.eval x (f i) = 0} := by
   sorry
 
--- Supplier declarations of 6.1.
+-- Supplier declarations of 5.1.
 #check @char_dvd_card_solutions_of_sum_lt
 #check @MvPolynomial.sum_eval_eq_zero
 
@@ -504,23 +472,23 @@ section NormForm
 
 variable {K L : Type*} [Field K] [Field L] [Algebra K L]
 
-/-- 6.2 The **norm form** of a basis `b` of `L/K`: the determinant of the matrix of
+/-- 5.2 The **norm form** of a basis `b` of `L/K`: the determinant of the matrix of
 multiplication by the generic element `∑ Xᵢ bᵢ`, a polynomial in `n` variables over `K`. -/
 def normForm {n : ℕ} (b : Module.Basis (Fin n) K L) : MvPolynomial (Fin n) K :=
   (Matrix.of fun j k ↦
     ∑ i, MvPolynomial.C (Algebra.leftMulMatrix b (b i) j k) * MvPolynomial.X i).det
 
-/-- 6.2 The norm form evaluates to the norm of `∑ xᵢ bᵢ`. -/
+/-- 5.2 The norm form evaluates to the norm of `∑ xᵢ bᵢ`. -/
 theorem eval_normForm {n : ℕ} (b : Module.Basis (Fin n) K L) (x : Fin n → K) :
     MvPolynomial.eval x (normForm b) = Algebra.norm K (∑ i, x i • b i) := by
   sorry
 
-/-- 6.2 The norm form is homogeneous of degree `n`. -/
+/-- 5.2 The norm form is homogeneous of degree `n`. -/
 theorem isHomogeneous_normForm {n : ℕ} (b : Module.Basis (Fin n) K L) :
     (normForm b).IsHomogeneous n := by
   sorry
 
-/-- 6.2 **Sharpness of `d < n`** (Lidl–Niederreiter, Example 6.7): for every `n` there is a
+/-- 5.2 **Sharpness of `d < n`** (Lidl–Niederreiter, Example 6.7): for every `n` there is a
 form of degree `n` in `n` variables over `𝔽_q` whose only zero is `0`. For `n = 0` it is the zero
 polynomial on the one-point space. -/
 theorem exists_isHomogeneous_eval_eq_zero_iff [Finite K] (n : ℕ) :
@@ -528,7 +496,7 @@ theorem exists_isHomogeneous_eval_eq_zero_iff [Finite K] (n : ℕ) :
       f.IsHomogeneous n ∧ ∀ x : Fin n → K, MvPolynomial.eval x f = 0 ↔ x = 0 := by
   sorry
 
--- Supplier declarations of 6.2.
+-- Supplier declarations of 5.2.
 #check @Algebra.norm_eq_zero_iff
 #check @FiniteField.finrank_extension
 
@@ -536,11 +504,11 @@ end NormForm
 
 end MvPolynomial
 
-/-! ## Layer 7: Galois groups over finite fields -/
+/-! ## Layer 6: Galois groups over finite fields -/
 
 namespace Polynomial
 
-/-- 7.1 **Order of the Galois group over a finite field**: for every polynomial `f` over `𝔽_q`
+/-- 6.1 **Order of the Galois group over a finite field**: for every polynomial `f` over `𝔽_q`
 whose distinct monic irreducible factors have degrees `d₁, …, d_r`, the splitting field has degree
 `lcm(d₁, …, d_r)` and `Gal(f/𝔽_q)` has that order. No separability hypothesis. -/
 theorem natCard_gal_eq_lcm {K : Type*} [Field K] [Finite K] [DecidableEq K] (f : K[X]) :
@@ -549,7 +517,7 @@ theorem natCard_gal_eq_lcm {K : Type*} [Field K] [Finite K] [DecidableEq K] (f :
         ((UniqueFactorizationMonoid.normalizedFactors f).map natDegree).lcm := by
   sorry
 
--- Supplier declarations of 7.1.
+-- Supplier declarations of 6.1.
 #check @Irreducible.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X
 #check @IsGalois.card_aut_eq_finrank
 

@@ -109,3 +109,13 @@ warnings, no error and no other warning (50 theorems, 8 proved; third revision).
 with `set_option pp.numericTypes true` and `#check @` of the
 headlines (work dir `pp.lean`) was inspected: no `∀ x > 0` binders; big operators are
 parenthesized as intended (`Nat.card K ^ n < n * … + 2 * …`, `∏ d ∈ n.divisors, ∏ g ∈ …, g`).
+
+## Second pre-review (2026-12-08)
+
+- Layer 1 (factorization over `𝔽_{q^k}`, GAPS 9.2 in part) is demoted: Tau Ceti main proves it
+  (`TauCeti/FieldTheory/Finite/Minpoly/BaseChange.lean`). Layer numbers 2–7 are kept.
+- Layer 5 yields to the open AdditivePolynomialsAndWoundUnipotentGroups (#4683): additivity,
+  `𝔽_q`-linearity, composition and subspace polynomials are consumed (its 1.2, 2.3); the roots
+  (5.2) and the permutation criterion (5.3) stay. 37 `sorry`, 45 theorems.
+- `notes/fix2_checks.py` → `fix2_checks.out`: the added controls of 3.4 and the count in the
+  route of 6.1.

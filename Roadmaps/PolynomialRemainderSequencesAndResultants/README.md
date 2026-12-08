@@ -16,10 +16,11 @@ Over a field the extended Euclidean algorithm, written with Mathlib's division, 
 `gcd(rᵢ, rᵢ₊₁) = gcd(f, g)` for every `i`; for `f ≠ 0` the length `ℓ` (the last nonzero
 remainder) exists, is unique and is at most `deg g + 1`, `r_ℓ` is a scalar multiple of the gcd,
 Mathlib's `EuclideanDomain.xgcdAux` returns the triple `(r_ℓ, t_ℓ, s_ℓ)`, and `sᵢ` has the degree
-`deg g − deg rᵢ₋₁`; if moreover `deg g ≤ deg f`, then `tᵢ` has the degree `deg f − deg rᵢ₋₁` and
-the quotient degrees satisfy `∑ (deg qᵢ + 1) = deg f − deg r_ℓ + ℓ ≤ deg f + deg g + 1`. Mathlib's
-signed remainder sequence is the Euclidean one with the signs `+, +, −, −, …`, and the
-pseudo-remainder sequence is the Euclidean one up to nonzero scalars.
+`deg g − deg rᵢ₋₁` for `2 ≤ i ≤ ℓ + 1`; if moreover `deg g ≤ deg f`, then `tᵢ` has the degree
+`deg f − deg rᵢ₋₁` for `1 ≤ i ≤ ℓ + 1`, and the quotient degrees satisfy
+`∑ (deg qᵢ + 1) = deg f − deg r_ℓ + ℓ ≤ deg f + deg g + 1`. Mathlib's signed remainder sequence is
+the Euclidean one with the signs `+, +, −, −, …`, and the pseudo-remainder sequence is the
+Euclidean one up to nonzero scalars.
 
 For `f ≠ 0` over a field, `f = lc(f) ∏ gᵢⁱ` with `gᵢ` the product of the monic irreducible
 factors of multiplicity exactly `i`, uniquely among families of monic, squarefree, pairwise
@@ -33,9 +34,10 @@ then `max(deg a, deg b, deg c) + 1 ≤ n₀(abc)`. It gives Davenport's inequali
 For the Bézout matrix of HypergeometricMotives §3.8 at size `deg f`, with `deg g ≤ deg f`, the
 rank is `deg f − deg gcd(f, g)` over every field, and over a real closed field the signature is
 the Cauchy index of `g/f`; both follow from a Euclidean step that holds over every ordered
-field. The resultant of `f, g`, one of them of positive degree, vanishes under a specialization
-`φ : A →+* K` into an algebraically closed field exactly when both leading coefficients vanish
-under `φ` or the specialized polynomials have a common root;
+field. The resultant of `f, g` at formal degrees `m ≥ deg f` and `n ≥ deg g`, not both `0`,
+vanishes under a specialization `φ : A →+* K` into an algebraically closed field exactly when the
+coefficients of `f` at `m` and of `g` at `n` both vanish under `φ` or the specialized polynomials
+have a common root;
 the resultant of two binomials is `(−1)^{(r+1)s} (a^{s/d} − b^{r/d})^d`, and Swan's formula gives
 the discriminant of every trinomial `Xⁿ + aXᵏ + b` over every commutative ring.
 
@@ -59,8 +61,9 @@ and Layer 7 resultants under specialization, binomial resultants and trinomial d
   degree formula must see `⊥`, the statement uses `degree`. `lc` is `leadingCoeff`.
 - **Division.** `/` and `%` in `F[X]` are Mathlib's Euclidean division, with `p / 0 = 0` and
   `p % 0 = p`; `gcd` is the normalized (monic, or `0`) gcd of `F[X]`.
-- **Resultants.** `Polynomial.resultant` with its formal degrees; written without them it is
-  taken at the actual degrees. Mathlib's convention gives `Res(X − a, g) = g(a)`.
+- **Resultants.** `Polynomial.resultant` with its formal degrees, written `Res_{m,n}(f, g)`;
+  written without them it is taken at the actual degrees. Mathlib's convention gives
+  `Res(X − a, g) = g(a)`.
 - **Interpolation.** Nodes and values are sequences `a, b : ℕ → F`, and the interpolant on
   `a_i, …, a_{i+k}` is Mathlib's `Lagrange.interpolate` on the index set `Finset.Ico i (i + k + 1)`.
   Its coefficient of `X^k` is called the Newton coefficient on `a_i, …, a_{i+k}`; it is not a
@@ -539,8 +542,9 @@ distinct roots, so its degree is the number of elements of `rootSet`.
 *Needs:* 5.1; Mathlib `Polynomial.expand_contract`.
 
 - **Davenport's inequality** (`davenport`): if `2 ≠ 0` and `3 ≠ 0` in `F` and `f, g` are coprime
-  and not both constant, then `deg f + 2 ≤ 2 deg(f³ − g²)` (Lang, p. 195; Prasolov,
-  Theorem 4.3.2, p. 155; both for nonconstant `f` and `g`).
+  and not both constant, then `deg f + 2 ≤ 2 deg(f³ − g²)` (Prasolov, Theorem 4.3.2, p. 155, for
+  relatively prime `f, g` of nonzero degree; Lang, p. 195, states the inequality for nonconstant
+  `f, g` with `f³ − g² ≠ 0`).
 
 *Proof route.* If `g` is constant, `deg(f³ − g²) = 3 deg f` with `deg f ≥ 1`; if `f` is constant,
 `deg(f³ − g²) = 2 deg g ≥ 2`. Let both be nonconstant. Then `h = f³ − g² ≠ 0` by coprimality. If
@@ -682,41 +686,60 @@ index.
 *Needs:* Mathlib `Polynomial.resultant_map_map`, `Polynomial.resultant_add_right_deg`,
 `Polynomial.resultant_comm`, `Polynomial.resultant_eq_zero_iff`.
 
-- **Specialization** (`map_resultant_eq_zero_iff`): for `f, g` over a commutative ring `A`, one
-  of them of positive degree, and `φ : A →+* K` with `K` algebraically closed, `φ(Res(f, g)) = 0`
-  if and only if both leading coefficients vanish under `φ` or the specialized polynomials have a
-  common root in `K` (Cox–Little–O'Shea, Ch. 3, §6, Proposition 6, p. 167, and Corollary 7,
-  p. 168).
+- **Specialization** (`map_resultant_eq_zero_iff`): for `f, g` over a commutative ring `A`,
+  formal degrees `m ≥ deg f` and `n ≥ deg g`, not both `0`, and `φ : A →+* K` with `K`
+  algebraically closed, `φ(Res_{m,n}(f, g)) = 0` if and only if the coefficients of `f` at `m` and
+  of `g` at `n` both vanish under `φ` or the specialized polynomials have a common root in `K`
+  (Cox–Little–O'Shea, Ch. 3, §6, Proposition 6, p. 167, and Corollary 7, p. 168, at the actual
+  degrees). At `m = deg f` and `n = deg g` the two coefficients are the leading coefficients.
+
+For a field `k`, `A = k`, `φ` the embedding into an algebraic closure and `m = n = d ≥ 1`, this
+is the criterion of [ArithmeticDynamics] §0.12 read through its §0.4: the binary forms
+`X₁ᵈ f(X₀/X₁)` and `X₁ᵈ g(X₀/X₁)` have a common zero in the projective line over the closure,
+the common zero at infinity being the vanishing of both coefficients at `d`. That case is owned
+there and is not a separate target here; this statement adds the specialization `φ` from a
+commutative ring, unequal formal degrees and the affine form.
 
 Corollaries in prose, the elimination and extension statements for two polynomials: for
 `f, g ∈ F[x₀, …, xₙ]` viewed in `F[x₁, …, xₙ][x₀]` by `MvPolynomial.finSuccEquiv`, one of them of
-positive degree in `x₀`, the resultant `h` lies in the ideal `(f, g)` (Cox–Little–O'Shea,
-Proposition 5, p. 164, and (8), p. 167), by `Polynomial.exists_mul_add_mul_eq_C_resultant`, whose
-hypothesis is that the two formal degrees are not both `0`; and if moreover `F` is algebraically
-closed, then `h(c) = 0` if and only if both leading coefficients vanish at `c` or
-`f(a, c) = g(a, c) = 0` for some `a ∈ F`, by `map_resultant_eq_zero_iff` with `φ` the evaluation
-at `c`.
+positive degree in `x₀`, the resultant `h` at the actual degrees lies in the ideal `(f, g)`
+(Cox–Little–O'Shea, Proposition 5, p. 164, and (8), p. 167), by
+`Polynomial.exists_mul_add_mul_eq_C_resultant`, whose hypothesis is that the two formal degrees
+are not both `0`; and if moreover `F` is algebraically closed, then `h(c) = 0` if and only if
+both leading coefficients vanish at `c` or `f(a, c) = g(a, c) = 0` for some `a ∈ F`, by
+`map_resultant_eq_zero_iff` at the actual degrees with `φ` the evaluation at `c`.
 
-*Proof route.* Let `m = deg f`, `n = deg g`, so `m + n ≥ 1`. Then
-`φ(Res(f, g)) = Res_{m,n}(f̄, ḡ)` at the original degrees by `Polynomial.resultant_map_map`. If
-both leading coefficients vanish under `φ`, the row of the Sylvester matrix of `f̄, ḡ` at the
-original degrees that holds the two leading coefficients is `0`. Otherwise, by
-`Polynomial.resultant_comm`, let `φ(lc f) ≠ 0`, so that `f̄` has degree `m`. If `ḡ ≠ 0`,
-`Polynomial.resultant_add_right_deg` gives `Res_{m,n}(f̄, ḡ) = lc(f̄)^{n − deg ḡ} Res(f̄, ḡ)`, and
-`Polynomial.resultant_eq_zero_iff` over `K` turns the vanishing of `Res(f̄, ḡ)` into a common
-factor of positive degree, hence a common root. If `ḡ = 0` and `m ≥ 1`, then
-`Res_{m,n}(f̄, 0) = 0` and every root of `f̄` is a common root. If `ḡ = 0` and `m = 0`, then
-`n ≥ 1`, `Res_{0,n}(f̄, 0) = lc(f̄)ⁿ ≠ 0`, and the constant `f̄` has no root.
+*Proof route.* Here `m + n ≥ 1` and `φ(Res_{m,n}(f, g)) = Res_{m,n}(f̄, ḡ)` by
+`Polynomial.resultant_map_map`, with `deg f̄ ≤ m` and `deg ḡ ≤ n`. If the coefficients of `f̄` at
+`m` and of `ḡ` at `n` both vanish, the row of the Sylvester matrix of `f̄, ḡ` at the formal
+degrees `m, n` that holds these two coefficients is `0`. Otherwise, by
+`Polynomial.resultant_comm`, let the coefficient of `f̄` at `m` be nonzero, so that `f̄` has
+degree `m`. If `ḡ ≠ 0`, `Polynomial.resultant_add_right_deg` gives
+`Res_{m,n}(f̄, ḡ) = lc(f̄)^{n − deg ḡ} Res(f̄, ḡ)`, and `Polynomial.resultant_eq_zero_iff` over `K`
+turns the vanishing of `Res(f̄, ḡ)` into a common factor of positive degree, hence a common
+root. If `ḡ = 0` and `m ≥ 1`, then `Res_{m,n}(f̄, 0) = 0` and every root of `f̄` is a common
+root. If `ḡ = 0` and `m = 0`, then `n ≥ 1`, `Res_{0,n}(f̄, 0) = lc(f̄)ⁿ ≠ 0`, and the constant
+`f̄` has no root.
 
 **Checks.**
-- `f = aX + 1`, `g = X² − 1`, `a ↦ 0`: `φ(Res) = 1`, no common root, and `lc g = 1`.
-- `f = aX`, `g = X − 3`, `a ↦ 0`: `φ(Res) = 0`; `f̄ = 0` and `ḡ` share the root `3`.
-- `f = aX² + 1`, `g = aX + 1`, `a ↦ 0`: `φ(Res) = 0`, both leading coefficients vanish, and
-  `f̄ = ḡ = 1` have no common root.
-- One constant, `f = X² + 1`, `g = b`, `b ↦ 0`: `Res_{2,0}(f, g) = b²` and `φ(Res) = 0`; `ḡ = 0`
-  vanishes at the roots of `f̄ = X² + 1`, and `lc f = 1`.
-- Negative control: `f = a`, `g = b` of degree `0`, `a, b ↦ 0`: `Res_{0,0} = 1 ≠ 0`, while both
-  leading coefficients vanish; one positive degree is needed.
+- `f = aX + 1`, `g = X² − 1` at the degrees `1, 2`, `a ↦ 0`: `Res = 1 − a²` and `φ(Res) = 1`; no
+  common root, and the coefficient `1` of `g` at `2` does not vanish.
+- `f = aX`, `g = X − 3` at `1, 1`, `a ↦ 0`: `Res = −3a` and `φ(Res) = 0`; `f̄ = 0` and `ḡ` share
+  the root `3`.
+- `f = aX² + 1`, `g = aX + 1` at `2, 1`, `a ↦ 0`: `Res = a(a + 1)` and `φ(Res) = 0`; both
+  leading coefficients vanish, and `f̄ = ḡ = 1` have no common root.
+- One constant, `f = X² + 1`, `g = b` at `2, 0`, `b ↦ 0`: `Res_{2,0}(f, g) = b²` and
+  `φ(Res) = 0`; `ḡ = 0` vanishes at the roots of `f̄ = X² + 1`, and `lc f = 1`.
+- Formal degrees above the actual ones, `f = X`, `g = X + 1` over `ℚ` with `φ` the embedding into
+  an algebraic closure: `Res_{2,2}(f, g) = 0`, because both coefficients at `2` vanish, although
+  `f` and `g` have no common root and `Res_{1,1}(f, g) = 1`.
+- `f = X`, `g = X² + 1` at `2, 2`: `Res_{2,2}(f, g) = 1`; the coefficient of `g` at `2` is `1`
+  and there is no common root.
+- Negative control: `f = a`, `g = b` at `0, 0`, `a, b ↦ 0`: `Res_{0,0} = 1 ≠ 0`, while both
+  coefficients at `0` vanish; one positive formal degree is needed.
+- Negative control: without `deg f ≤ m` the criterion fails. For `f = X² + X + 1`, `g = X + 1`
+  at `1, 1`, Mathlib's `Res_{1,1}` reads the coefficients of `f` up to index `1` only and is
+  `Res_{1,1}(X + 1, X + 1) = 0`, while the coefficient of `f` at `1` is `1` and `f(−1) = 1`.
 - Negative control (membership): `f = g = x₁`, of degree `0` in `x₀`: `Res_{0,0} = 1` does not
   lie in the ideal `(x₁)`.
 
@@ -724,8 +747,9 @@ factor of positive degree, hence a common root. If `ḡ = 0` and `m ≥ 1`, then
 
 *Needs:* Mathlib `Polynomial.resultant`, `Polynomial.resultant_add_mul_right`,
 `Polynomial.resultant_comm`, `Polynomial.resultant_map_map`, `Polynomial.discr`; Tau Ceti
-`Polynomial.discr_map_of_natDegree_eq`, `Polynomial.Monic.prod_roots_eval_derivative`,
-`Polynomial.discr_X_pow_sub_C`.
+`Polynomial.discr_map_of_natDegree_eq`, `Polynomial.Monic.prod_roots_eval_derivative`; for the
+Checks, Tau Ceti `Polynomial.discr_X_pow_sub_C`, `TauCeti.discr_depressedQuartic`,
+`TauCeti.discr_X_pow_five_add_C_mul_X_add_C`.
 
 - **Binomials** (`resultant_X_pow_sub_C_X_pow_sub_C`): with `d = gcd(r, s)`, over every
   commutative ring, `Res_{r,s}(Xʳ − a, Xˢ − b) = (−1)^{(r+1)s} (a^{s/d} − b^{r/d})^d`, including
@@ -767,9 +791,13 @@ formula (through the substitution `y = Xᵈ`) evaluates.
 - Swan at `n = 4`, `k = 2` (`d = 2`): `16 b (a² − 4b)²`.
 - Swan at `n = 5`, `k = 2`: `b (108 a⁵ + 3125 b³)`.
 - Swan at `n = 6`, `k = 4` (`d = 2`): `−64 b³ (4a³ + 27b)²`.
+- Swan at `n = 5`, `k = 1`: `256 a⁵ + 3125 b⁴`, Tau Ceti's
+  `TauCeti.discr_X_pow_five_add_C_mul_X_add_C`.
+- Swan at `n = 4`, `k = 1`: `256 b³ − 27 a⁴`, Tau Ceti's `TauCeti.discr_depressedQuartic` for
+  `X⁴ + pX² + qX + r` at `p = 0`, `q = a`, `r = b`.
 - `b = 0`, `n = 4`, `k = 2`: both sides are `0` (`X⁴ + aX²` has the double root `0`).
-- `a = 0`: Swan's formula gives `(−1)^{n(n−1)/2} nⁿ b^{n−1}`, Tau Ceti's
-  `Polynomial.discr_X_pow_sub_C` at `−b`, for `2 ≤ n ≤ 8`.
+- `a = 0`, every `0 < k < n`: Swan's formula is `(−1)^{n(n−1)/2} nⁿ b^{n−1}`, because
+  `S^d = nⁿ b^{n−k}`; this is Tau Ceti's `Polynomial.discr_X_pow_sub_C` at `−b`.
 - Negative control: the printed sign `(−1)ˢ` fails for `r = s = 1`, where it gives `b − a`.
 - Negative control: `k = n = 3` is excluded; at `a = 1` the formula gives `−216 b²`, while
   `Disc(2X³ + b) = −108 b²`.
@@ -837,6 +865,22 @@ specialization of resultants, binomial resultants and Swan's formula (Layer 7).
   without being owned; Layer 4 owns it.
 - Gröbner-basis elimination is [GroebnerGeometry]; 7.1 is elimination by resultants for two
   polynomials.
+- The resultant of a pair of binary forms at formal degrees is [ArithmeticDynamics] §0.4; its
+  vanishing exactly at a common zero in the projective line over an algebraic closure, for two
+  forms of the same degree `d ≥ 1` over a field, is its §0.12; and the certificate
+  `G₀ F₀ + G₁ F₁ = Res · X_k^{2d−1}` for two forms of degree `d ≥ 1` over a commutative ring is
+  its §0.15. Through §0.4, §0.12 is the case of `map_resultant_eq_zero_iff` in which `A` is a
+  field, `φ` is its embedding into an algebraic closure and `m = n ≥ 1`; that case is owned
+  there. 7.1 adds an arbitrary homomorphism `φ` from a commutative ring, unequal formal degrees,
+  the affine statement with a common root and two coefficients, and the elimination corollaries
+  for two multivariate polynomials. The membership corollary of 7.1 is an application of
+  Mathlib's `Polynomial.exists_mul_add_mul_eq_C_resultant` to polynomials in `x₀`; the
+  homogeneous certificate of §0.15 is not restated here.
+- Tau Ceti's squarefree bases (`TauCeti/RingTheory/Polynomial/SquarefreeBasis.lean`) are a
+  different object from the squarefree decomposition of Layer 4: a predicate on a finite set of
+  primitive, squarefree, pairwise coprime polynomials over a GCD domain, through whose powers
+  every member of a finite family factors; Layer 4 is the decomposition of one polynomial over a
+  field by multiplicity, with uniqueness and Yun's algorithm.
 - Mathlib owns Lagrange interpolation with the Neville–Aitken recurrence
   `Lagrange.interpolate_eq_add_interpolate_erase` and the leading-coefficient sum
   `Lagrange.coeff_eq_sum`; Euclidean division in `F[X]`; the extended Euclidean algorithm of a
@@ -846,7 +890,10 @@ specialization of resultants, binomial resultants and Swan's formula (Layer 7).
   resultant and the discriminant with their algebraic rules, the abc theorem `Polynomial.abc` with
   the radical, and Fermat's theorem `Polynomial.flt` for nonzero polynomials; Tau Ceti owns the
   Cauchy index, the Tarski query, the discriminant under base change, the binomial discriminant
-  `Polynomial.discr_X_pow_sub_C` and the quintic `X⁵ + aX + b`.
+  `Polynomial.discr_X_pow_sub_C`, the discriminant `TauCeti.discr_depressedQuartic` of
+  `X⁴ + pX² + qX + r` and the discriminant `TauCeti.discr_X_pow_five_add_C_mul_X_add_C` of
+  `X⁵ + aX + b`; the first is the case `a = 0` of Swan's formula in 7.2, the second at `p = 0`
+  its case `(n, k) = (4, 1)` and at `q = 0` its case `(4, 2)`, and the third its case `(5, 1)`.
 
 ## Exact supplier contracts
 
@@ -907,6 +954,11 @@ specialization of resultants, binomial resultants and Swan's formula (Layer 7).
   `Polynomial.discr_X_pow_sub_C` (`TauCeti/RingTheory/Polynomial/Resultant/Discriminant.lean`):
   the discriminant under a degree-preserving map, as a product of `f′` over the roots of a split
   monic polynomial, and of a binomial (7.2).
+- `TauCeti.discr_depressedQuartic`, `TauCeti.discr_X_pow_five_add_C_mul_X_add_C` (same file):
+  over every commutative ring,
+  `Disc(X⁴ + pX² + qX + r) = 256r³ − 128p²r² + 144pq²r − 27q⁴ + 16p⁴r − 4p³q²` and
+  `Disc(X⁵ + aX + b) = 256a⁵ + 3125b⁴`; special cases of Swan's formula, used in the Checks of
+  7.2 and by no route.
 
 ### From [HypergeometricMotives]
 
@@ -970,6 +1022,9 @@ specialization of resultants, binomial resultants and Swan's formula (Layer 7).
 
 ## References
 
+Page numbers are those of the printings listed here; other editions and the authors' online
+versions are numbered differently.
+
 - S. Basu, R. Pollack and M.-F. Roy, *Algorithms in Real Algebraic Geometry*, 2nd ed., Springer,
   2006. Used: Notation 9.3, p. 326; Theorem 9.4 and Lemma 9.5, p. 327; Lemma 9.7, p. 328;
   Corollaries 9.8 and 9.9 and Proposition 9.10, p. 329.
@@ -992,6 +1047,7 @@ specialization of resultants, binomial resultants and Swan's formula (Layer 7).
 - F. Winkler, *Polynomial Algorithms in Computer Algebra*, Springer, 1996. Used: Theorem 2.2.2,
   p. 40; Definition 2.2.1, p. 41.
 
+[ArithmeticDynamics]: ../ArithmeticDynamics/README.md
 [GroebnerGeometry]: ../GroebnerGeometry/README.md
 [HypergeometricMotives]: ../HypergeometricMotives/README.md
 [PolynomialInterpolationAndBestApproximation]:

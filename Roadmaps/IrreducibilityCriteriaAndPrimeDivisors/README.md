@@ -74,10 +74,11 @@ Layer 5, and Layer 7 uses Layer 6.
   `PowerSeries.trunc (n + 1) (PowerSeries.exp ℚ)`, written `eₙ` in the prose of 3.3.
   `PowerSeries.trunc m` keeps the degrees below `m`, so that the order `n` has the index `n + 1`:
   the indices `1`, `2`, `3` give `1`, `1 + x`, `1 + x + x²/2`, and the index `0` gives `0`.
-- **Proved statements.** Seven statements of `Suggested.lean` are proved there and are not
-  targets; each is marked *proved* below. Four follow in a few lines from a definition or from
-  pinned lemmas. Three are corollaries whose proofs are complete and rest on targets:
-  `irreducible_of_osada`, `irreducible_of_brauer` and `infinite_primeDivisors`.
+- **Proved and derived statements.** Eight statements of `Suggested.lean` carry no `sorry` of
+  their own. Five are *proved*: their proofs use no target and follow in a few lines from a
+  definition or from pinned lemmas. Three are *derived*: `irreducible_of_osada`,
+  `irreducible_of_brauer` and `infinite_primeDivisors` have complete proofs from the targets
+  named with them, and they hold when those targets do. Each is marked below.
 - **Prose corollaries.** A statement one step from a Lean-named statement or from a supplier is
   stated in prose, with that step, and carries no Lean name.
 - **Namespace.** Declarations live in `TauCetiRoadmap.IrreducibilityCriteriaAndPrimeDivisors`;
@@ -219,7 +220,7 @@ Mathlib convexity (`convexHull_add`, extreme points, hulls of finite sets).
   `p` prime and `1 + |a₁| + ⋯ + |a_{n-1}| ≤ p`, `f` is irreducible if no complex root is a root of
   unity (Prasolov, Theorem 2.2.7(b), p. 58; route differs).
 - **Osada's criterion** (`irreducible_of_osada`): with the strict inequality and `p` prime, `f` is
-  irreducible (Prasolov, Theorem 2.2.7(a), p. 58). Proved from the two statements above: a root
+  irreducible (Prasolov, Theorem 2.2.7(a), p. 58). Derived from the two statements above: a root
   of modulus greater than `1` is not a root of unity.
 
 *Proof route.* A root with `|z| ≤ 1` would give `p = |zⁿ + ⋯ + a₁z| ≤ 1 + ∑|aᵢ|`. In the
@@ -253,7 +254,7 @@ hypothesis. Prasolov's argument for (b) is replaced by this one; for (a) he conc
   polynomial `xⁿ − c₁xⁿ⁻¹ − ⋯ − cₙ` has exactly one complex root, with multiplicity, in `|z| ≥ 1`
   (proof of Prasolov's Theorem 2.2.6, p. 57, completed on the unit circle as below).
 - **Brauer's criterion** (`irreducible_of_brauer`): under the same hypotheses the polynomial is
-  irreducible (Prasolov, Theorem 2.2.6, p. 57, there for `n ≥ 2`). Proved from the root location
+  irreducible (Prasolov, Theorem 2.2.6, p. 57, there for `n ≥ 2`). Derived from the root location
   by `Polynomial.Monic.irreducible_of_card_outer_roots_eq_one`, since `f(0) = −cₙ ≠ 0`.
 
 *Proof route.* For `n = 1` the polynomial is `x − c₁` with the root `c₁ ≥ 1`. Let `n ≥ 2` and
@@ -333,7 +334,8 @@ contradicting the lemma.
   integers, `(x − a₁)⋯(x − aₙ) − 1` is irreducible (Pólya–Szegő, Problem 121, p. 133; Prasolov,
   Problem 2.6(a), p. 74; Mignotte–Ştefănescu, Proposition 1.8.6, p. 62, for `n ≥ 2`).
 - **Plus one, exceptional sets** (`IsSchurExceptional.exists_prod_X_sub_C_add_one_eq_sq`): for
-  `{c, c + 2}` and `{c, …, c + 3}`, `(x − a₁)⋯(x − aₙ) + 1` is a square.
+  `{c, c + 2}` and `{c, …, c + 3}`, `(x − a₁)⋯(x − aₙ) + 1` is a square. Proved, with the
+  squares `(x − c − 1)²` and `((x − c)² − 3(x − c) + 1)²`.
 - **Plus one** (`irreducible_prod_X_sub_C_add_one_iff`): `(x − a₁)⋯(x − aₙ) + 1` is irreducible
   in `ℤ[X]` exactly when the set is not exceptional (Pólya–Szegő, Problem 122, p. 133;
   Prasolov, Problem 2.6(b), p. 74; Mignotte–Ştefănescu, Proposition 1.8.7, p. 63, for `n ≥ 6`).
@@ -387,7 +389,11 @@ for that expression. Its coefficient of `xʲ` is `1/j!` for `j ≤ n` and `0` fo
 - **Multiplicities of slopes** (`Polynomial.den_dvd_count_newtonSlopes`): for an additive
   valuation with integer values on the nonzero elements of a ring, and a nonzero polynomial, the
   multiplicity of a rational number `q` among the Newton slopes is a multiple of the denominator
-  of `q`. Proved, from the two face lemmas named above.
+  of `q`. Proved, from the two face lemmas named above. Tau Ceti has the case in which every
+  slope of the polynomial is `q` (`Polynomial.den_dvd_card_newtonSlopes`, and with it the
+  divisibility of the degree of a factor, in `TauCeti/NumberTheory/NewtonPolygon/Irreducible.lean`).
+  The polygon of `eₙ` has several slopes (`n = 12`, `p = 2`: `−7/8` and `−3/4`), whence the form
+  with multiplicities.
 - **Coleman's lemma** (`PowerSeries.exists_eq_of_mem_newtonSlopes_trunc_exp`): for the `p`-adic
   valuation on `ℚ`, if `pᵏ` divides `n`, every Newton slope of `eₙ` is
   `−(pᵗ − 1)/((p − 1)pᵗ)` for some `t ≥ k`.
@@ -566,7 +572,7 @@ integer-valued, `(deg f)! f/d ∈ ℤ[X]` by the first corollary, and `d` divide
 - `x³ − x` has coordinates `(0, 0, 6, 6)` and fixed divisor `6 = 3!`.
 - `x(x − 1)⋯(x − m + 1)` has fixed divisor `m!` for every `m` from `1` to `7`: the bound is
   attained.
-- All `2239` primitive `f` of degree at most `3` with coefficients in `{−3, …, 3}`: the greatest
+- All `2240` primitive `f` of degree at most `3` with coefficients in `{−3, …, 3}`: the greatest
   common divisor of the values at the integers from `−20` to `20` divides `(deg f)!`.
 - `d = 0`: all values vanish exactly when all `cₖ` vanish.
 - Negative control: `6x` is not primitive, and its fixed divisor `6` does not divide `1!`.
@@ -633,7 +639,7 @@ polynomial by the next statement).
   p. 190, in the form his proof gives).
 - **Schur's theorem** (`infinite_primeDivisors`): a nonconstant integer-valued polynomial has
   infinitely many prime divisors (Pólya–Szegő, Problem 108, p. 131; Prasolov, Theorem 5.1.6,
-  p. 190). Proved, as the case of one polynomial.
+  p. 190). Derived, as the case of one polynomial of the statement above.
 
 *Proof route.* For a nonconstant `g ∈ ℤ[X]`, [ArithmeticDynamics] 6.17 gives arbitrarily large
 primes `p` with a root of `g` modulo `p`; these are prime divisors by 6.1. For the family, the
@@ -649,7 +655,7 @@ gives the intersection, stated here.
 - `x² + 1` and `x² − 2` have below `200` the common prime divisors
   `2, 17, 41, 73, 89, 97, 113, 137, 193`: the prime `2` and the primes `p ≡ 1 (mod 8)`.
 - The elementary step for `x² + 1`, `f(1) = 2`, known primes `{2, 5}`: `f(1 + 20k)/2` for
-  `k = 1, …, 4` is `221, 841, 1861, 3281`, each `≡ 1 (mod 10)`, so its prime factors are new.
+  `k = 1, …, 4` is `221, 841, 1861, 3281`, each `≡ 1 (mod 10)`, so none has `2` or `5` as a factor.
 - The empty family: every prime is a common prime divisor, and the primes are infinitely many.
 - Negative control: the constant `6` has only two prime divisors.
 
@@ -745,13 +751,20 @@ Layer 5 for 6.2 and 6.3; [ArithmeticDynamics] 6.17 for 6.2; Tau Ceti Chebotarev;
 *Proof route.* Schinzel counts points modulo primes of degree one. Here the route has four steps;
 for `r = 0` the first two are empty.
 
-*(1) Over `ℚ`.* Let `G ∈ ℚ[t][y]` be monic and irreducible, `r ≥ 1`, and let `Γ` be the Galois
-group of its splitting field over `ℚ(t)`; `Γ` permutes the roots transitively. By IG.2.5 (the
-full-group statement of *Thin sets for specialization*) there are a thin set `E ⊂ ℚ^r` and a
-nonzero guard polynomial `D ∈ ℚ[t]`, which may be taken to be a multiple of the discriminant of
-`G` in `y`, such that for `t₀ ∈ ℚ^r` outside `E` with `D(t₀) ≠ 0` the specialization has the full
-group `Γ`, acting on the roots of `G(t₀, y)` as on those of `G`. For such `t₀` the group of
-`G(t₀, y)` is transitive on its distinct roots, so `G(t₀, y)` is irreducible. By IG.2.5 (*The
+*(1) Over `ℚ`.* Let `G ∈ ℚ[t][y]` be monic and irreducible, `r ≥ 1`, let `L` be its splitting
+field over `ℚ(t)` and `Γ` the Galois group of `L` over `ℚ(t)`; `Γ` permutes the roots of `G`
+transitively. Two steps connect `G` with IG.2.5, which speaks of a Galois cover and not of a
+polynomial; both are steps of this route. *(i) The cover.* Let `D ∈ ℚ[t]` be a nonzero multiple
+of the discriminant of `G` in `y` and of the guards of IG.2.5, and let `B` be the integral closure
+of `ℚ[t][1/D]` in `L`. The roots of `G` lie in `B` and generate it, and `B` is finite étale over
+`ℚ[t][1/D]` because the discriminant is a unit there; so `Spec B` is a Galois cover of the open
+set `D ≠ 0` of affine space with group `Γ`. By IG.2.5 (the full-group statement of *Thin sets for
+specialization*) there is a thin set `E ⊂ ℚ^r` such that for `t₀ ∈ ℚ^r` outside `E` with
+`D(t₀) ≠ 0` the specialization has the full group `Γ`: the fibre of `B` at `t₀` is a field,
+and `Γ` is its Galois group over `ℚ`. *(ii) The roots.* Since the discriminant of `G` does not
+vanish at `t₀`, the roots of `G` in `B` map injectively, and compatibly with `Γ`, onto the roots
+of `G(t₀, y)` in the fibre. So the Galois group of the fibre is transitive on the roots of
+`G(t₀, y)`, which are distinct, and `G(t₀, y)` is irreducible. *The count.* By IG.2.5 (*The
 integral thin-set count*), `E` has at most `C_E N^(r−1/2) log N` points `a ∈ ℤ^r` with `|aᵢ| ≤ N`,
 for `N ≥ 2`; the zeros of `D` among these points are at most `deg D · (2N + 1)^(r−1)` (Schinzel,
 §4.4, Lemma 1, p. 298); and the box has `(2N + 1)^r` points. For large `N` some integer point is
@@ -920,6 +933,11 @@ route above, the resolvent reduction and Theorem 46 (Layer 7).
   [InverseGaloisAndArithmeticFundamentalGroups] IG.2.4; thin sets and their integral count are
   IG.2.5. Layer 7 consumes IG.2.5 and owns the specializations at integer points and on
   progressions; it owns no form of Hilbert's theorem with arbitrary rational parameters.
+- Hilbert specialization with local conditions, IG.2.7 of the same roadmap, is the nearest
+  statement to Theorem 46: a residue class modulo `a` is an open condition at the primes dividing
+  `a`. IG.2.7 gives, in every such open set, some `K`-rational point of the Hilbert set;
+  Theorem 46 gives one class all of whose integer points lie in it. Neither implies the other,
+  and Layer 7 does not use IG.2.7.
 - Newton polygons in one variable, Dumas's theorem and the slope factorization over a complete
   field are [NewtonPolygons]; 3.3 uses the Newton slopes of a polynomial over `ℚ` from Tau Ceti
   and none of that roadmap's targets.
@@ -962,12 +980,14 @@ route above, the resolvent reduction and Theorem 46 (Layer 7).
 - `Polynomial.analyticOrderAt_eval` (`TauCeti/Analysis/Polynomial/Order.lean`): the analytic order
   of a nonzero polynomial at a point is the root multiplicity (2.2).
 - `Polynomial.newtonSlopes`, `Polynomial.card_newtonSlopes`,
-  `Polynomial.count_newtonSlopes_of_isFiniteFace`
+  `Polynomial.count_newtonSlopes_of_isFiniteFace`, `Polynomial.den_dvd_card_newtonSlopes`
   (`TauCeti/NumberTheory/NewtonPolygon/Slopes.lean`) and `Polynomial.newtonSlopes_le_of_dvd`
   (`TauCeti/NumberTheory/NewtonPolygon/Mul.lean`): the multiset of Newton slopes of a polynomial
   for an additive valuation with real values; their number is the degree minus the order at
   zero; the multiplicity of a slope is the width of its face; the slopes of a divisor of a
-  nonzero polynomial are among its slopes (3.3).
+  nonzero polynomial are among its slopes (3.3). The fourth is the case of one slope of
+  `Polynomial.den_dvd_count_newtonSlopes`: when every slope is `q`, the denominator of `q`
+  divides their number; it is named in 3.3 and not used by a route.
 - `TauCeti.IsLowerConvexEnvelope.exists_rat_eq_and_den_dvd_of_isFiniteFace`
   (`TauCeti/Analysis/Convex/Sequence/Rationality.lean`): a face of positive width of the lower
   convex envelope of a sequence with integer finite values has a rational slope whose
@@ -1014,6 +1034,9 @@ route above, the resolvent reduction and Theorem 46 (Layer 7).
   `C_E N^(r−1/2) log N` points `a ∈ E ∩ ℤ^r` have `|aᵢ| ≤ N` (7.2).
 - IG.2.4: Hilbert irreducibility over number fields with rational parameters, named in *Scope
   and ownership*; not used by a route.
+- IG.2.7, *Hilbert specialization with local conditions*: the `K`-rational points of a Hilbert
+  subset of affine space are dense in the product of the completions at finitely many places;
+  named in *Scope and ownership*; not used by a route.
 
 ### From [NonnegativePolynomialsAndSumsOfSquares]
 
@@ -1059,8 +1082,9 @@ route above, the resolvent reduction and Theorem 46 (Layer 7).
 
 ## References
 
-- R. F. Coleman, *On the Galois groups of the exponential Taylor polynomials* (cited by title;
-  the argument of 3.3 is written out in full).
+- R. F. Coleman, *On the Galois groups of the exponential Taylor polynomials*, L'Enseignement
+  Mathématique (2) 33 (1987), 183–189 (cited by title, not read; the argument of 3.3 is written
+  out in full).
 - M. Mignotte and D. Ştefănescu, *Polynomials: An Algorithmic Approach*, Springer, 1999. Used:
   Proposition 1.8.6, p. 62; Proposition 1.8.7, p. 63.
 - G. Pólya and G. Szegő, *Problems and Theorems in Analysis II*, Grundlehren 216, Springer, 1976
